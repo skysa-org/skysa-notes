@@ -319,6 +319,49 @@ describe('a card under something drawn over it (`unseen`)', () => {
 	});
 });
 
+describe('a card moved to another layer as what is drawn over it changes', () => {
+	const mountOn = (first: HTMLElement, dialog: HTMLElement, unseen: boolean) =>
+		renderHook(
+			(props: { layer: HTMLElement; unseen: boolean }) => {
+				useCardMotion(props.layer, dialog, 'trip', { unseen: props.unseen });
+			},
+			{ initialProps: { layer: first, unseen } }
+		);
+
+	it('goes back into the card as the layer it leaves was last drawn, seen', async () => {
+		const { backdrop, dialog } = scene();
+		box(dialog, [300, 200, 800, 400]);
+		const next = document.createElement('div');
+		document.body.append(next);
+		const { rerender, unmount } = mountOn(backdrop, dialog, false);
+		animate.mockClear();
+
+		rerender({ layer: next, unseen: true });
+		backdrop.remove();
+		await Promise.resolve();
+
+		expect(document.body.querySelector(':scope > div[inert]')).not.toBeNull();
+		unmount();
+	});
+
+	it('neither leaves nor comes with motion when it was last drawn unseen, and grows on the new one, seen', async () => {
+		const { backdrop, dialog } = scene();
+		box(dialog, [300, 200, 800, 400]);
+		const next = document.createElement('div');
+		document.body.append(next);
+		const { rerender, unmount } = mountOn(backdrop, dialog, true);
+		expect(animate).not.toHaveBeenCalled();
+
+		rerender({ layer: next, unseen: false });
+		backdrop.remove();
+		await Promise.resolve();
+
+		expect(document.body.querySelector(':scope > div[inert]')).toBeNull();
+		expect(of(dialog)).not.toEqual([]);
+		unmount();
+	});
+});
+
 describe('the box a note is taken in', () => {
 	it('eases from the height it was drawn at to what is in it, when it opens', () => {
 		vi.stubGlobal(
