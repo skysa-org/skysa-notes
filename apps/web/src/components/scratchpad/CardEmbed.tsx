@@ -3,7 +3,7 @@ import {
 	createContext,
 	type CSSProperties,
 	type ReactNode,
-	useCallback,
+	type RefObject,
 	useContext,
 	useMemo,
 	useState,
@@ -16,7 +16,8 @@ import {
 	type PictureSize,
 	type Shown,
 } from '../../editor/features/attachments/attachHost.js';
-import { useHeld, useSubscription } from '../../hooks/useHeld.js';
+import { useOnLeave, useSubscription } from '../../hooks/useHeld.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { createRequest, type Request, type Requested } from '../../lib/request.js';
@@ -94,6 +95,10 @@ const useSeen = (element: Element | null): boolean => {
 	return seen;
 };
 
+const rememberAt = (place: RefObject<string | undefined>, size: PictureSize): void => {
+	if (place.current !== undefined) remember(place.current, size);
+};
+
 const NOTHING_ASKED: Requested<never> = { state: 'asking' };
 
 const NOT_ASKED: Request<never> = {
@@ -134,25 +139,39 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 	});
 	const direct = kind === 'https' || kind === 'data';
 	const relative = kind === 'relative';
+	const place = useLastDrawn(key);
 	const sizeRequest = useMemo(
 		() =>
 			relative
-				? createRequest(async () => await host.size(src).catch(() => undefined))
+				? createRequest(async () => {
+						const size = await host.size(src).catch(() => undefined);
+						if (size !== undefined) rememberAt(place, size);
+						return size;
+					})
 				: NOT_ASKED,
-		[host, src, relative]
+		[host, src, relative, place]
 	);
 	const thumbRequest = useMemo(
 		() =>
 			relative && seen
 				? createRequest(
-						async (signal): Promise<Shown> =>
-							await host
+						async (signal): Promise<Shown> => {
+							const shown = await host
 								.show(src, { signal, fit: 'thumb' })
-								.catch((): Shown => ({ state: 'failed' })),
+								.catch((): Shown => ({ state: 'failed' }));
+							if (
+								shown.state === 'ready' &&
+								shown.width !== undefined &&
+								shown.height !== undefined
+							) {
+								rememberAt(place, { width: shown.width, height: shown.height });
+							}
+							return shown;
+						},
 						{ release: releaseShown }
 					)
 				: NOT_ASKED,
-		[host, src, relative, seen]
+		[host, src, relative, seen, place]
 	);
 	const asked = useSyncExternalStore(sizeRequest.subscribe, sizeRequest.current);
 	const thumb = useSyncExternalStore(thumbRequest.subscribe, thumbRequest.current);
@@ -160,20 +179,14 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 	const url = direct ? src : answer?.state === 'ready' ? answer.url : undefined;
 	useSubscription(url === undefined ? host.changed : undefined, thumbRequest.again);
 	const size = asked.state === 'answered' ? asked.value : undefined;
-	const shownWidth = answer?.state === 'ready' ? answer.width : undefined;
-	const shownHeight = answer?.state === 'ready' ? answer.height : undefined;
-	useHeld(
-		useCallback(() => {
-			if (key !== undefined && size !== undefined) remember(key, size);
-		}, [key, size])
-	);
-	useHeld(
-		useCallback(() => {
-			if (key !== undefined && shownWidth !== undefined && shownHeight !== undefined) {
-				remember(key, { width: shownWidth, height: shownHeight });
-			}
-		}, [key, shownWidth, shownHeight])
-	);
+	const known = useLastDrawn({ size, shown: answer?.state === 'ready' ? answer : undefined });
+	useOnLeave(undefined, () => {
+		const { size: read, shown } = known.current;
+		if (read !== undefined) rememberAt(place, read);
+		if (shown?.width !== undefined && shown.height !== undefined) {
+			rememberAt(place, { width: shown.width, height: shown.height });
+		}
+	});
 	return {
 		url,
 		size: size ?? (remembered?.src === src ? remembered.size : undefined),

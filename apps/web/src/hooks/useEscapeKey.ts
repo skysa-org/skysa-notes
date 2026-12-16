@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from './useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 
 /**
  * Escape, as a way out (#455): only one nothing nearer has answered — a
@@ -24,7 +24,7 @@ export const useEscapeKey = (
 	onEscape: () => void,
 	{ enabled = true, within }: { enabled?: boolean; within?: RefObject<HTMLElement | null> } = {}
 ): void => {
-	const latest = useLatest(onEscape);
+	const latest = useLastDrawn(onEscape);
 	useEffect(() => {
 		const target = within === undefined ? window : within.current;
 		if (!enabled || target === null) return undefined;

@@ -1,7 +1,7 @@
 import { readRecoveryKey, RECOVERY_KEY_PREFIX } from '@skysa/core';
 import { useId, useRef, useState } from 'react';
 
-import { useOnElement } from '../../hooks/useOnElement.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import { DialogActions } from '../ui/Dialog.js';
 import { asTyped, GroupCells, SIZES, spilled, type Typed } from './GroupCells.js';
@@ -80,14 +80,16 @@ export const PasteKey = ({
 	// Where the focus goes once a scan ends: on to Continue with a key read,
 	// back to Scan QR code without one.
 	const scanned = useRef<'read' | 'cancelled' | undefined>(undefined);
-	const root = useRef<HTMLFormElement>(null);
-	const focusAfterScan = () => {
-		const after = scanned.current;
-		scanned.current = undefined;
-		if (after === 'read') proceed.current?.focus();
-		if (after === 'cancelled') scan.current?.focus();
-	};
-	useOnElement(root, focusAfterScan, { beforePaint: true });
+	useFocusOn(
+		scanning,
+		(was) =>
+			was !== true || scanning
+				? null
+				: scanned.current === 'read'
+					? proceed.current
+					: scan.current,
+		{ beforePaint: true }
+	);
 	/** A code's text taken where it spells a key: in the groups, as a paste puts it. */
 	const read = (text: string): boolean => {
 		const identity = readRecoveryKey(text);
@@ -128,7 +130,6 @@ export const PasteKey = ({
 	};
 	return (
 		<form
-			ref={root}
 			className="secrets-step"
 			onSubmit={(event) => {
 				event.preventDefault();

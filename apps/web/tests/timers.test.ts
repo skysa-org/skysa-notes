@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { afterThis, every, nextFrame, setTimer, sleep, whenIdle } from '../src/lib/timers.js';
+import {
+	afterThis,
+	every,
+	nextFrame,
+	nextTask,
+	setTimer,
+	sleep,
+	whenIdle,
+} from '../src/lib/timers.js';
 
 beforeEach(() => {
 	vi.useFakeTimers();
@@ -71,6 +79,15 @@ describe('the one timer module', () => {
 			setTimer(resolve, 5);
 		});
 		expect(order).toEqual(['this', 'after this', 'timer']);
+	});
+
+	it('hands the thread back for a task of its own, without a timer', async () => {
+		const order: string[] = [];
+		const handed = nextTask().then(() => order.push('next task'));
+		afterThis(() => order.push('after this'));
+		await handed;
+		expect(order).toEqual(['after this', 'next task']);
+		expect(vi.getTimerCount()).toBe(0);
 	});
 
 	it('asks the window it is given for a frame, and cancels it', () => {

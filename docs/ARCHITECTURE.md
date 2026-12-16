@@ -1210,7 +1210,8 @@ The decision record is [`decisions/0016-dialogs.md`](decisions/0016-dialogs.md).
 <a id="effects-and-timers"></a>
 ### Effects and timers (2026-12-16)
 
-Effects live only in the named hooks in `apps/web/src/hooks/`, timers only in `apps/web/src/lib/timers.ts`, and a request a screen waits on is a `createRequest` store from `apps/web/src/lib/request.ts`; nothing else in `src/` calls `useEffect`, `useLayoutEffect`, `useInsertionEffect` or a browser timer.
+Effects live in the named hooks in `apps/web/src/hooks/`, timers and deferrals (`nextTask` among them) in `apps/web/src/lib/timers.ts`, and a request a screen waits on is a `createRequest` store from `apps/web/src/lib/request.ts`; the only effects elsewhere are the ones listed by file and count in record 0019, which a test holds to that list.
+The latest-value ref is `useLastDrawn`, written after the draw so a cleanup reads the value being left; it is not swapped for the kit's `useLatest`, which a cleanup would read as the value being entered (record 0019, "Notes keeps its own latest ref").
 The decision record, with the kit's rules that will enforce it and the steps to turn them on, is [`decisions/0019-effects-and-timers-live-in-controlled-modules.md`](decisions/0019-effects-and-timers-live-in-controlled-modules.md).
 
 <a id="editor"></a>
@@ -1948,7 +1949,7 @@ apps/
         features/             # find/, links/, secrets/, attachments/, code/: each feature's rich and raw halves side by side
       commands/               # the palette's and the chords' registry: registry.ts, chord.ts, context.tsx
       lib/                    # the bottom layer: plain browser helpers that import nothing else here
-      hooks/                  # useLatest
+      hooks/                  # useLastDrawn
       errors/                 # reached.ts: how far a failure got, for the messages that have to say
       install/                # installing from the browser (§8, "Installing from the browser")
       share/                  # what the system's share sheet hands the app (§8, "Shared to the app")

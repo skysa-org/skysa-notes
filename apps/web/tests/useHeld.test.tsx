@@ -44,18 +44,19 @@ describe('useHeld', () => {
 		expect(log).toEqual(['take a', 'layout']);
 	});
 
-	it('takes nothing for no hold, and a hold that hands nothing back', () => {
-		const taken = vi.fn();
-		const Probe = ({ hold }: { hold: (() => void) | undefined }) => {
+	it('takes nothing for no hold, and releases a hold taken once it is given', () => {
+		const released = vi.fn();
+		const taken = vi.fn(() => released);
+		const Probe = ({ hold }: { hold: (() => () => void) | undefined }) => {
 			useHeld(hold);
 			return null;
 		};
 		const { rerender, unmount } = render(<Probe hold={undefined} />);
 		rerender(<Probe hold={taken} />);
-		expect(() => {
-			unmount();
-		}).not.toThrow();
+		expect(released).not.toHaveBeenCalled();
+		unmount();
 		expect(taken).toHaveBeenCalledOnce();
+		expect(released).toHaveBeenCalledOnce();
 	});
 
 	it('releases and takes again through StrictMode', () => {

@@ -6,6 +6,7 @@ import { usePluginViewContext } from '@prosemirror-adapter/react';
 import { useRef } from 'react';
 
 import { COARSE_POINTER, mediaMatches } from '../../components/ui/layout.js';
+import { useEditorSync } from '../../hooks/useEditorSync.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { codeBlockAround } from '../features/code/codeTools.js';
@@ -103,7 +104,7 @@ export const InlineToolbar = () => {
 		{ keys: [] }
 	);
 
-	useOnElement(host, () => {
+	useEditorSync(true, () => {
 		provider.current?.update(view, prevState);
 	});
 

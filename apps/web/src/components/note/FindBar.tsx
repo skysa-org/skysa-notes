@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import {
 	EMPTY_QUERY,
@@ -9,7 +9,7 @@ import {
 import { useFindTarget } from '../../editor/features/find/findTarget.js';
 import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { useHeld } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { t } from '../../i18n/t.js';
 import { afterThis } from '../../lib/timers.js';
 
@@ -85,18 +85,23 @@ export const FindBar = ({ focusToken, onClose }: FindBarProps) => {
 	// `query` is read, not depended on: the effect below wants whatever is typed
 	// at the moment the editor appears. Declared first, so it is already in step
 	// on a render that changes both.
-	const typed = useLatest(query);
+	const typed = useLastDrawn(query);
 
-	const highlightOnArrival = useCallback(() => {
-		if (target === null) return undefined;
-		afterThis(() => {
-			target.highlight(typed.current);
-		});
-		return () => {
-			target.clear();
-		};
-	}, [target, typed]);
-	useHeld(target === null ? undefined : highlightOnArrival);
+	const highlightOnArrival = useMemo(
+		() =>
+			target === null
+				? undefined
+				: () => {
+						afterThis(() => {
+							target.highlight(typed.current);
+						});
+						return () => {
+							target.clear();
+						};
+					},
+		[target, typed]
+	);
+	useHeld(highlightOnArrival);
 
 	useFocusOn(focusToken, () => field.current, { select: true });
 

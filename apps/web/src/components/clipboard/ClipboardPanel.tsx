@@ -16,7 +16,7 @@ import { chordLabel, parseChord } from '../../commands/chord.js';
 import { filesToAttach } from '../../editor/features/attachments/addFiles.js';
 import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { useFlash } from '../../hooks/useFlash.js';
-import { useLatestBeforePaint } from '../../hooks/useLatest.js';
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
 import { useTimer } from '../../hooks/useTimer.js';
 import { t } from '../../i18n/t.js';
 import { createObjectUrlCache, type HeldUrl, type ObjectUrlCache } from '../../lib/objectUrls.js';

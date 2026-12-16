@@ -2,7 +2,7 @@ import { cell } from '@skysa/storage';
 import { useEffect, useState } from 'react';
 
 import { type Cancel, setTimer } from '../lib/timers.js';
-import { useLatest } from './useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 import { useStep } from './useStep.js';
 
 /** Calls the latest `run` once `delay` has passed, re-armed when it is defined anew, a numeric delay changes or a key changes; cancelled when it becomes undefined or the component goes. */
@@ -11,7 +11,7 @@ export const useTimeout = (
 	delay: number | (() => number) | undefined,
 	keys: readonly unknown[] = []
 ): void => {
-	const latest = useLatest(run);
+	const latest = useLastDrawn(run);
 	useStep(
 		() => (delay === undefined ? undefined : true),
 		() => {

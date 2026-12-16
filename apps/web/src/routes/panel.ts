@@ -3,7 +3,7 @@ import { type CSSProperties, useCallback, useState } from 'react';
 
 import { COMPACT, useMediaQuery } from '../components/ui/layout.js';
 import { useEscapeKey } from '../hooks/useEscapeKey.js';
-import { useLatestBeforePaint } from '../hooks/useLatest.js';
+import { useLatestBeforePaint } from '../hooks/useLastDrawn.js';
 import { usePressAway } from '../hooks/usePressAway.js';
 
 /**

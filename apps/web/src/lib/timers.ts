@@ -60,3 +60,24 @@ export const whenIdle = (run: () => void): Cancel => {
 		clearTimeout(id);
 	};
 };
+
+/**
+ * Settles in a task of its own, so whatever is waiting — a key, a frame — goes
+ * first. A message rather than `setTimeout(0)`, which browsers hold back to
+ * 4 ms once timeouts have nested five deep: work of a hundred slices would
+ * spend half as long again doing nothing.
+ */
+export const nextTask = (): Promise<void> =>
+	new Promise((resolve) => {
+		const { port1, port2 } = new MessageChannel();
+		port1.addEventListener(
+			'message',
+			() => {
+				port1.close();
+				resolve();
+			},
+			{ once: true }
+		);
+		port1.start();
+		port2.postMessage(null);
+	});

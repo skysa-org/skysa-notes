@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 
 import { bookmarkletUrl } from '../../fill/bookmarklet.js';
-import { useLatestBeforePaint } from '../../hooks/useLatest.js';
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { copyText } from '../clipboard/systemClipboard.js';

@@ -3,7 +3,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { useDrawn } from '../../hooks/useDrawn.js';
 import { useOnLeave } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { type Cancel, setTimer } from '../../lib/timers.js';
 import { type Attempt, createHeld, type Save, type Unstored } from './autosaveQueue.js';
 
@@ -99,15 +99,16 @@ export const useAutosave = <T>({
 }: UseAutosaveOptions<T>): Autosave<T> => {
 	const pending = useRef<{ value: T }>(null);
 	const timer = useRef<Cancel>(null);
-	const saveRef = useLatest(save);
-	const supersedesRef = useLatest(supersedes);
+	const saveRef = useLastDrawn(save);
+	const supersedesRef = useLastDrawn(supersedes);
 	// Read by `flush`, which also runs as the cleanup of a note change: set in an
 	// effect, so that cleanup still sees the outgoing note's key, as it does the
 	// outgoing `save`.
-	const keyRef = useLatest(key);
+	const keyRef = useLastDrawn(key);
 
 	const sitting = useRef(0);
 	const [failing, setFailing] = useState(false);
+	const drawn = useDrawn();
 	// Every ref here is read inside a closure that runs after render; the rule
 	// reports the call as a whole, so keep it that way: no `.current` as an argument.
 	// eslint-disable-next-line react-hooks/refs -- read when a save settles, never while rendering
@@ -115,7 +116,6 @@ export const useAutosave = <T>({
 		createHeld<T>({
 			supersedes: () => supersedesRef.current,
 			failing: setFailing,
-			// eslint-disable-next-line react-hooks/immutability
 			mounted: () => drawn.current,
 			again: () => {
 				// eslint-disable-next-line react-hooks/immutability
@@ -153,7 +153,7 @@ export const useAutosave = <T>({
 	const flush = useCallback(() => {
 		void round(false);
 	}, [round]);
-	const again = useLatest(flush);
+	const again = useLastDrawn(flush);
 
 	const settle = useCallback(() => round(true).then(held.unstored), [held, round]);
 
@@ -198,7 +198,6 @@ export const useAutosave = <T>({
 
 	useOnLeave(key, rebased);
 
-	const drawn = useDrawn();
 	useOnLeave(held, () => {
 		held.stop();
 	});

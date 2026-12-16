@@ -24,8 +24,9 @@ import type {
 } from '../../editor/features/attachments/attachHost.js';
 import { createOffers } from '../../editor/shared/offers.js';
 import { useDomEvent } from '../../hooks/useDomEvent.js';
-import { useHeld, useOnLeave, useSubscription } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useEditorSync } from '../../hooks/useEditorSync.js';
+import { useOnLeave, useSubscription } from '../../hooks/useHeld.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { createObjectUrlCache, type HeldUrl, type ObjectUrlCache } from '../../lib/objectUrls.js';
 import { pickFiles } from '../../lib/pickFiles.js';
 import { copyTurns, nearestCopy } from '../../pictures/copies.js';
@@ -607,11 +608,11 @@ export const useNoteAttachments = (
 	}: NoteAttachmentsSources = {}
 ): NoteAttachments => {
 	const db = useDb();
-	const current = useLatest<Pick<NoteRecord, 'connectionId' | 'id' | 'path'>>(note);
-	const read = useLatest(readFile);
-	const told = useLatest(report);
-	const storing = useLatest(store);
-	const adding = useLatest(onAdded);
+	const current = useLastDrawn<Pick<NoteRecord, 'connectionId' | 'id' | 'path'>>(note);
+	const read = useLastDrawn(readFile);
+	const told = useLastDrawn(report);
+	const storing = useLastDrawn(store);
+	const adding = useLastDrawn(onAdded);
 
 	const host = useMemo(
 		() =>
@@ -627,7 +628,7 @@ export const useNoteAttachments = (
 					adding.current?.(path);
 				},
 			}),
-		// One per note, whatever else of it changes; the rest are `useLatest` refs.
+		// One per note, whatever else of it changes; the rest are `useLastDrawn` refs.
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `note.id` is the key, not a value read
 		[note.id, db, read, told, storing, adding]
 	);
@@ -635,14 +636,13 @@ export const useNoteAttachments = (
 		host.dispose();
 	});
 
-	const shownAt = useMemo(
-		() => ({ host, connectionId: note.connectionId, path: note.path }),
+	useEditorSync(
+		true,
+		() => {
+			host.notify();
+		},
 		[host, note.connectionId, note.path]
 	);
-	const tellViewsOfNewPlace = useCallback(() => {
-		shownAt.host.notify();
-	}, [shownAt]);
-	useHeld(tellViewsOfNewPlace);
 
 	const watchFiles = useCallback(
 		(listener: () => void) => watchSourceFiles(db, note.connectionId, listener),

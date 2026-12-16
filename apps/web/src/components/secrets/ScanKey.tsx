@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 
 import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { useFocusOn } from '../../hooks/useFocusOn.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { type Cancel, every } from '../../lib/timers.js';
@@ -92,7 +92,7 @@ export const ScanKey = ({ scanner, accept, onCancel }: ScanKeyProps) => {
 	const video = useRef<HTMLVideoElement>(null);
 	const cancel = useRef<HTMLButtonElement>(null);
 	const [said, setSaid] = useState<Said>('scanning');
-	const latest = useLatest({ accept, onCancel });
+	const latest = useLastDrawn({ accept, onCancel });
 
 	useOnElement(
 		video,

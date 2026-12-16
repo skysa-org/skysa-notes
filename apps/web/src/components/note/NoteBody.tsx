@@ -5,7 +5,7 @@ import { useCommand } from '../../commands/context.js';
 import { RawEditor } from '../../editor/raw/RawEditor.js';
 import { RichEditor, type RichEditorProps } from '../../editor/rich/RichEditor.js';
 import { t } from '../../i18n/t.js';
-import type { NoteRecord } from '../../store/db.js';
+import { type NoteRecord, noteRef } from '../../store/db.js';
 import type { EditorMode } from '../../store/editorMode.js';
 import { useNoteAttachments } from '../attachments/noteAttachments.js';
 import { useNoteSecrets } from '../secrets/noteSecrets.js';
@@ -98,6 +98,7 @@ export const NoteBody = ({
 		<div className="note-body" ref={attach}>
 			{mode === 'raw' && (
 				<RawEditor
+					key={noteRef(note)}
 					noteId={note.id}
 					body={note.body}
 					origin={note.bodyOrigin ?? ''}

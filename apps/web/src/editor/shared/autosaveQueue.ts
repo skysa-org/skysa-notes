@@ -82,6 +82,15 @@ interface HeldOptions<T> {
 const isThenable = (value: unknown): value is PromiseLike<unknown> =>
 	typeof (value as { then?: unknown } | undefined)?.then === 'function';
 
+const landed = async (written: PromiseLike<unknown>): Promise<boolean> => {
+	try {
+		await written;
+		return true;
+	} catch {
+		return false;
+	}
+};
+
 /** Whether the write happened: at once for a synchronous `save`, else in time. */
 const call = <T>(entry: Attempt<T>, displaced: boolean): boolean | Promise<boolean> => {
 	try {
@@ -89,10 +98,7 @@ const call = <T>(entry: Attempt<T>, displaced: boolean): boolean | Promise<boole
 			? entry.save(entry.value, { displaced: true })
 			: entry.save(entry.value);
 		if (!isThenable(written)) return true;
-		return Promise.resolve(written).then(
-			() => true,
-			() => false
-		);
+		return landed(written);
 	} catch {
 		return false;
 	}

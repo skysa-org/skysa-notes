@@ -4,7 +4,7 @@ import { useRouter } from '@tanstack/react-router';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
 import { useHeld } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { t } from '../../i18n/t.js';
 import type { Pane } from '../../routes/panel.js';
 import type { Place } from '../../routes/place.js';
@@ -356,7 +356,7 @@ export const useOpenWhenShown = (
 	open: () => void
 ) => {
 	const seen = useRef<{ connectionId: string; shown: boolean }>(undefined);
-	const opening = useLatest(open);
+	const opening = useLastDrawn(open);
 	useEffect(() => {
 		if (connectionId === undefined || shown === undefined) return;
 		const before = seen.current;

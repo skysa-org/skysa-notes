@@ -2,13 +2,13 @@ import { act, render } from '@testing-library/react';
 import { useEffect, useLayoutEffect } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { useLatest, useLatestBeforePaint } from '../src/hooks/useLatest.js';
+import { useLastDrawn, useLatestBeforePaint } from '../src/hooks/useLastDrawn.js';
 
-describe('useLatest', () => {
+describe('useLastDrawn', () => {
 	it('is one ref for the life of the component, holding the last value rendered', () => {
 		const seen: { current: number }[] = [];
 		const Probe = ({ value }: { value: number }) => {
-			const latest = useLatest(value);
+			const latest = useLastDrawn(value);
 			seen.push(latest);
 			return null;
 		};
@@ -22,7 +22,7 @@ describe('useLatest', () => {
 	it('is up to date for an effect declared after it', () => {
 		const read: number[] = [];
 		const Probe = ({ value }: { value: number }) => {
-			const latest = useLatest(value);
+			const latest = useLastDrawn(value);
 			useEffect(() => {
 				read.push(latest.current);
 			});
@@ -32,6 +32,27 @@ describe('useLatest', () => {
 		act(() => {
 			rerender(<Probe value={2} />);
 		});
+
+		expect(read).toEqual([1, 2]);
+	});
+
+	it('still holds the value before for a passive cleanup', () => {
+		const read: number[] = [];
+		const Probe = ({ value }: { value: number }) => {
+			const latest = useLastDrawn(value);
+			useEffect(
+				() => () => {
+					read.push(latest.current);
+				},
+				[value, latest]
+			);
+			return null;
+		};
+		const { rerender, unmount } = render(<Probe value={1} />);
+		act(() => {
+			rerender(<Probe value={2} />);
+		});
+		unmount();
 
 		expect(read).toEqual([1, 2]);
 	});

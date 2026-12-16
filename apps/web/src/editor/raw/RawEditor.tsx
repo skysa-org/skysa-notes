@@ -6,7 +6,8 @@ import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { Autolink } from '@lezer/markdown';
 import { useRef } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useEditorSync } from '../../hooks/useEditorSync.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { type AttachmentHost, NO_ATTACHMENTS } from '../features/attachments/attachHost.js';
 import { rawAttachments } from '../features/attachments/rawAttach.js';
@@ -113,8 +114,8 @@ export const RawEditor = ({
 	const view = useRef<EditorView>(null);
 	// Read inside the update listener, so changing the callback does not tear
 	// down and rebuild the editor.
-	const files = useLatest(attachments);
-	const sealing = useLatest(secrets);
+	const files = useLastDrawn(attachments);
+	const sealing = useLastDrawn(secrets);
 	const { edited, adopt } = useEditorBinding({
 		noteId,
 		body,
@@ -198,7 +199,7 @@ export const RawEditor = ({
 			return 'replaced';
 		});
 	};
-	useOnElement(host, take, { keys: [body, origin, adopt] });
+	useEditorSync(true, take, [body, origin, adopt]);
 
 	return <div className="editor editor-raw" ref={host} data-testid="raw-editor" />;
 };

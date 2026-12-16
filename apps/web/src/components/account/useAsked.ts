@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import type { AccountSlot, SourceAsk } from '../sources/SourcePanel.js';
 import type { Offer } from './storageItems.js';
 
@@ -25,7 +25,7 @@ export const useAsked = (
 	const asked = slot?.asked?.connectionId === connectionId ? slot.asked : undefined;
 	const given = asked === undefined ? undefined : answer(asked.action);
 	const offer = given?.offer;
-	const doing = useLatest(given?.act);
+	const doing = useLastDrawn(given?.act);
 	const onAsked = slot?.onAsked;
 	// The ask answered: an effect run twice over one ask — React's StrictMode
 	// mounts twice in development — does not do it twice.

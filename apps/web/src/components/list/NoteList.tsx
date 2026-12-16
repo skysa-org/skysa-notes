@@ -9,7 +9,7 @@ import {
 	useState,
 } from 'react';
 
-import { useLatestBeforePaint } from '../../hooks/useLatest.js';
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
 import { rich } from '../../i18n/rich.js';
 import { t } from '../../i18n/t.js';
 import type { NoteRecord } from '../../store/db.js';

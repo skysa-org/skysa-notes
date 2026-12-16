@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from './useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 
 /** A dialog drawn over the page: a press in it is an answer to it. */
 const MODAL = '[aria-modal="true"]';
@@ -37,8 +37,8 @@ export const usePressAway = (
 	onAway: (event: PointerEvent) => void,
 	{ enabled = true, ignoreModals = false, capture = false, inside }: PressAwayOptions = {}
 ): void => {
-	const latestRefs = useLatest(refs);
-	const away = useLatest(onAway);
+	const latestRefs = useLastDrawn(refs);
+	const away = useLastDrawn(onAway);
 	useEffect(() => {
 		if (!enabled) return undefined;
 		const onPress = (event: PointerEvent) => {

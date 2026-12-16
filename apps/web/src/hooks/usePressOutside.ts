@@ -1,7 +1,7 @@
 import { cell } from '@skysa/storage';
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from './useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 
 /**
  * A press on the page around a dialog, begun there and let go there, is its
@@ -17,8 +17,8 @@ export const usePressOutside = (
 ): void => {
 	// Read as the press ends, not subscribed on: a draw between its start and
 	// its end — a parent's handler made anew — would forget where it began.
-	const close = useLatest(onClose);
-	const waiting = useLatest(busy);
+	const close = useLastDrawn(onClose);
+	const waiting = useLastDrawn(busy);
 	useEffect(() => {
 		const element = backdrop.current;
 		if (element === null) return undefined;

@@ -4,6 +4,7 @@ import { usePluginViewContext } from '@prosemirror-adapter/react';
 import { useRef, useState } from 'react';
 
 import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useEditorSync } from '../../hooks/useEditorSync.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { SLASH_COMMANDS } from './commands.js';
@@ -63,7 +64,7 @@ export const SlashMenu = () => {
 		{ keys: [] }
 	);
 
-	useOnElement(host, () => {
+	useEditorSync(true, () => {
 		if (open) provider.current?.show();
 		else provider.current?.hide();
 		provider.current?.update(view, prevState);

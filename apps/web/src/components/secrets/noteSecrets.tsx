@@ -5,7 +5,7 @@ import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 import type { AttachmentProblem } from '../../editor/features/attachments/attachHost.js';
 import type { Opened, Sealer, SecretHost } from '../../editor/features/secrets/secretHost.js';
 import { createOffers } from '../../editor/shared/offers.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { t } from '../../i18n/t.js';
 import { type Age, loadAge } from '../../secrets/loadAge.js';
 import type { SecretsLock } from '../../secrets/lock.js';
@@ -123,7 +123,7 @@ export const useNoteSecrets = (
 	const db = useDb();
 	// Read when asked, not when the host was made: the editor keeps the host
 	// it was built with for as long as the note is open.
-	const latestRef = useLatest({ connectionId: note.connectionId, report, lock, age, copy });
+	const latestRef = useLastDrawn({ connectionId: note.connectionId, report, lock, age, copy });
 
 	const [asking, setAsking] = useState<Asking | null>(null);
 	const [adding, setAdding] = useState<Adding | null>(null);

@@ -1,9 +1,8 @@
 import { isWithin, rebasePath } from '@skysa/storage';
-import { useCallback } from 'react';
+import { useEffect } from 'react';
 
 import { useShell } from '../../components/shell/context.js';
 import { type Notice, useNotices } from '../../components/ui/notices.js';
-import { useHeld } from '../../hooks/useHeld.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord } from '../../store/db.js';
@@ -69,18 +68,16 @@ export const useNotebookActions = ({
 	// longer at the old path: then the URL names it by the new one, and the
 	// store does too (`store/renaming.ts`). Listened to rather than read, so a
 	// keystroke in the field does not redraw the route.
-	useHeld(
-		useCallback(() => {
-			const settle = () => {
-				const renaming = renamings.get();
-				if (renaming?.kind !== 'notebook' || renaming.given === undefined) return;
-				if (folder === undefined || !isWithin(folder, renaming.key))
-					renamings.clear('notebook', renaming.key);
-			};
-			settle();
-			return renamings.subscribe(settle);
-		}, [renamings, folder])
-	);
+	useEffect(() => {
+		const settle = () => {
+			const renaming = renamings.get();
+			if (renaming?.kind !== 'notebook' || renaming.given === undefined) return;
+			if (folder === undefined || !isWithin(folder, renaming.key))
+				renamings.clear('notebook', renaming.key);
+		};
+		settle();
+		return renamings.subscribe(settle);
+	}, [renamings, folder]);
 
 	const onRenameFolder = (path: string, name: string) => {
 		moveOn();

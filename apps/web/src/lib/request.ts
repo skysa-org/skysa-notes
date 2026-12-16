@@ -32,25 +32,25 @@ export const createRequest = <T>(
 		});
 	};
 
+	const asked = async (signal: AbortSignal): Promise<Requested<T>> => {
+		try {
+			return { state: 'answered', value: await ask(signal) };
+		} catch (error) {
+			return { state: 'failed', error };
+		}
+	};
+
 	const start = () => {
 		asking.current?.abort();
 		const mine = new AbortController();
 		asking.current = mine;
-		new Promise<T>((resolve) => {
-			resolve(ask(mine.signal));
-		}).then(
-			(value) => {
-				if (asking.current !== mine) {
-					release?.(value);
-					return;
-				}
-				settle({ state: 'answered', value });
-			},
-			(error: unknown) => {
-				if (asking.current !== mine) return;
-				settle({ state: 'failed', error });
+		void asked(mine.signal).then((next) => {
+			if (asking.current === mine) {
+				settle(next);
+				return;
 			}
-		);
+			if (next.state === 'answered') release?.(next.value);
+		});
 	};
 
 	const stop = () => {

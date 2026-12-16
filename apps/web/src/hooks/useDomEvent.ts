@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import { type Held, resolveHeld } from './target.js';
-import { useLatest } from './useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 
 interface DomEventOptions {
 	readonly enabled?: boolean;
@@ -43,7 +43,7 @@ export const useDomEvent: UseDomEvent = <E extends Event>(
 	listener: (event: E) => void,
 	{ enabled = true, capture = false, passive }: DomEventOptions = {}
 ): void => {
-	const latest = useLatest(listener);
+	const latest = useLastDrawn(listener);
 	useEffect(() => {
 		const element = enabled ? resolveHeld(target) : undefined;
 		if (element === null || element === undefined) return undefined;

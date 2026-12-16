@@ -3,7 +3,7 @@ import { basename } from '@skysa/storage';
 import { useCallback, useRef } from 'react';
 
 import { useHeld } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useDb } from '../../store/database.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
 import { type FileCleanup, fileCleanupFor } from '../../store/fileCleanup.js';
@@ -34,6 +34,8 @@ interface Visit {
 	added: readonly string[];
 }
 
+const NO_VISIT = (): void => undefined;
+
 export interface FileCleanupVisit {
 	/** The user edited the note's body to `body`, over the pull `origin` (`bodyOrigin`). */
 	readonly edited: (body: string, origin: string) => void;
@@ -49,12 +51,12 @@ export const useFileCleanup = (
 	const db = useDb();
 	const cleanup = given ?? fileCleanupFor(db);
 	const ref = note === undefined ? undefined : noteRef(note);
-	const latest = useLatest(note);
+	const latest = useLastDrawn(note);
 	const visit = useRef<Visit | undefined>(undefined);
 
 	const visitNote = useCallback(() => {
 		const opened = latest.current;
-		if (ref === undefined || opened === undefined) return undefined;
+		if (ref === undefined || opened === undefined) return NO_VISIT;
 		cleanup.opened(ref);
 		const before = linkedFiles(opened.body, opened.path);
 		visit.current = { ref, added: [] };

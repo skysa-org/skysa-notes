@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AttachedFiles, sizeOf } from '../src/components/attachments/AttachedFiles.js';
 import { notebookMenuItems } from '../src/components/sidebar/NotebookMenu.js';
 import { ACTIVE_CONNECTION_KEY, LOCAL_CONNECTION_ID, type NotesDatabase } from '../src/store/db.js';
+import { useActiveConnectionId } from '../src/store/hooks.js';
 import { createNote } from '../src/store/notes.js';
 import { over } from './support/database.js';
 import { freshDatabase } from './support/db.js';
@@ -184,15 +185,20 @@ describe('Attached files', () => {
 			path: 'Trip/drop-only.pdf',
 			size: 10,
 		});
-		show(db);
+		const Showing = () => <output>{`showing ${useActiveConnectionId() ?? ''}`}</output>;
+		render(
+			<>
+				<Showing />
+				<AttachedFiles name="Trip" path="Trip" onClose={vi.fn()} />
+			</>,
+			over(db)
+		);
 		const user = userEvent.setup();
 
 		const loose = await rowOf('old-map.pdf');
 		await user.click(await loose.findByRole('button', { name: 'Delete old-map.pdf' }));
 		await db.prefs.put({ key: ACTIVE_CONNECTION_KEY, value: 'drop' });
-		await new Promise<void>((resolve) => {
-			setTimeout(resolve, 50);
-		});
+		await screen.findByText('showing drop');
 		expect(screen.queryByText('drop-only.pdf')).toBeNull();
 
 		await user.click(

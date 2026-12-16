@@ -257,6 +257,48 @@ describe('what was typed, around a switch and a save', () => {
 		});
 	});
 
+	it(
+		'is stored under the note it was typed in when another note takes over',
+		{ timeout: 10_000 },
+		async () => {
+			await setDefaultEditorMode(db, 'raw');
+			const a = await createNote(db, { title: 'Note A', body: 'Body of A.\n' });
+			const b = await createNote(db, { title: 'Note B', body: 'Body of B.\n' });
+			const Two = ({ which }: { which: 0 | 1 }) => {
+				const first = useNote(a.id);
+				const second = useNote(b.id);
+				return <NoteView note={which === 0 ? first : second} onDeleted={() => undefined} />;
+			};
+			const { rerender } = render(
+				<CommandsProvider>
+					<Two which={0} />
+				</CommandsProvider>
+			);
+			await screen.findByDisplayValue('Note A');
+			const editor = await screen.findByTestId('raw-editor');
+			const view = EditorView.findFromDOM(editor);
+			if (view === null) throw new Error('CodeMirror did not mount');
+			view.dispatch({ changes: { from: 0, insert: 'Typed. ' }, userEvent: 'input.type' });
+
+			rerender(
+				<CommandsProvider>
+					<Two which={1} />
+				</CommandsProvider>
+			);
+			await screen.findByDisplayValue('Note B');
+
+			await waitFor(async () => {
+				expect((await getNote(db, a.id))?.body).toBe('Typed. Body of A.\n');
+			});
+			await new Promise<void>((resolve) => {
+				setTimeout(resolve, 2600);
+			});
+			expect((await getNote(db, b.id))?.body).toBe('Body of B.\n');
+			const shown = EditorView.findFromDOM(await screen.findByTestId('raw-editor'));
+			expect(shown?.state.doc.toString()).toBe('Body of B.\n');
+		}
+	);
+
 	// Waits out autosave's two seconds, so more than the default five in all.
 	it('tells the list the row has it, once the row does', { timeout: 10_000 }, async () => {
 		// The list shows what is typed until the row has it, and the row again

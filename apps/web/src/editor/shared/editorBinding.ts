@@ -1,7 +1,7 @@
 import { type RefObject, useMemo } from 'react';
 
 import { useOnLeave } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { keepSecrets } from '../features/secrets/secretPanels.js';
 import { useIncomingBody } from './incoming.js';
 
@@ -52,8 +52,8 @@ export const useEditorBinding = ({
 	view,
 }: EditorBindingOptions): EditorBinding => {
 	// Read when called, so changing them does not rebuild the editor.
-	const notify = useLatest(onUserEdit);
-	const replaced = useLatest(onAdopted);
+	const notify = useLastDrawn(onUserEdit);
+	const replaced = useLastDrawn(onAdopted);
 	const incoming = useIncomingBody(noteId, body, origin);
 
 	// A word an input method is still composing in a secret's panel is not in

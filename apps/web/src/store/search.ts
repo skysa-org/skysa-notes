@@ -2,8 +2,9 @@ import { withoutArmor } from '@skysa/core';
 import { cell } from '@skysa/storage';
 import MiniSearch from 'minisearch';
 
+import { nextTask } from '../lib/timers.js';
 import { type NoteRecord, noteRef } from './db.js';
-import { handBack, SLICE_MS } from './slices.js';
+import { SLICE_MS } from './slices.js';
 import { titleShown } from './titles.js';
 import { visibleText } from './visibleText.js';
 
@@ -344,7 +345,7 @@ export const createNoteSearch = (): NoteSearch => {
 			return performance.now() >= until;
 		});
 		if (next.current >= notes.length) return true;
-		await handBack();
+		await nextTask();
 		if (generation.current !== mine) return false;
 		return takeFrom(notes, next.current, mine);
 	};

@@ -1,7 +1,7 @@
 import { cell } from '@skysa/storage';
 import { useRef } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 
@@ -60,7 +60,7 @@ export interface PatternGridProps {
 
 export const PatternGrid = ({ dots, onChange, onDrawn, disabled = false }: PatternGridProps) => {
 	const grid = useRef<HTMLDivElement>(null);
-	const latest = useLatest({ dots, onChange, onDrawn, disabled });
+	const latest = useLastDrawn({ dots, onChange, onDrawn, disabled });
 
 	// A drag is the grid's: it starts on a dot and goes on over the others,
 	// where a dot's own press would end at its edge. Listened to here, as the

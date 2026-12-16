@@ -24,10 +24,11 @@ import { openableLink, openLink } from '../../editor/features/links/links.js';
 import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { useHeld } from '../../hooks/useHeld.js';
-import { useLatestBeforePaint } from '../../hooks/useLatest.js';
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { whenIdle } from '../../lib/timers.js';
+import { nextTask } from '../../lib/timers.js';
 import type { NoteRecord } from '../../store/db.js';
 import { keepRows } from '../../store/kept.js';
 import { shownNote, useLiveEdit } from '../../store/liveEdits.js';
@@ -38,7 +39,7 @@ import {
 	scratchMarks,
 	SCRATCHPAD_LABEL,
 } from '../../store/scratchpad.js';
-import { handBack, SLICE_MS } from '../../store/slices.js';
+import { SLICE_MS } from '../../store/slices.js';
 import { titleShown } from '../../store/titles.js';
 import { noteOpening, openingBlocks, openingLines } from '../../store/visibleText.js';
 import { useOpeningNotice } from '../note/opening.js';
@@ -581,7 +582,7 @@ const Wall = ({
 				? undefined
 				: () => {
 						const gone = cell(false);
-						void handBack().then(() => {
+						void nextTask().then(() => {
 							if (!gone.current) setSlices((done) => done + 1);
 						});
 						return () => {

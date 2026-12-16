@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 
 /**
  * Decides whether a `body` arriving at an editor should be loaded into it.
@@ -63,7 +63,7 @@ export interface IncomingBody {
 export const useIncomingBody = (key: string, body: string, origin = ''): IncomingBody => {
 	const emitted = useRef<string[]>([]);
 	const lastSeen = useRef(body);
-	const latestRef = useLatest({ body, origin });
+	const latestRef = useLastDrawn({ body, origin });
 	const base = useRef(origin);
 
 	useEffect(() => {

@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useLayoutEffect } from 'react';
 
-import { useLatestBeforePaint } from './useLatest.js';
+import { useLatestBeforePaint } from './useLastDrawn.js';
 
 /** Lets go of a hold taken outside React. */
 export type Release = () => void;
@@ -11,7 +11,7 @@ const forwardTo = <L extends (...args: never[]) => unknown>(latest: Readonly<Ref
 
 /** Takes `hold` after the draw and releases it when `hold` changes identity or the component goes. */
 export const useHeld = (
-	hold: (() => Release | void) | undefined,
+	hold: (() => Release) | undefined,
 	{ beforePaint = false }: { beforePaint?: boolean } = {}
 ): void => {
 	useLayoutEffect(() => (beforePaint ? hold?.() : undefined), [hold, beforePaint]);

@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 
-import { useLatestBeforePaint } from '../../hooks/useLatest.js';
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { afterThis } from '../../lib/timers.js';
 

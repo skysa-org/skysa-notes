@@ -9,7 +9,7 @@ import type { StructuralDifference } from '@skysa/core';
 import { type ReactNode, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useEditorSync } from '../../hooks/useEditorSync.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useCodeDisplay } from '../../store/hooks.js';
 import type { AttachmentHost } from '../features/attachments/attachHost.js';
 import { richFindTarget } from '../features/find/findRich.js';
@@ -128,7 +128,7 @@ const EditorBody = ({
 	toolbarEnd,
 }: RichEditorProps) => {
 	// Read inside callbacks, so changing them does not rebuild the editor.
-	const unsupported = useLatest(onUnsupported);
+	const unsupported = useLastDrawn(onUnsupported);
 
 	// Held from when the editor is made, since by the time it goes this is the
 	// view its secret panels were registered under.

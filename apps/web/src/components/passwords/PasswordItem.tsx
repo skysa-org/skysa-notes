@@ -19,7 +19,7 @@ import type { Opened, Sealer, SecretHost } from '../../editor/features/secrets/s
 import { useFlash } from '../../hooks/useFlash.js';
 import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { useOnLeave, useSubscription } from '../../hooks/useHeld.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord } from '../../store/db.js';
@@ -379,8 +379,8 @@ export const PasswordItem = ({
 	/** How many times the device has locked, so a form is not opened across one. */
 	const locks = useRef(0);
 	/** `shown` as last drawn, for what reads it once the writes before it are made. */
-	const showing = useLatest(shown);
-	const latest = useLatest({ onClose, onOpen });
+	const showing = useLastDrawn(shown);
+	const latest = useLastDrawn({ onClose, onOpen });
 	const labelField = useRef<HTMLInputElement>(null);
 	const editButton = useRef<HTMLButtonElement>(null);
 
@@ -487,14 +487,14 @@ export const PasswordItem = ({
 			if (toStore.current === undefined) again();
 		});
 	};
-	const finishing = useLatest((again: () => void) => {
+	const finishing = useLastDrawn((again: () => void) => {
 		if (editing !== null && shown.is.state === 'opened') finish(editing, shown.is, again);
 	});
 	const finishLatest = (): void => {
 		finishing.current(finishLatest);
 	};
 	/** Left with the form open: named as Done would have. What was typed is in the item already. */
-	const leaving = useLatest(() => {
+	const leaving = useLastDrawn(() => {
 		if (editing !== null) rename(editing);
 	});
 	useOnLeave(undefined, () => {
