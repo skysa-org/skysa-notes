@@ -2,6 +2,7 @@ import { NOTE_EXTENSION } from '@skysa/core';
 import { ancestorPaths, basename, cell, normalizePath, parentPath, ROOT } from '@skysa/storage';
 
 import { t } from '../i18n/t.js';
+import { setTimer } from '../lib/timers.js';
 import type { FileBytesRecord, FileRecord, NoteRecord, NotesDatabase } from './db.js';
 import { holdsTextFor } from './detached.js';
 import { fileKey, heldBytesAreCurrent } from './files.js';
@@ -478,7 +479,7 @@ const save = (parts: readonly Bytes[], filename: string): void => {
 		link.click();
 	} finally {
 		link.remove();
-		setTimeout(() => {
+		setTimer(() => {
 			URL.revokeObjectURL(url);
 		}, DOWNLOAD_GRACE_MS);
 	}

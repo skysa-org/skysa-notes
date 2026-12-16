@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { t } from '../../i18n/t.js';
+import { setTimer } from '../../lib/timers.js';
 import { loadAge } from '../../secrets/loadAge.js';
 import { useDb } from '../../store/database.js';
 import type { KeyFileRecord } from '../../store/db.js';
@@ -48,11 +49,11 @@ const printPage = (): Promise<void> =>
 	new Promise((resolve) => {
 		const done = () => {
 			window.removeEventListener('afterprint', done);
-			clearTimeout(timer);
+			cancel();
 			resolve();
 		};
 		// Not every browser says when its dialog has gone.
-		const timer = setTimeout(done, 60_000);
+		const cancel = setTimer(done, 60_000);
 		window.addEventListener('afterprint', done);
 		window.print();
 	});

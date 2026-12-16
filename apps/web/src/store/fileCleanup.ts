@@ -1,3 +1,4 @@
+import { type Cancel, setTimer as setCancellableTimer } from '../lib/timers.js';
 import { db as appDb, type NotesDatabase } from './db.js';
 import { deleteUnlinkedFilesAt } from './fileLinks.js';
 
@@ -66,9 +67,9 @@ interface Waiting {
 export const createFileCleanup = ({
 	db = appDb,
 	delay = FILE_CLEANUP_DELAY_MS,
-	setTimer = (run, ms) => setTimeout(run, ms),
+	setTimer = setCancellableTimer,
 	clearTimer = (timer) => {
-		clearTimeout(timer as ReturnType<typeof setTimeout>);
+		(timer as Cancel)();
 	},
 	now = Date.now,
 }: FileCleanupOptions = {}): FileCleanup => {
