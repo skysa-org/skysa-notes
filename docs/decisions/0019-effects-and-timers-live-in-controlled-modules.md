@@ -75,7 +75,7 @@ The raw editor is keyed by its note in `components/note/NoteBody.tsx`, as the ri
 - Wired as `skysa({ …, hardening: { effects: { allow?, files?, hint? }, timers: { allow?, files?, hint? }, comments: { files?, ignores?, directives?, hint? } } })`.
 - The kit's `@skysa/client` exports `setTimer(cb, ms) => cancel`, `sleep(ms)`, `afterThis(cb)` and `useLatest(value) => getter`.
 - The baseline is ESLint's bulk suppressions (`eslint-suppressions.json`), per file and rule; a file that gains one more violation reports all of its own, so fewer is better.
-  Because `no-effects` reports per imported name, the suppressions file cannot hold a file to its number of calls; the hardening test (step 7) counts them itself.
+  Because `no-effects` reports per imported name, the suppressions file cannot hold a file to its number of calls; the hardening test (step 8) counts them itself.
 
 ## Adoption
 
@@ -124,9 +124,9 @@ Then, in one pull request:
    		},
    ```
 
-   Then `apps/web/src/lib/timers.ts` stops defining `setTimer`, `sleep` and `afterThis` and re-exports them from `@skysa/client` (the signatures match), which needs `CLIENT_BELOW_SYNC(['afterThis', 'setTimer', 'sleep'])` on the `lib/` block; it keeps `every`, `nextTask`, `nextFrame` and `whenIdle`, so it stays in `timers.allow`.
+4. With 1.2.0 pinned (step 1): `apps/web/src/lib/timers.ts` stops defining `setTimer`, `sleep` and `afterThis` and re-exports them from `@skysa/client` (the signatures match), which needs `CLIENT_BELOW_SYNC(['afterThis', 'setTimer', 'sleep'])` on the `lib/` block; it keeps `every`, `nextTask`, `nextFrame` and `whenIdle`, so it stays in `timers.allow`.
    And `apps/web` refuses the kit's `useLatest`: a `no-restricted-imports` entry for `useLatest` from `@skysa/client`, naming `useLastDrawn` ("Notes keeps its own latest ref").
-4. Baseline, once:
+5. Baseline, once:
 
    ```
    pnpm exec eslint . --suppress-rule skysa/no-comments --suppress-rule skysa/no-effects
@@ -134,17 +134,12 @@ Then, in one pull request:
 
    Never suppress `skysa/no-timers`: it must report nothing, and anything it finds is fixed.
    Commit the generated `eslint-suppressions.json` at the root, and check its `skysa/no-effects` entries against the list under "What is left".
-5. In the root `package.json` scripts, add `"lint:prune": "eslint . --prune-suppressions"`.
+6. In the root `package.json` scripts, add `"lint:prune": "eslint . --prune-suppressions"`.
    `pnpm lint` (`eslint .`) already fails on a suppression that no longer occurs, which is what keeps the baseline shrink-only; `--pass-on-unpruned-suppressions` is never passed.
-6. Add `eslint-suppressions.json` to `.prettierignore`.
-7. Add `apps/web/tests/hardening.test.ts`, beside `docComments.test.ts`, which:
-   - reads `eslint-suppressions.json` from the root and finds no `skysa/no-timers` entry;
-   - counts, in source, the calls of `useEffect(`, `useLayoutEffect(` and `useInsertionEffect(` per file outside `apps/web/src/hooks/`, and finds them equal to the list under "What is left": lower passes; higher, or a new file, fails;
-   - finds, in a baselined file, no `as` rename of an effect hook and no namespace or default import of `react`;
-   - finds no `useEffectEvent` anywhere in `apps/*/src`;
-   - finds no directive that switches a `skysa/` rule off, using the kit's `switchedOff(code, filename)`;
-   - finds nothing outside `apps/web/src/hooks/` importing `hooks/useStep.js`;
-   - finds no entry for a path under `apps/web/src/hooks/` or for `apps/web/src/lib/timers.ts`, since the allow list, not the baseline, is what excuses them;
-   - finds exactly the expected file names in `apps/web/src/hooks/` (`target.ts` and `useLastDrawn.ts` among them), so a new controlled hook is a reviewed change;
-   - finds both allow globs, exactly, in the text of `eslint.config.js`.
-8. A changeset (`pnpm run changeset --empty` where nothing observable moved), and this record's status line updated to say the rules are on.
+7. Add `eslint-suppressions.json` to `.prettierignore`.
+8. Extend `apps/web/tests/hardening.test.ts`, which already counts the calls, with:
+   - reading `eslint-suppressions.json` from the root and finding no `skysa/no-timers` entry;
+   - finding no directive that switches a `skysa/` rule off, using the kit's `switchedOff(code, filename)`;
+   - finding no entry for a path under `apps/web/src/hooks/` or for `apps/web/src/lib/timers.ts`, since the allow list, not the baseline, is what excuses them;
+   - finding both allow globs, exactly, in the text of `eslint.config.js`.
+9. A changeset (`pnpm run changeset --empty` where nothing observable moved), and this record's status line updated to say the rules are on.

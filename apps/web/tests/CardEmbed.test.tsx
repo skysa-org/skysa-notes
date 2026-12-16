@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { CardEmbed, CardHost } from '../src/components/scratchpad/CardEmbed.js';
@@ -333,6 +333,33 @@ describe('a picture on a card', () => {
 		drawBay(fakeHost().host, 'bay-1a2b3c4d.jpg', after);
 
 		expect(roomOf(picture())).toEqual({ width: '400px', ratio: '400 / 300' });
+	});
+
+	it('does not remember the size of the picture before as the size of the one now', async () => {
+		const note = `c1\u0000notes/${crypto.randomUUID()}.md`;
+		const { host, sizes } = fakeHost();
+		const card = (src: string) => (
+			<CardHost.Provider value={{ host, note }}>
+				<CardEmbed embed={{ kind: 'image', src, alt: 'The bay' }} words="The bay" />
+			</CardHost.Provider>
+		);
+		const drawn = render(card('old.jpg'));
+		await waitFor(() => {
+			expect(sizes).toHaveLength(1);
+		});
+		drawn.rerender(card('new.jpg'));
+		await waitFor(() => {
+			expect(sizes).toHaveLength(2);
+		});
+		await act(async () => {
+			sizes[0]?.({ width: 100, height: 100 });
+			await Promise.resolve();
+		});
+		drawn.unmount();
+
+		drawBay(fakeHost().host, 'new.jpg', note);
+
+		expect(roomOf(picture())).toBe('tallest');
 	});
 
 	it('takes no room for an SVG, which comes as it is', async () => {

@@ -143,9 +143,9 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 	const sizeRequest = useMemo(
 		() =>
 			relative
-				? createRequest(async () => {
+				? createRequest(async (signal) => {
 						const size = await host.size(src).catch(() => undefined);
-						if (size !== undefined) rememberAt(place, size);
+						if (size !== undefined && !signal.aborted) rememberAt(place, size);
 						return size;
 					})
 				: NOT_ASKED,
@@ -160,6 +160,7 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 								.show(src, { signal, fit: 'thumb' })
 								.catch((): Shown => ({ state: 'failed' }));
 							if (
+								!signal.aborted &&
 								shown.state === 'ready' &&
 								shown.width !== undefined &&
 								shown.height !== undefined

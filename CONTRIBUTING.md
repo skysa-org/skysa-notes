@@ -83,7 +83,8 @@ What is expected of a change:
   changes is a `cell()` from `@skysa/storage` (the kit's), a set
   of listeners is `createEmitter` or `createStore` (`@skysa/client`, the
   kit's), and the latest prop inside a callback is
-  `useLatest` (`apps/web/src/hooks/`).
+  `useLastDrawn` (`apps/web/src/hooks/useLastDrawn.ts`),
+  never `@skysa/client`'s `useLatest` (record 0019, "Notes keeps its own latest ref").
 - **Check the vendor docs** rather than assuming, for anything about a provider
   API — scopes, endpoints, conflict semantics — and put the URL in a comment.
 
