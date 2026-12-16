@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import { type EnteredKind, type EnteredUnlock, isAcceptedUnlock } from '../../store/secretKeys.js';
 import { DialogActions } from '../ui/Dialog.js';
@@ -60,9 +61,10 @@ export const UnlockEntry = ({
 	// The field is what was asked for, so the typing goes in it, or the drawing
 	// starts from its first dot (`NewFolderField`, in `sidebar/NotebookFields.tsx`,
 	// says why this is not `autoFocus`).
-	useEffect(() => {
-		(field.current ?? pattern.current?.querySelector<HTMLElement>('[data-dot]'))?.focus();
-	}, []);
+	useFocusOn(
+		undefined,
+		() => field.current ?? pattern.current?.querySelector<HTMLElement>('[data-dot]')
+	);
 	if (kind === 'pattern') {
 		return (
 			<div ref={pattern} className="unlock-pattern">
