@@ -324,6 +324,25 @@ describe('the fill window’s logins', () => {
 		});
 	});
 
+	it('lets be a press as the window is shown again', async () => {
+		const h = await setup({ sources: [{ connectionId: 'c1', items: [github()] }] });
+		await h.unlock();
+		await h.rows();
+		const button = screen.getByRole('button', { name: 'Fill in' });
+		h.later();
+
+		document.dispatchEvent(new Event('visibilitychange'));
+		await h.user.click(button);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(h.filled).not.toHaveBeenCalled();
+
+		h.later();
+		await h.user.click(button);
+		await waitFor(() => {
+			expect(h.filled).toHaveBeenCalledTimes(1);
+		});
+	});
+
 	it('offers to copy where the page had no fields to fill', async () => {
 		const h = await setup({
 			at: helloAt('https://github.com', { username: false, password: false }),
