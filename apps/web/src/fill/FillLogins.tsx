@@ -12,6 +12,8 @@ import {
 import { copyText } from '../components/clipboard/systemClipboard.js';
 import { UnlockDialog } from '../components/secrets/UnlockDialog.js';
 import { openLink } from '../editor/features/links/links.js';
+import { useDomEvent } from '../hooks/useDomEvent.js';
+import { useSubscription } from '../hooks/useHeld.js';
 import { t } from '../i18n/t.js';
 import { type Age, loadAge } from '../secrets/loadAge.js';
 import type { SecretsLock } from '../secrets/lock.js';
@@ -134,17 +136,11 @@ const usePressGuard = (now: () => number, listed: unknown, asked: unknown) => {
 	useLayoutEffect(() => {
 		shownAt.current = now();
 	}, [now, listed, asked]);
-	useEffect(() => {
-		const again = () => {
-			shownAt.current = now();
-		};
-		window.addEventListener('focus', again);
-		document.addEventListener('visibilitychange', again);
-		return () => {
-			window.removeEventListener('focus', again);
-			document.removeEventListener('visibilitychange', again);
-		};
-	}, [now]);
+	const again = () => {
+		shownAt.current = now();
+	};
+	useDomEvent(window, 'focus', again);
+	useDomEvent(document, 'visibilitychange', again);
 	return (run: () => void) => () => {
 		if (now() - shownAt.current >= PRESS_GUARD_MS) run();
 	};
@@ -446,13 +442,9 @@ export const FillLogins = ({
 	}, []);
 
 	// Locked, as a tab of the app locks, the window has done its part.
-	useEffect(
-		() =>
-			lock.subscribe(() => {
-				if ([...unlocked.current].some((id) => !lock.isUnlocked(id))) close();
-			}),
-		[lock, close]
-	);
+	useSubscription(lock.subscribe, () => {
+		if ([...unlocked.current].some((id) => !lock.isUnlocked(id))) close();
+	});
 
 	/** `match`'s login, read from its item again, as it is now. */
 	const reading = async (match: Match): Promise<Login | undefined> => {

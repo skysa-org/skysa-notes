@@ -1,7 +1,8 @@
 import { VAULT_FOLDER } from '@skysa/core';
 import { basename } from '@skysa/storage';
-import { useLayoutEffect } from 'react';
+import { useCallback } from 'react';
 
+import { useHeld } from '../../hooks/useHeld.js';
 import type { Pane } from '../../routes/panel.js';
 import type { Place } from '../../routes/place.js';
 import type { NoteRecord } from '../../store/db.js';
@@ -43,13 +44,13 @@ export const usePasswords = ({
 	// place rests on, not a dropdown open over it. Let go of in a cleanup, as
 	// the scratchpad's is, so neither clears the other's.
 	const resting = active && compact && noteId === undefined;
-	useLayoutEffect(() => {
-		if (!resting) return undefined;
+	const rest = useCallback(() => {
 		setRest('notes');
 		return () => {
 			setRest(null);
 		};
-	}, [resting, setRest]);
+	}, [setRest]);
+	useHeld(resting ? rest : undefined, { beforePaint: true });
 
 	/**
 	 * Open the passwords, from their row or as they are shown: a step, unless

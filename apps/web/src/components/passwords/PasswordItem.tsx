@@ -17,6 +17,9 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { linkAddress, openLink } from '../../editor/features/links/links.js';
 import type { Opened, Sealer, SecretHost } from '../../editor/features/secrets/secretHost.js';
 import { useFlash } from '../../hooks/useFlash.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useOnLeave, useSubscription } from '../../hooks/useHeld.js';
+import { useLatest } from '../../hooks/useLatest.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord } from '../../store/db.js';
@@ -376,12 +379,8 @@ export const PasswordItem = ({
 	/** How many times the device has locked, so a form is not opened across one. */
 	const locks = useRef(0);
 	/** `shown` as last drawn, for what reads it once the writes before it are made. */
-	const showing = useRef(shown);
-	const latest = useRef({ onClose, onOpen });
-	useEffect(() => {
-		latest.current = { onClose, onOpen };
-		showing.current = shown;
-	});
+	const showing = useLatest(shown);
+	const latest = useLatest({ onClose, onOpen });
 	const labelField = useRef<HTMLInputElement>(null);
 	const editButton = useRef<HTMLButtonElement>(null);
 
@@ -471,7 +470,7 @@ export const PasswordItem = ({
 	 * stays open until it has, since what is typed in it is in no other place;
 	 * one it could not take is tried again.
 	 */
-	const finish = (ending: Editing, held: Held) => {
+	const finish = (ending: Editing, held: Held, again: () => void) => {
 		const empty = isEmptyVaultFields(held.fields) && vaultUrls(held.kept)?.length === 0;
 		if (fresh && ending.label.trim() === '' && empty) {
 			setEditing(null);
@@ -485,28 +484,22 @@ export const PasswordItem = ({
 		}
 		if (unstored && ending.body !== '') write({ title: ending.label, body: ending.body });
 		queue.current = queue.current.then(() => {
-			if (toStore.current === undefined) finishing.current();
+			if (toStore.current === undefined) again();
 		});
 	};
-	const finishing = useRef<() => void>(() => undefined);
-	/** Left with the form open: named as Done would have. What was typed is in the item already. */
-	const leaving = useRef<() => void>(() => undefined);
-	useEffect(() => {
-		finishing.current = () => {
-			if (editing !== null && shown.is.state === 'opened') finish(editing, shown.is);
-		};
-		leaving.current = () => {
-			if (editing !== null) rename(editing);
-		};
+	const finishing = useLatest((again: () => void) => {
+		if (editing !== null && shown.is.state === 'opened') finish(editing, shown.is, again);
 	});
-	// Back, another item, or the passwords hidden, with the form open.
-	useEffect(
-		() => () => {
-			// The latest, as it is left: the form as it was then.
-			leaving.current();
-		},
-		[]
-	);
+	const finishLatest = (): void => {
+		finishing.current(finishLatest);
+	};
+	/** Left with the form open: named as Done would have. What was typed is in the item already. */
+	const leaving = useLatest(() => {
+		if (editing !== null) rename(editing);
+	});
+	useOnLeave(undefined, () => {
+		leaving.current();
+	});
 
 	// A new item: sealed to the source's key, which needs the device enrolled
 	// and not unlocked. Where it cannot be made, the host has said why.
@@ -580,33 +573,26 @@ export const PasswordItem = ({
 	// what was shown is let go of.
 	// A new item is locked once the store has what was typed, and where it
 	// cannot take it, stays open on it, as it is in no other place.
-	useEffect(
-		() =>
-			host.locked(() => {
-				locks.current += 1;
-				const lock = () => {
-					finishing.current();
-					setShown((before) => ({ ...before, is: { state: 'locked' } }));
-					setRevealed(false);
-				};
-				if (toStore.current === undefined) {
-					lock();
-					return;
-				}
-				queue.current = queue.current.then(() => {
-					if (toStore.current === undefined) lock();
-				});
-			}),
-		[host]
-	);
+	useSubscription(host.locked, () => {
+		locks.current += 1;
+		const lock = () => {
+			finishLatest();
+			setShown((before) => ({ ...before, is: { state: 'locked' } }));
+			setRevealed(false);
+		};
+		if (toStore.current === undefined) {
+			lock();
+			return;
+		}
+		queue.current = queue.current.then(() => {
+			if (toStore.current === undefined) lock();
+		});
+	});
 
 	// Into the form at its first field, and back to Edit as it closes.
-	const wasInForm = useRef(false);
-	useEffect(() => {
-		if (inForm === wasInForm.current) return;
-		wasInForm.current = inForm;
-		(inForm ? labelField.current : editButton.current)?.focus();
-	}, [inForm]);
+	useFocusOn(inForm, (was) =>
+		(was ?? false) === inForm ? null : inForm ? labelField.current : editButton.current
+	);
 
 	const copy = (text: string) => {
 		void host.copy(text).then((copied) => {
@@ -786,7 +772,7 @@ export const PasswordItem = ({
 					aria-label={t('passwords.item.editing', { label: heading })}
 					onSubmit={(event) => {
 						event.preventDefault();
-						finish(editing, view);
+						finish(editing, view, finishLatest);
 					}}
 				>
 					<label htmlFor={ids.label}>{t('passwords.item.label')}</label>
