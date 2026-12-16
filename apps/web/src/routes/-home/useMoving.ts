@@ -1,8 +1,9 @@
 import { isScratchPath } from '@skysa/core';
 import { isWithin, rebasePath } from '@skysa/storage';
-import { type RefObject, useCallback, useEffect, useState } from 'react';
+import { type RefObject, useCallback, useState } from 'react';
 
 import { useNotices } from '../../components/ui/notices.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import { moveFolder } from '../../store/folders.js';
@@ -127,14 +128,7 @@ export const useEscapePutsDown = (
 	moving: Moving | null,
 	setMoving: (moving: Moving | null) => void
 ) => {
-	useEffect(() => {
-		if (moving === null) return undefined;
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setMoving(null);
-		};
-		document.addEventListener('keydown', onKey);
-		return () => {
-			document.removeEventListener('keydown', onKey);
-		};
-	}, [moving, setMoving]);
+	useDomEvent(moving === null ? null : document, 'keydown', (event) => {
+		if (event.key === 'Escape') setMoving(null);
+	});
 };

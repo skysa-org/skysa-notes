@@ -3,6 +3,7 @@ import { ROOT } from '@skysa/storage';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { startTransition, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useOnLeave, useSubscription } from '../hooks/useHeld.js';
 import { codeDisplay, type CodeDisplayStore } from './codeDisplay.js';
 import { type ConnectedSource, connectedSources, holdsPile } from './connection.js';
 import { useDb } from './database.js';
@@ -422,13 +423,9 @@ export const useCodeDisplay = (store: CodeDisplayStore = codeDisplay): void => {
 
 	// Back the other way. The write re-runs the query above, which hands the
 	// store the value it just set and stops there.
-	useEffect(
-		() =>
-			store.subscribe(() => {
-				void setCodeDisplay(db, store.get());
-			}),
-		[store, db]
-	);
+	useSubscription(store.subscribe, () => {
+		void setCodeDisplay(db, store.get());
+	});
 };
 
 /**
@@ -546,12 +543,9 @@ export const useNoteSearch = (query: string, focused = false): NoteHit[] | undef
 		);
 	}, [held]);
 	// And stops building.
-	useEffect(() => {
-		if (search === undefined) return undefined;
-		return () => {
-			search.stop();
-		};
-	}, [search]);
+	useOnLeave(search, () => {
+		search?.stop();
+	});
 
 	const answers = useMemo(() => {
 		if (!searching) return [];
