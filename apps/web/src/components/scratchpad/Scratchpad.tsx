@@ -575,18 +575,22 @@ const Wall = ({
 		const tall = heightsFromTop(notes, heights, Math.min(CARD_MAX, width / 2));
 		return { wall: placeCards(tall, width), tall };
 	}, [notes, heights, width, slices]);
-	const unguessed = placed !== undefined && placed.tall.length < notes.length;
-	const guessSlice = useCallback(() => {
-		void placed;
-		const gone = cell(false);
-		void handBack().then(() => {
-			if (!gone.current) setSlices((done) => done + 1);
-		});
-		return () => {
-			gone.current = true;
-		};
-	}, [placed]);
-	useHeld(unguessed ? guessSlice : undefined);
+	const guessNextSlice = useMemo(
+		() =>
+			placed === undefined || placed.tall.length >= notes.length
+				? undefined
+				: () => {
+						const gone = cell(false);
+						void handBack().then(() => {
+							if (!gone.current) setSlices((done) => done + 1);
+						});
+						return () => {
+							gone.current = true;
+						};
+					},
+		[placed, notes.length]
+	);
+	useHeld(guessNextSlice);
 	const wall = placed?.wall;
 	// What was measured before the cards were this wide is to be measured again.
 	const [measuredAt, setMeasuredAt] = useState({ cardWidth: wall?.cardWidth, told });

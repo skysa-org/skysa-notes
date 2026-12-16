@@ -3,6 +3,7 @@ import {
 	createContext,
 	type CSSProperties,
 	type ReactNode,
+	useCallback,
 	useContext,
 	useMemo,
 	useState,
@@ -15,7 +16,7 @@ import {
 	type PictureSize,
 	type Shown,
 } from '../../editor/features/attachments/attachHost.js';
-import { useSubscription } from '../../hooks/useHeld.js';
+import { useHeld, useSubscription } from '../../hooks/useHeld.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { createRequest, type Request, type Requested } from '../../lib/request.js';
@@ -136,36 +137,22 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 	const sizeRequest = useMemo(
 		() =>
 			relative
-				? createRequest(async (signal) => {
-						const size = await host.size(src).catch(() => undefined);
-						if (!signal.aborted && size !== undefined && key !== undefined) {
-							remember(key, size);
-						}
-						return size;
-					})
+				? createRequest(async () => await host.size(src).catch(() => undefined))
 				: NOT_ASKED,
-		[host, src, relative, key]
+		[host, src, relative]
 	);
 	const thumbRequest = useMemo(
 		() =>
 			relative && seen
 				? createRequest(
-						async (signal): Promise<Shown> => {
-							const answer = await host
+						async (signal): Promise<Shown> =>
+							await host
 								.show(src, { signal, fit: 'thumb' })
-								.catch((): Shown => ({ state: 'failed' }));
-							if (!signal.aborted && answer.state === 'ready' && key !== undefined) {
-								const { width, height } = answer;
-								if (width !== undefined && height !== undefined) {
-									remember(key, { width, height });
-								}
-							}
-							return answer;
-						},
+								.catch((): Shown => ({ state: 'failed' })),
 						{ release: releaseShown }
 					)
 				: NOT_ASKED,
-		[host, src, relative, key, seen]
+		[host, src, relative, seen]
 	);
 	const asked = useSyncExternalStore(sizeRequest.subscribe, sizeRequest.current);
 	const thumb = useSyncExternalStore(thumbRequest.subscribe, thumbRequest.current);
@@ -173,12 +160,27 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 	const url = direct ? src : answer?.state === 'ready' ? answer.url : undefined;
 	useSubscription(url === undefined ? host.changed : undefined, thumbRequest.again);
 	const size = asked.state === 'answered' ? asked.value : undefined;
+	const shownWidth = answer?.state === 'ready' ? answer.width : undefined;
+	const shownHeight = answer?.state === 'ready' ? answer.height : undefined;
+	useHeld(
+		useCallback(() => {
+			if (key !== undefined && size !== undefined) remember(key, size);
+		}, [key, size])
+	);
+	useHeld(
+		useCallback(() => {
+			if (key !== undefined && shownWidth !== undefined && shownHeight !== undefined) {
+				remember(key, { width: shownWidth, height: shownHeight });
+			}
+		}, [key, shownWidth, shownHeight])
+	);
 	return {
 		url,
 		size: size ?? (remembered?.src === src ? remembered.size : undefined),
 		gone: answer !== undefined && answer.state !== 'ready' && answer.state !== 'aborted',
 	};
 };
+
 /**
  * The room a picture takes in a card, held from the card's first drawing so
  * the wall places the card at the height it will have, and does not place it
