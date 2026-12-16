@@ -1,6 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useDrawn } from '../../hooks/useDrawn.js';
+import { useOnLeave } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
+import { type Cancel, setTimer } from '../../lib/timers.js';
 import { type Attempt, createHeld, type Save, type Unstored } from './autosaveQueue.js';
 
 /**
@@ -94,7 +98,7 @@ export const useAutosave = <T>({
 	supersedes,
 }: UseAutosaveOptions<T>): Autosave<T> => {
 	const pending = useRef<{ value: T }>(null);
-	const timer = useRef<ReturnType<typeof setTimeout>>(null);
+	const timer = useRef<Cancel>(null);
 	const saveRef = useLatest(save);
 	const supersedesRef = useLatest(supersedes);
 	// Read by `flush`, which also runs as the cleanup of a note change: set in an
@@ -103,8 +107,6 @@ export const useAutosave = <T>({
 	const keyRef = useLatest(key);
 
 	const sitting = useRef(0);
-	const gone = useRef(false);
-	const again = useRef<() => void>(() => undefined);
 	const [failing, setFailing] = useState(false);
 	// Every ref here is read inside a closure that runs after render; the rule
 	// reports the call as a whole, so keep it that way: no `.current` as an argument.
@@ -113,8 +115,10 @@ export const useAutosave = <T>({
 		createHeld<T>({
 			supersedes: () => supersedesRef.current,
 			failing: setFailing,
-			mounted: () => !gone.current,
+			// eslint-disable-next-line react-hooks/immutability
+			mounted: () => drawn.current,
 			again: () => {
+				// eslint-disable-next-line react-hooks/immutability
 				again.current();
 			},
 		})
@@ -123,7 +127,7 @@ export const useAutosave = <T>({
 	/** One round: what is pending first, then whatever failed before. */
 	const round = useCallback(
 		(all: boolean, overtaken = false): Promise<void> => {
-			if (timer.current !== null) clearTimeout(timer.current);
+			timer.current?.();
 			timer.current = null;
 			const tried = new Set<Attempt<T>>();
 			const edit = pending.current;
@@ -149,9 +153,7 @@ export const useAutosave = <T>({
 	const flush = useCallback(() => {
 		void round(false);
 	}, [round]);
-	useEffect(() => {
-		again.current = flush;
-	}, [flush]);
+	const again = useLatest(flush);
 
 	const settle = useCallback(() => round(true).then(held.unstored), [held, round]);
 
@@ -169,7 +171,7 @@ export const useAutosave = <T>({
 		(forgotten: string): Unstored<T> | undefined => {
 			const waiting = forgotten === keyRef.current ? pending.current : null;
 			if (forgotten === keyRef.current) {
-				if (timer.current !== null) clearTimeout(timer.current);
+				timer.current?.();
 				timer.current = null;
 				pending.current = null;
 			}
@@ -188,40 +190,24 @@ export const useAutosave = <T>({
 				flush();
 			}
 			pending.current = { value };
-			if (timer.current !== null) clearTimeout(timer.current);
-			timer.current = setTimeout(flush, delayMs);
+			timer.current?.();
+			timer.current = setTimer(flush, delayMs);
 		},
 		[delayMs, flush, supersedesRef]
 	);
 
-	// Flush when the note changes or the editor goes away. The cleanup runs
-	// before the next effect, so the pending edit belongs to the outgoing note.
-	// The editor that comes next is built from the stored body: a new sitting.
-	useEffect(() => rebased, [key, rebased]);
+	useOnLeave(key, rebased);
 
-	// After the flush above, so the last attempt is made and only the retries
-	// after it are not.
-	useEffect(() => {
-		gone.current = false;
-		return () => {
-			gone.current = true;
-			held.stop();
-		};
-	}, [held]);
+	const drawn = useDrawn();
+	useOnLeave(held, () => {
+		held.stop();
+	});
 
-	// A closing tab or a backgrounded PWA gets no unmount, so try those too.
-	useEffect(() => {
-		const onHidden = () => {
-			if (document.visibilityState === 'hidden') flush();
-		};
-		document.addEventListener('visibilitychange', onHidden);
-		window.addEventListener('pagehide', flush);
-
-		return () => {
-			document.removeEventListener('visibilitychange', onHidden);
-			window.removeEventListener('pagehide', flush);
-		};
-	}, [flush]);
+	const onHidden = () => {
+		if (document.visibilityState === 'hidden') flush();
+	};
+	useDomEvent(document, 'visibilitychange', onHidden);
+	useDomEvent(window, 'pagehide', flush);
 
 	return { change, flush, settle, rebased, overtaken, forget, failing };
 };

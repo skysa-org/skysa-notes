@@ -6,15 +6,9 @@ import type { EditorView } from '@milkdown/kit/prose/view';
 import { Milkdown, MilkdownProvider, useEditor } from '@milkdown/react';
 import { ProsemirrorAdapterProvider, usePluginViewFactory } from '@prosemirror-adapter/react';
 import type { StructuralDifference } from '@skysa/core';
-import {
-	type ReactNode,
-	useCallback,
-	useEffect,
-	useRef,
-	useState,
-	useSyncExternalStore,
-} from 'react';
+import { type ReactNode, useCallback, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useEditorSync } from '../../hooks/useEditorSync.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { useCodeDisplay } from '../../store/hooks.js';
 import type { AttachmentHost } from '../features/attachments/attachHost.js';
@@ -162,11 +156,6 @@ const EditorBody = ({
 	// keeps a mounted editor in step, and rebuilding it on every keystroke would
 	// throw away the cursor and the undo history.
 	const initial = useRef(body);
-	useEffect(() => {
-		initial.current = body;
-		// Only when the note changes; `body` is deliberately not a dependency.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [noteId]);
 
 	const { loading, get } = useEditor(
 		(root) =>
@@ -191,19 +180,19 @@ const EditorBody = ({
 	// knows when there is one. Built once per editor for the same reason the
 	// fidelity check is: `get` is a fresh closure every render.
 	const offer = useOfferFindTarget();
-	useEffect(() => {
-		if (loading) return;
-		return get()?.action((ctx) => offer(richFindTarget(ctx.get(editorViewCtx))));
-		// `get` is intentionally absent; see below.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [loading, noteId, offer]);
+	useEditorSync(
+		!loading,
+		() => get()?.action((ctx) => offer(richFindTarget(ctx.get(editorViewCtx)))),
+		[noteId, offer]
+	);
 
-	useEffect(() => {
-		if (loading) return;
-		proseView.current = get()?.action((ctx) => ctx.get(editorViewCtx)) ?? null;
-		// `get` is intentionally absent; see below.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [loading, noteId]);
+	useEditorSync(
+		!loading,
+		() => {
+			proseView.current = get()?.action((ctx) => ctx.get(editorViewCtx)) ?? null;
+		},
+		[noteId]
+	);
 
 	// Can this note be shown at all? Checked once the editor exists, because only
 	// then do its parser and serializer exist. This runs before the user has any
@@ -216,21 +205,21 @@ const EditorBody = ({
 	// the user has been writing in against `initial.current`, which is the text
 	// the editor was *built* with, find they differ, and declare the note
 	// unrepresentable. Typing one word into any note was enough.
-	useEffect(() => {
-		if (loading) return;
-		get()?.action((ctx) => {
-			const lost = whatIsLost(ctx, initial.current);
-			if (lost !== undefined) unsupported.current(lost);
-		});
-		// `get` is intentionally absent; see above.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [loading, noteId]);
+	useEditorSync(
+		!loading,
+		() => {
+			get()?.action((ctx) => {
+				const lost = whatIsLost(ctx, initial.current);
+				if (lost !== undefined) unsupported.current(lost);
+			});
+		},
+		[noteId]
+	);
 
 	// Adopt a body that changed underneath us — a sync pull, or an edit made in
 	// raw mode. `adopt` is what keeps a stale prop on an unrelated re-render
 	// from wiping out what the user has typed since the last save.
-	useEffect(() => {
-		if (loading) return;
+	useEditorSync(!loading, () => {
 		const editor = get();
 		if (editor === undefined) return;
 		editor.action((ctx) => {
@@ -242,7 +231,7 @@ const EditorBody = ({
 			const lost = whatIsLost(ctx, body);
 			if (lost !== undefined) unsupported.current(lost);
 		});
-	}, [body, origin, get, adopt, loading, unsupported]);
+	});
 
 	// The editor keeps the selection a toolbar press acts on. A mouse's press
 	// never takes focus away, and the editor is handed it back afterwards, so

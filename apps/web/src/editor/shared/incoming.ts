@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { useLatest } from '../../hooks/useLatest.js';
+
 /**
  * Decides whether a `body` arriving at an editor should be loaded into it.
  *
@@ -61,52 +63,51 @@ export interface IncomingBody {
 export const useIncomingBody = (key: string, body: string, origin = ''): IncomingBody => {
 	const emitted = useRef<string[]>([]);
 	const lastSeen = useRef(body);
-	const latest = useRef({ body, origin });
+	const latestRef = useLatest({ body, origin });
 	const base = useRef(origin);
 
 	useEffect(() => {
-		latest.current = { body, origin };
-	});
-
-	useEffect(() => {
 		emitted.current = [];
-		lastSeen.current = latest.current.body;
-		base.current = latest.current.origin;
-	}, [key]);
+		lastSeen.current = latestRef.current.body;
+		base.current = latestRef.current.origin;
+	}, [key, latestRef]);
 
 	const emit = useCallback((value: string) => {
 		emitted.current = [...emitted.current, value].slice(-LIMIT);
 	}, []);
 
-	const shouldAdopt = useCallback((value: string) => {
-		// Written from outside since the editor last took a body in. Always
-		// taken, whatever it says: it may repeat something the editor wrote or
-		// was given before (a remote revert), and ignored for that, the editor
-		// would go on showing text the note no longer holds. The editor's own
-		// saves never change the origin, so none of them can be coming back
-		// after this. The base moves in `adopted`, once the editor holds it.
-		if (latest.current.origin !== base.current) {
-			emitted.current = [];
+	const shouldAdopt = useCallback(
+		(value: string) => {
+			// Written from outside since the editor last took a body in. Always
+			// taken, whatever it says: it may repeat something the editor wrote or
+			// was given before (a remote revert), and ignored for that, the editor
+			// would go on showing text the note no longer holds. The editor's own
+			// saves never change the origin, so none of them can be coming back
+			// after this. The base moves in `adopted`, once the editor holds it.
+			if (latestRef.current.origin !== base.current) {
+				emitted.current = [];
+				lastSeen.current = value;
+				return true;
+			}
+
+			// The same body we were already given: a re-render, not a change.
+			if (lastSeen.current === value) return false;
 			lastSeen.current = value;
-			return true;
-		}
 
-		// The same body we were already given: a re-render, not a change.
-		if (lastSeen.current === value) return false;
-		lastSeen.current = value;
+			const index = emitted.current.indexOf(value);
+			if (index === -1) return true;
 
-		const index = emitted.current.indexOf(value);
-		if (index === -1) return true;
-
-		// Ours. Everything before it was superseded and can never echo.
-		emitted.current = emitted.current.slice(index + 1);
-		return false;
-	}, []);
+			// Ours. Everything before it was superseded and can never echo.
+			emitted.current = emitted.current.slice(index + 1);
+			return false;
+		},
+		[latestRef]
+	);
 
 	// Called in the commit that brought the body, so `latest` is its origin.
 	const adopted = useCallback(() => {
-		base.current = latest.current.origin;
-	}, []);
+		base.current = latestRef.current.origin;
+	}, [latestRef]);
 
 	const current = useCallback(() => base.current, []);
 
