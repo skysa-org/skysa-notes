@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { chordLabel } from '../../commands/chord.js';
 import { useCommands, useSuspendShortcuts } from '../../commands/context.js';
 import type { Command } from '../../commands/registry.js';
 import { useFocusBack } from '../../hooks/useFocusBack.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { usePressOutside } from '../../hooks/usePressOutside.js';
 import { t } from '../../i18n/t.js';
 import { usePointerMoved } from '../ui/usePointerMoved.js';
@@ -102,10 +103,14 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps) => {
 	// The list scrolls, and the highlight is an `aria-activedescendant` rather
 	// than focus — so nothing moves it into view on its own, and arrowing past
 	// the fold leaves the user driving a selection they cannot see.
-	useEffect(() => {
-		if (active === undefined) return;
-		document.getElementById(`palette-${active.id}`)?.scrollIntoView({ block: 'nearest' });
-	}, [active]);
+	useOnElement(
+		backdrop,
+		() => {
+			if (active === undefined) return;
+			document.getElementById(`palette-${active.id}`)?.scrollIntoView({ block: 'nearest' });
+		},
+		{ keys: [active] }
+	);
 
 	const choose = (command: Command) => {
 		if (!command.enabled) return;

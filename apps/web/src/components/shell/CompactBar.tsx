@@ -1,14 +1,8 @@
 import { parentPath, ROOT } from '@skysa/storage';
-import {
-	type ReactNode,
-	type RefObject,
-	useDeferredValue,
-	useEffect,
-	useLayoutEffect,
-	useRef,
-	useState,
-} from 'react';
+import { type ReactNode, type RefObject, useDeferredValue, useRef, useState } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import type { Origins, Pane } from '../../routes/panel.js';
 import { KEEPS_PANEL, PANES } from '../../routes/panel.js';
@@ -134,11 +128,14 @@ const MiddleLabel = ({ value, keep }: { value: string; keep: string }) => {
 	const shown = useRef<HTMLSpanElement>(null);
 	const room = useElementWidth(label);
 	const fonts = useFontsStatus();
-	useLayoutEffect(() => {
-		if (shown.current === null) return;
-		shown.current.textContent =
-			fonts === 'loading' || room === undefined ? value : fitted(label, value, keep);
-	}, [label, room, fonts, value, keep]);
+	useOnElement(
+		shown,
+		(element) => {
+			element.textContent =
+				fonts === 'loading' || room === undefined ? value : fitted(label, value, keep);
+		},
+		{ keys: [label, room, fonts, value, keep], beforePaint: true }
+	);
 	return (
 		<span ref={setLabel} className="compact-picker-label compact-picker-middle">
 			<span className="compact-picker-whole">{value}</span>
@@ -342,28 +339,34 @@ export const CompactBar = ({
 	// trigger used to be. Not while the search has the whole bar, when the
 	// triggers are not there; measured again as they come back, in case the
 	// window changed meanwhile.
-	useLayoutEffect(() => {
-		if (bar === null || onOrigins === undefined) return;
-		const trigger = (pane: Pane) => bar.querySelector(`.compact-picker[data-pane='${pane}']`);
-		const sources = trigger('sources');
-		const notebooks = trigger('notebooks');
-		// None in the scratchpad: the scratchpad opens out of the notebook's,
-		// which says "Scratchpad". Nor in the passwords with no item open.
-		const notes = trigger('notes') ?? notebooks;
-		if (sources === null || notebooks === null || notes === null) return;
-		const across = bar.getBoundingClientRect();
-		const from = (each: Element) => {
-			const box = each.getBoundingClientRect();
-			return { left: box.left - across.left, right: across.right - box.right };
-		};
-		onOrigins({ sources: from(sources), notebooks: from(notebooks), notes: from(notes) });
-	}, [bar, width, searching, onOrigins, source.kind, notebook.value, title]);
+	useOnElement(
+		bar,
+		(across) => {
+			if (onOrigins === undefined) return;
+			const trigger = (pane: Pane) =>
+				across.querySelector(`.compact-picker[data-pane='${pane}']`);
+			const sources = trigger('sources');
+			const notebooks = trigger('notebooks');
+			// None in the scratchpad: the scratchpad opens out of the notebook's,
+			// which says "Scratchpad". Nor in the passwords with no item open.
+			const notes = trigger('notes') ?? notebooks;
+			if (sources === null || notebooks === null || notes === null) return;
+			const box = across.getBoundingClientRect();
+			const from = (each: Element) => {
+				const edge = each.getBoundingClientRect();
+				return { left: edge.left - box.left, right: box.right - edge.right };
+			};
+			onOrigins({ sources: from(sources), notebooks: from(notebooks), notes: from(notes) });
+		},
+		{
+			keys: [width, searching, onOrigins, source.kind, notebook.value, title],
+			beforePaint: true,
+		}
+	);
 
 	// The field appears because the icon was pressed, so the cursor goes into
 	// it; a keyboard user would otherwise have to find what they just opened.
-	useEffect(() => {
-		if (searching) fieldRef.current?.focus();
-	}, [searching, fieldRef]);
+	useFocusOn(searching, () => (searching ? fieldRef.current : null));
 
 	const closeSearch = () => {
 		onQuery('');

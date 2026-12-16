@@ -1,8 +1,9 @@
 import { type RouterHistory, useRouter, useRouterState } from '@tanstack/react-router';
-import { type CSSProperties, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useState } from 'react';
 
 import { COMPACT, useMediaQuery } from '../components/ui/layout.js';
 import { useEscapeKey } from '../hooks/useEscapeKey.js';
+import { useLatestBeforePaint } from '../hooks/useLatest.js';
 import { usePressAway } from '../hooks/usePressAway.js';
 
 /**
@@ -170,19 +171,16 @@ const usePanel = (compact: boolean) => {
 		from: null,
 	});
 	if (shown.panel !== panel) setShown({ panel, from: panel === null ? null : shown.panel });
-	const latest = useRef({ compact, rest });
-	useLayoutEffect(() => {
-		latest.current = { compact, rest };
-	});
+	const latestRef = useLatestBeforePaint({ compact, rest });
 	/** Open a pane, or shut one with `null`, resolving once the history has it. */
 	const showPanel = useCallback(
 		(next: Pane | null): Promise<void> => {
-			const { compact: narrow, rest: under } = latest.current;
+			const { compact: narrow, rest: under } = latestRef.current;
 			if (!narrow) return Promise.resolve();
 			// The pane rested on is there with nothing open over it.
 			return holdPanel(router.history, next === under ? null : next);
 		},
-		[router]
+		[router, latestRef]
 	);
 	const setPanel = useCallback(
 		(next: Pane | null) => {

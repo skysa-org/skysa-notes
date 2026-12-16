@@ -1,7 +1,8 @@
 import { makeWay, updateChannel } from '@skysa/client';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
+import { useTimeout } from '../../hooks/useTimer.js';
 import { t } from '../../i18n/t.js';
 import { syncScheduler } from '../../sync/runtime.js';
 
@@ -31,15 +32,12 @@ export const UpdatePrompt = ({
 	} = useRegisterSW();
 	const [updating, setUpdating] = useState<'no' | 'asked' | 'slow'>('no');
 
-	useEffect(() => {
-		if (updating !== 'asked') return undefined;
-		const timer = setTimeout(() => {
+	useTimeout(
+		() => {
 			setUpdating('slow');
-		}, slowAfter);
-		return () => {
-			clearTimeout(timer);
-		};
-	}, [updating, slowAfter]);
+		},
+		updating === 'asked' ? slowAfter : undefined
+	);
 
 	if (!needRefresh) return null;
 
