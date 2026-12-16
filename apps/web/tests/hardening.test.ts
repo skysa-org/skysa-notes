@@ -69,9 +69,8 @@ describe('effects outside the controlled hooks', () => {
 		expect(over).toEqual([]);
 	});
 
-	it('are not reached by another name where they are left', () => {
+	it('are not reached by another name', () => {
 		const hidden = outside
-			.filter(({ file }) => file in LEFT)
 			.filter(({ code }) => RENAMED.test(code) || WHOLE_REACT.test(code))
 			.map(({ file }) => file);
 		expect(hidden).toEqual([]);
