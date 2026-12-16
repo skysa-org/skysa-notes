@@ -1207,6 +1207,12 @@ The decision record is [`decisions/0011-the-apps-words.md`](decisions/0011-the-a
 Every dialog is built one way (`components/ui/Dialog.tsx`).
 The decision record is [`decisions/0016-dialogs.md`](decisions/0016-dialogs.md).
 
+<a id="effects-and-timers"></a>
+### Effects and timers (2026-12-16)
+
+Effects live only in the named hooks in `apps/web/src/hooks/`, timers only in `apps/web/src/lib/timers.ts`, and a request a screen waits on is a `createRequest` store from `apps/web/src/lib/request.ts`; nothing else in `src/` calls `useEffect`, `useLayoutEffect`, `useInsertionEffect` or a browser timer.
+The decision record, with the kit's rules that will enforce it and the steps to turn them on, is [`decisions/0019-effects-and-timers-live-in-controlled-modules.md`](decisions/0019-effects-and-timers-live-in-controlled-modules.md).
+
 <a id="editor"></a>
 ### Editor
 
