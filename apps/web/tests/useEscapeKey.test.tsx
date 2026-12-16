@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { type ReactNode, useRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useEscapeKey } from '../src/components/ui/useEscapeKey.js';
+import { useEscapeKey } from '../src/hooks/useEscapeKey.js';
 
 /**
  * Escape as a way out (#455): the nearest thing answers it, and once one has,

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+
+import { useTimer } from './useTimer.js';
 
 /**
  * How long something said for a moment stays said: a "Copied" beside a
@@ -16,22 +18,15 @@ export const FLASH_MS = 3000;
 export const useFlash = <T>(nothing: T): readonly [T, (said: T) => void] => {
 	const [cleared] = useState<T>(() => nothing);
 	const [said, setSaid] = useState<T>(() => nothing);
-	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	useEffect(
-		() => () => {
-			clearTimeout(timer.current);
-		},
-		[]
-	);
+	const timer = useTimer();
 	const flash = useCallback(
 		(next: T) => {
-			clearTimeout(timer.current);
 			setSaid(next);
-			timer.current = setTimeout(() => {
+			timer.arm(() => {
 				setSaid(cleared);
 			}, FLASH_MS);
 		},
-		[cleared]
+		[cleared, timer]
 	);
 	return [said, flash] as const;
 };

@@ -9,6 +9,7 @@ import {
 	useState,
 } from 'react';
 
+import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
 import { useNoteSearch, useRecentNotes } from '../../store/hooks.js';
@@ -17,7 +18,6 @@ import { titleShown } from '../../store/titles.js';
 import { folderLabel } from '../../store/tree.js';
 import { editedAt } from '../ui/editedAt.js';
 import { usePointerMoved } from '../ui/usePointerMoved.js';
-import { usePressAway } from '../ui/usePressAway.js';
 
 /**
  * The app's search field, and its answers in a list that drops from it.

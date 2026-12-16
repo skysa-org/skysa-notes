@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLatest } from './useLatest.js';
 
 /**
  * Escape, as a way out (#455): only one nothing nearer has answered — a

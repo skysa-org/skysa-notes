@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom';
 
 import { chordLabel, parseChord } from '../../commands/chord.js';
 import { filesToAttach } from '../../editor/features/attachments/addFiles.js';
+import { useFlash } from '../../hooks/useFlash.js';
 import { t } from '../../i18n/t.js';
 import { createObjectUrlCache, type ObjectUrlCache } from '../../lib/objectUrls.js';
 import { pickFiles } from '../../lib/pickFiles.js';
@@ -26,7 +27,6 @@ import type { NotesSync } from '../../sync/notesSync.js';
 import { sizeOf } from '../attachments/AttachedFiles.js';
 import { browserFiles, type FileBrowser, saveBytes } from '../attachments/fileActions.js';
 import { FILE_ICONS, Icon } from '../ui/icons.js';
-import { useFlash } from '../ui/useFlash.js';
 import { clipPicture } from './clipPictures.js';
 import {
 	asPng,

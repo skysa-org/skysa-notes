@@ -243,23 +243,6 @@ export const useHeights = ({ stamped = false }: { stamped?: boolean } = {}) => {
 	return { ...measured, measure };
 };
 
-/**
- * Run `run` once the page has nothing else to do, or soon where the browser
- * cannot say (Safari has no `requestIdleCallback`); and the way not to.
- */
-export const whenIdle = (run: () => void): (() => void) => {
-	if (typeof requestIdleCallback === 'function') {
-		const id = requestIdleCallback(run, { timeout: 2000 });
-		return () => {
-			cancelIdleCallback(id);
-		};
-	}
-	const id = setTimeout(run, 50);
-	return () => {
-		clearTimeout(id);
-	};
-};
-
 /** A ref that observes its element's height (`useHeights`). */
 export type Measure = (element: HTMLElement | null) => (() => void) | undefined;
 

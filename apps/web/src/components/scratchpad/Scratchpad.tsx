@@ -23,7 +23,9 @@ import { createPortal } from 'react-dom';
 
 import { openableLink, openLink } from '../../editor/features/links/links.js';
 import { useLatest } from '../../hooks/useLatest.js';
+import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
+import { whenIdle } from '../../lib/timers.js';
 import type { NoteRecord } from '../../store/db.js';
 import { keepRows } from '../../store/kept.js';
 import { shownNote, useLiveEdit } from '../../store/liveEdits.js';
@@ -41,7 +43,6 @@ import { useOpeningNotice } from '../note/opening.js';
 import { useLiveEdits } from '../shell/context.js';
 import { Icon } from '../ui/icons.js';
 import { useElementWidth } from '../ui/layout.js';
-import { usePressAway } from '../ui/usePressAway.js';
 import {
 	besideOf,
 	type Measure,
@@ -49,7 +50,6 @@ import {
 	useFocusedItem,
 	useHeights,
 	useScrollSpan,
-	whenIdle,
 } from '../ui/windowing.js';
 import { CardEmbed, CardFiles, hasPictures } from './CardEmbed.js';
 import { useCardMotion, useEasedHeight } from './cardMotion.js';

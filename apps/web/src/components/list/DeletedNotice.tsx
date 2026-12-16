@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { DismissButton } from '../ui/Toast.js';
-import { usePressAway } from '../ui/usePressAway.js';
 
 /**
  * How long a delete can be taken back from here. Long enough to notice the note

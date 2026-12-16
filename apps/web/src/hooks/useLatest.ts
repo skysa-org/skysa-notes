@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
  * A ref that holds the last `value` rendered, for a callback or a value read
@@ -14,5 +14,14 @@ export const useLatest = <T>(value: T): Readonly<RefObject<T>> => {
 	useEffect(() => {
 		latest.current = value;
 	}, [value]);
+	return latest;
+};
+
+/** A ref holding the last value rendered, written before paint on every commit, so no handler sees the render before. */
+export const useLatestBeforePaint = <T>(value: T): Readonly<RefObject<T>> => {
+	const latest = useRef(value);
+	useLayoutEffect(() => {
+		latest.current = value;
+	});
 	return latest;
 };

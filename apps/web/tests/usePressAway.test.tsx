@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { type PressAwayOptions, usePressAway } from '../src/components/ui/usePressAway.js';
+import { type PressAwayOptions, usePressAway } from '../src/hooks/usePressAway.js';
 
 /**
  * A press anywhere outside what listens (#455): the menus, lists, cards and

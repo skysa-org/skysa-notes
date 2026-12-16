@@ -13,11 +13,11 @@ import {
 import { createPortal } from 'react-dom';
 
 import { useSuspendShortcuts } from '../../commands/context.js';
+import { useFocusBack } from '../../hooks/useFocusBack.js';
+import { usePressOutside } from '../../hooks/usePressOutside.js';
 import { t } from '../../i18n/t.js';
 import { Icon } from './icons.js';
 import { rems } from './layout.js';
-import { useFocusBack } from './useFocusBack.js';
-import { usePressOutside } from './usePressOutside.js';
 
 /**
  * Every dialog the app draws, built one way (docs/ARCHITECTURE.md §7,

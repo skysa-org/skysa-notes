@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 import { Icon } from '../../components/ui/icons.js';
-import { usePressAway } from '../../components/ui/usePressAway.js';
+import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { type EditorCommand, MORE_INLINE_COMMANDS, TEXT_STYLES } from '../rich/commands.js';
 import type { FormatState } from '../rich/format.js';

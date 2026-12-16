@@ -3,10 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chordLabel } from '../../commands/chord.js';
 import { useCommands, useSuspendShortcuts } from '../../commands/context.js';
 import type { Command } from '../../commands/registry.js';
+import { useFocusBack } from '../../hooks/useFocusBack.js';
+import { usePressOutside } from '../../hooks/usePressOutside.js';
 import { t } from '../../i18n/t.js';
-import { useFocusBack } from '../ui/useFocusBack.js';
 import { usePointerMoved } from '../ui/usePointerMoved.js';
-import { usePressOutside } from '../ui/usePressOutside.js';
 
 /**
  * One list of everything the app can be asked to do, opened with a chord and

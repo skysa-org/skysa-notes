@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { FLASH_MS, useFlash } from '../src/components/ui/useFlash.js';
+import { FLASH_MS, useFlash } from '../src/hooks/useFlash.js';
 
 /** Something said for a moment: a "Copied" beside a password, or in the clipboard. */
 

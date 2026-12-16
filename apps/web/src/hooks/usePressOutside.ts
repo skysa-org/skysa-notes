@@ -1,7 +1,7 @@
 import { cell } from '@skysa/storage';
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLatest } from './useLatest.js';
 
 /**
  * A press on the page around a dialog, begun there and let go there, is its

@@ -1,6 +1,6 @@
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLatest } from './useLatest.js';
 
 /** A dialog drawn over the page: a press in it is an answer to it. */
 const MODAL = '[aria-modal="true"]';

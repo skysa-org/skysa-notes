@@ -1,8 +1,8 @@
 import { act, render } from '@testing-library/react';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { describe, expect, it } from 'vitest';
 
-import { useLatest } from '../src/hooks/useLatest.js';
+import { useLatest, useLatestBeforePaint } from '../src/hooks/useLatest.js';
 
 describe('useLatest', () => {
 	it('is one ref for the life of the component, holding the last value rendered', () => {
@@ -34,5 +34,42 @@ describe('useLatest', () => {
 		});
 
 		expect(read).toEqual([1, 2]);
+	});
+});
+
+describe('useLatestBeforePaint', () => {
+	it('is written before any passive effect or layout effect declared after it', () => {
+		const read: string[] = [];
+		const Probe = ({ value }: { value: number }) => {
+			const latest = useLatestBeforePaint(value);
+			useLayoutEffect(() => {
+				read.push(`layout ${latest.current}`);
+			});
+			useEffect(() => {
+				read.push(`passive ${latest.current}`);
+			});
+			return null;
+		};
+		const { rerender } = render(<Probe value={1} />);
+		act(() => {
+			rerender(<Probe value={2} />);
+		});
+
+		expect(read).toEqual(['layout 1', 'passive 1', 'layout 2', 'passive 2']);
+	});
+
+	it('is written on every commit, even when the value is the same', () => {
+		const seen: { current: () => number }[] = [];
+		const Probe = ({ value }: { value: number }) => {
+			const latest = useLatestBeforePaint(() => value);
+			seen.push(latest);
+			return null;
+		};
+		const { rerender } = render(<Probe value={1} />);
+		rerender(<Probe value={1} />);
+		rerender(<Probe value={3} />);
+
+		expect(seen[0]).toBe(seen.at(-1));
+		expect(seen.at(-1)?.current()).toBe(3);
 	});
 });

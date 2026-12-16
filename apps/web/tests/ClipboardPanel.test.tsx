@@ -16,7 +16,7 @@ import type { FileBrowser } from '../src/components/attachments/fileActions.js';
 import { ClipboardPanel, DRAG_GONE_MS } from '../src/components/clipboard/ClipboardPanel.js';
 import type { SystemClipboard, SystemRead } from '../src/components/clipboard/systemClipboard.js';
 import { useFileDropGuard } from '../src/components/clipboard/useFileDropGuard.js';
-import { FLASH_MS } from '../src/components/ui/useFlash.js';
+import { FLASH_MS } from '../src/hooks/useFlash.js';
 import type { ObjectUrlCache } from '../src/lib/objectUrls.js';
 import type { PictureShrinker } from '../src/pictures/shrinker.js';
 import { addClips, type ClipInput } from '../src/store/clipboard.js';

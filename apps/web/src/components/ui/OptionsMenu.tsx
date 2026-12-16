@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { usePressAway } from './usePressAway.js';
+import { usePressAway } from '../../hooks/usePressAway.js';
 
 /**
  * What can be done to one thing, behind one button: the notebook menu in the

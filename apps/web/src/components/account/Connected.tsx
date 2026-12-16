@@ -8,6 +8,7 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
+import { useEscapeKey } from '../../hooks/useEscapeKey.js';
 import { t } from '../../i18n/t.js';
 import type { pickFiles } from '../../lib/pickFiles.js';
 import { tabLock } from '../../secrets/tabLock.js';
@@ -29,7 +30,6 @@ import { SecretsDialog } from '../secrets/SecretsDialog.js';
 import type { SecretsDialogProps } from '../secrets/types.js';
 import type { AccountSlot } from '../sources/SourcePanel.js';
 import { DialogActions, InlineDialog } from '../ui/Dialog.js';
-import { useEscapeKey } from '../ui/useEscapeKey.js';
 import type { Client, Sync } from './clients.js';
 import { Devices, stillSignedIn, useGrants } from './Devices.js';
 import { DisconnectDialog } from './DisconnectDialog.js';

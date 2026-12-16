@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
+import { useEscapeKey } from '../../hooks/useEscapeKey.js';
 import { LOCALE, t } from '../../i18n/t.js';
 import {
 	connectedSources,
@@ -17,7 +18,6 @@ import { titleShown } from '../../store/titles.js';
 import { countOf, isEmpty, seenIn, type Unsynced, unsyncedIn } from '../../store/unsynced.js';
 import { PROVIDER_LABELS, sourceName, UNKNOWN_LABEL } from '../../sync/account.js';
 import { DialogActions, InlineDialog } from '../ui/Dialog.js';
-import { useEscapeKey } from '../ui/useEscapeKey.js';
 import { MoveUnsent, otherLiveSources } from './MoveUnsent.js';
 
 /**

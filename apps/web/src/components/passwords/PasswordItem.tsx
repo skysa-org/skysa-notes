@@ -16,6 +16,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from 'react';
 
 import { linkAddress, openLink } from '../../editor/features/links/links.js';
 import type { Opened, Sealer, SecretHost } from '../../editor/features/secrets/secretHost.js';
+import { useFlash } from '../../hooks/useFlash.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord } from '../../store/db.js';
@@ -35,7 +36,6 @@ import { useNoteSecrets } from '../secrets/noteSecrets.js';
 import { editedAt } from '../ui/editedAt.js';
 import { Icon } from '../ui/icons.js';
 import { useNotices } from '../ui/notices.js';
-import { useFlash } from '../ui/useFlash.js';
 import { KEEP_OUT } from './keepOut.js';
 import { PasswordGenerator } from './PasswordGenerator.js';
 import { labelLink, siteLink } from './passwordLink.js';

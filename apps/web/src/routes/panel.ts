@@ -2,8 +2,8 @@ import { type RouterHistory, useRouter, useRouterState } from '@tanstack/react-r
 import { type CSSProperties, useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import { COMPACT, useMediaQuery } from '../components/ui/layout.js';
-import { useEscapeKey } from '../components/ui/useEscapeKey.js';
-import { usePressAway } from '../components/ui/usePressAway.js';
+import { useEscapeKey } from '../hooks/useEscapeKey.js';
+import { usePressAway } from '../hooks/usePressAway.js';
 
 /**
  * The compact window's dropdowns as the history holds them: which pane is
