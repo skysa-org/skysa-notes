@@ -6,16 +6,18 @@ import {
 	type RefObject,
 	useCallback,
 	useContext,
-	useEffect,
 	useId,
 	useRef,
 } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useSuspendShortcuts } from '../../commands/context.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { useFocusBack } from '../../hooks/useFocusBack.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { usePressOutside } from '../../hooks/usePressOutside.js';
 import { t } from '../../i18n/t.js';
+import { type Cancel, nextFrame } from '../../lib/timers.js';
 import { Icon } from './icons.js';
 import { rems } from './layout.js';
 
@@ -142,50 +144,55 @@ const focusFirst = (element: HTMLElement, { wait = false } = {}): boolean => {
  * behind, or a status changing, leaves it where it is.
  */
 const useRefocus = (dialog: RefObject<HTMLElement | null>): void => {
-	useEffect(() => {
-		const element = dialog.current;
-		if (element === null) return undefined;
-		const state: { focused: Element | null; owed: boolean } = { focused: null, owed: false };
-		const onFocus = (event: FocusEvent) => {
-			state.focused = event.target instanceof Element ? event.target : null;
-		};
-		// Taken somewhere else on purpose — a question asked in place, left for
-		// the note beside it — the focus is not fetched back.
-		const onBlur = (event: FocusEvent) => {
-			if (event.target instanceof Element) parked.delete(event.target);
-			const to = event.relatedTarget;
-			if (to instanceof Node && !element.contains(to)) state.focused = null;
-		};
-		const observer = new MutationObserver(() => {
-			const active = document.activeElement;
-			if (active !== null && parked.has(active) && element.contains(active)) {
-				const next = firstOf(element, true);
-				if (next !== null && next !== active) focusFirst(element, { wait: true });
-				return;
-			}
-			const lost = !element.contains(active) || (active?.matches(':disabled') ?? false);
-			if (!lost) {
-				state.owed = false;
-				return;
-			}
-			const had = state.focused;
-			state.owed ||= had !== null && (!had.isConnected || had.matches(':disabled'));
-			if (state.owed && focusFirst(element, { wait: true })) state.owed = false;
-		});
-		element.addEventListener('focusin', onFocus);
-		element.addEventListener('focusout', onBlur);
-		observer.observe(element, {
-			childList: true,
-			subtree: true,
-			attributes: true,
-			attributeFilter: ['disabled'],
-		});
-		return () => {
-			element.removeEventListener('focusin', onFocus);
-			element.removeEventListener('focusout', onBlur);
-			observer.disconnect();
-		};
-	}, [dialog]);
+	useOnElement(
+		dialog,
+		(element) => {
+			const state: { focused: Element | null; owed: boolean } = {
+				focused: null,
+				owed: false,
+			};
+			const onFocus = (event: FocusEvent) => {
+				state.focused = event.target instanceof Element ? event.target : null;
+			};
+			// Taken somewhere else on purpose — a question asked in place, left for
+			// the note beside it — the focus is not fetched back.
+			const onBlur = (event: FocusEvent) => {
+				if (event.target instanceof Element) parked.delete(event.target);
+				const to = event.relatedTarget;
+				if (to instanceof Node && !element.contains(to)) state.focused = null;
+			};
+			const observer = new MutationObserver(() => {
+				const active = document.activeElement;
+				if (active !== null && parked.has(active) && element.contains(active)) {
+					const next = firstOf(element, true);
+					if (next !== null && next !== active) focusFirst(element, { wait: true });
+					return;
+				}
+				const lost = !element.contains(active) || (active?.matches(':disabled') ?? false);
+				if (!lost) {
+					state.owed = false;
+					return;
+				}
+				const had = state.focused;
+				state.owed ||= had !== null && (!had.isConnected || had.matches(':disabled'));
+				if (state.owed && focusFirst(element, { wait: true })) state.owed = false;
+			});
+			element.addEventListener('focusin', onFocus);
+			element.addEventListener('focusout', onBlur);
+			observer.observe(element, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ['disabled'],
+			});
+			return () => {
+				element.removeEventListener('focusin', onFocus);
+				element.removeEventListener('focusout', onBlur);
+				observer.disconnect();
+			};
+		},
+		{ keys: [] }
+	);
 };
 
 /** The dialog on top: the last modal one on the page. Only it answers keys. */
@@ -239,37 +246,41 @@ const useFitViewport = (
 	backdrop: RefObject<HTMLElement | null>,
 	body: RefObject<HTMLElement | null>
 ): void => {
-	useEffect(() => {
-		const view = viewportOf();
-		const frame = cell(0);
-		const fit = () => {
-			if (view === null) return;
-			backdrop.current?.style.setProperty('--viewport-top', `${String(view.offsetTop)}px`);
-			backdrop.current?.style.setProperty('--viewport-height', `${String(view.height)}px`);
-		};
-		const reveal = () => {
-			const middle = body.current;
-			const active = document.activeElement;
-			if (middle === null || !(active instanceof HTMLElement)) return;
-			if (middle.contains(active) && active.matches(FIELD)) revealField(middle, active);
-		};
-		// A frame later, for the layout the new size makes; once for a run of
-		// resizes, which a keyboard sliding up fires several of.
-		const resized = () => {
+	useOnElement(
+		backdrop,
+		(element) => {
+			const view = viewportOf();
+			const frame = cell<Cancel | undefined>(undefined);
+			const fit = () => {
+				if (view === null) return;
+				element.style.setProperty('--viewport-top', `${String(view.offsetTop)}px`);
+				element.style.setProperty('--viewport-height', `${String(view.height)}px`);
+			};
+			const reveal = () => {
+				const middle = body.current;
+				const active = document.activeElement;
+				if (middle === null || !(active instanceof HTMLElement)) return;
+				if (middle.contains(active) && active.matches(FIELD)) revealField(middle, active);
+			};
+			// A frame later, for the layout the new size makes; once for a run of
+			// resizes, which a keyboard sliding up fires several of.
+			const resized = () => {
+				fit();
+				frame.current?.();
+				frame.current = nextFrame(reveal);
+			};
 			fit();
-			window.cancelAnimationFrame(frame.current);
-			frame.current = window.requestAnimationFrame(reveal);
-		};
-		fit();
-		const target = view ?? window;
-		target.addEventListener('resize', resized);
-		view?.addEventListener('scroll', fit);
-		return () => {
-			target.removeEventListener('resize', resized);
-			view?.removeEventListener('scroll', fit);
-			window.cancelAnimationFrame(frame.current);
-		};
-	}, [backdrop, body]);
+			const target = view ?? window;
+			target.addEventListener('resize', resized);
+			view?.addEventListener('scroll', fit);
+			return () => {
+				target.removeEventListener('resize', resized);
+				view?.removeEventListener('scroll', fit);
+				frame.current?.();
+			};
+		},
+		{ keys: [] }
+	);
 };
 
 /**
@@ -282,31 +293,34 @@ const useOverflow = (
 	dialog: RefObject<HTMLElement | null>,
 	body: RefObject<HTMLElement | null>
 ): void => {
-	useEffect(() => {
-		const element = dialog.current;
-		const middle = body.current;
-		if (element === null || middle === null) return undefined;
-		const measure = () => {
-			const foot = middle.querySelector<HTMLElement>('.dialog-foot');
-			const end = middle.scrollTop + middle.clientHeight;
-			element.toggleAttribute('data-scrolled', middle.scrollTop > 0);
-			element.toggleAttribute('data-more', end < middle.scrollHeight - 1);
-			middle.style.setProperty('--dialog-foot', `${String(foot?.offsetHeight ?? 0)}px`);
-		};
-		measure();
-		const resizing =
-			typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
-		resizing?.observe(middle);
-		// What is in it changing, a step drawn in place of another.
-		const changing = new MutationObserver(measure);
-		changing.observe(middle, { childList: true, subtree: true });
-		middle.addEventListener('scroll', measure, { passive: true });
-		return () => {
-			resizing?.disconnect();
-			changing.disconnect();
-			middle.removeEventListener('scroll', measure);
-		};
-	}, [dialog, body]);
+	useOnElement(
+		dialog,
+		(element) => {
+			const middle = body.current;
+			if (middle === null) return undefined;
+			const measure = () => {
+				const foot = middle.querySelector<HTMLElement>('.dialog-foot');
+				const end = middle.scrollTop + middle.clientHeight;
+				element.toggleAttribute('data-scrolled', middle.scrollTop > 0);
+				element.toggleAttribute('data-more', end < middle.scrollHeight - 1);
+				middle.style.setProperty('--dialog-foot', `${String(foot?.offsetHeight ?? 0)}px`);
+			};
+			measure();
+			const resizing =
+				typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+			resizing?.observe(middle);
+			// What is in it changing, a step drawn in place of another.
+			const changing = new MutationObserver(measure);
+			changing.observe(middle, { childList: true, subtree: true });
+			middle.addEventListener('scroll', measure, { passive: true });
+			return () => {
+				resizing?.disconnect();
+				changing.disconnect();
+				middle.removeEventListener('scroll', measure);
+			};
+		},
+		{ keys: [] }
+	);
 };
 
 export interface DialogProps {
@@ -380,38 +394,35 @@ export const Dialog = ({
 	useFocusBack(returnFocus);
 
 	// Taken as the dialog is first drawn: as it opens, or as it stops being hidden.
-	useEffect(() => {
-		const element = dialog.current;
-		if (hidden || element === null || element.contains(document.activeElement)) return;
-		focusFirst(element);
-	}, [hidden]);
+	useOnElement(
+		dialog,
+		(element) => {
+			if (hidden || element.contains(document.activeElement)) return;
+			focusFirst(element);
+		},
+		{ keys: [hidden] }
+	);
 
 	// On the document, not the dialog: a step that goes takes the focus with
 	// it, to the page's body, for a moment, and the keys must still reach the
 	// dialog then.
-	useEffect(() => {
-		const onKey = (event: KeyboardEvent) => {
-			const element = dialog.current;
-			if (hidden || event.defaultPrevented || element === null || !onTop(element)) return;
-			if (event.key === 'Escape') {
-				if (onClose === undefined) return;
-				event.preventDefault();
-				if (busy !== true) onClose();
-				return;
-			}
-			if (event.key !== 'Tab') return;
-			const reachable = [...element.querySelectorAll<HTMLElement>(REACHABLE)];
-			const at = reachable.indexOf(document.activeElement as HTMLElement);
-			const from = at === -1 && event.shiftKey ? 0 : at;
-			const next = (from + (event.shiftKey ? -1 : 1) + reachable.length) % reachable.length;
+	useDomEvent(document, 'keydown', (event) => {
+		const element = dialog.current;
+		if (hidden || event.defaultPrevented || element === null || !onTop(element)) return;
+		if (event.key === 'Escape') {
+			if (onClose === undefined) return;
 			event.preventDefault();
-			reachable[next]?.focus();
-		};
-		document.addEventListener('keydown', onKey);
-		return () => {
-			document.removeEventListener('keydown', onKey);
-		};
-	}, [onClose, busy, hidden]);
+			if (busy !== true) onClose();
+			return;
+		}
+		if (event.key !== 'Tab') return;
+		const reachable = [...element.querySelectorAll<HTMLElement>(REACHABLE)];
+		const at = reachable.indexOf(document.activeElement as HTMLElement);
+		const from = at === -1 && event.shiftKey ? 0 : at;
+		const next = (from + (event.shiftKey ? -1 : 1) + reachable.length) % reachable.length;
+		event.preventDefault();
+		reachable[next]?.focus();
+	});
 
 	const shell = {
 		ref: setDialog,
@@ -518,32 +529,27 @@ export const InlineDialog = ({
 	}, []);
 	useRefocus(group);
 
-	useEffect(() => {
-		const element = group.current;
-		// Only focus still about this place to move: a question that took
-		// seconds to come — a push to finish first — does not pull a user out
-		// of the note they went back to meanwhile.
-		const active = document.activeElement;
-		const free =
-			active === null ||
-			active === document.body ||
-			element?.parentElement?.contains(active) === true;
-		if (element !== null && free) focusFirst(element);
-	}, []);
+	useOnElement(
+		group,
+		(element) => {
+			// Only focus still about this place to move: a question that took
+			// seconds to come — a push to finish first — does not pull a user out
+			// of the note they went back to meanwhile.
+			const active = document.activeElement;
+			const free =
+				active === null ||
+				active === document.body ||
+				element.parentElement?.contains(active) === true;
+			if (free) focusFirst(element);
+		},
+		{ keys: [] }
+	);
 
-	useEffect(() => {
-		const element = group.current;
-		if (element === null) return undefined;
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape' || event.defaultPrevented) return;
-			event.preventDefault();
-			if (busy !== true) onClose();
-		};
-		element.addEventListener('keydown', onKey);
-		return () => {
-			element.removeEventListener('keydown', onKey);
-		};
-	}, [onClose, busy]);
+	useDomEvent(group, 'keydown', (event) => {
+		if (event.key !== 'Escape' || event.defaultPrevented) return;
+		event.preventDefault();
+		if (busy !== true) onClose();
+	});
 
 	return (
 		<div

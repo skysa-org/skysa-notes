@@ -1,14 +1,7 @@
 import { ROOT } from '@skysa/storage';
-import {
-	type CSSProperties,
-	type KeyboardEvent,
-	memo,
-	useCallback,
-	useId,
-	useLayoutEffect,
-	useRef,
-} from 'react';
+import { type CSSProperties, type KeyboardEvent, memo, useCallback, useId } from 'react';
 
+import { useLatestBeforePaint } from '../../hooks/useLatest.js';
 import { rich } from '../../i18n/rich.js';
 import { t } from '../../i18n/t.js';
 import type { NotebookPin } from '../../store/pins.js';
@@ -546,41 +539,68 @@ export const TreeBody = ({
 	// handed ones that stay the same and call those given last, so a row is
 	// drawn again only when what it shows changes (`FolderItem`); set before the
 	// browser paints, so an event never reaches the ones before.
-	const latest = useRef(given);
-	useLayoutEffect(() => {
-		latest.current = given;
-	});
-	const onSelectFolder = useCallback((path: string) => {
-		latest.current.onSelectFolder(path);
-	}, []);
-	const onOver = useCallback((path: string | null) => {
-		latest.current.onOver(path);
-	}, []);
-	const onPickUp = useCallback((moving: Moving) => {
-		latest.current.onPickUp(moving);
-	}, []);
-	const onDrop = useCallback((into: string) => {
-		latest.current.onDrop(into);
-	}, []);
+	const handlersRef = useLatestBeforePaint(given);
+	const onSelectFolder = useCallback(
+		(path: string) => {
+			handlersRef.current.onSelectFolder(path);
+		},
+		[handlersRef]
+	);
+	const onOver = useCallback(
+		(path: string | null) => {
+			handlersRef.current.onOver(path);
+		},
+		[handlersRef]
+	);
+	const onPickUp = useCallback(
+		(moving: Moving) => {
+			handlersRef.current.onPickUp(moving);
+		},
+		[handlersRef]
+	);
+	const onDrop = useCallback(
+		(into: string) => {
+			handlersRef.current.onDrop(into);
+		},
+		[handlersRef]
+	);
 	const onCancelMove = useCallback(() => {
-		latest.current.onCancelMove();
-	}, []);
-	const onDraft = useCallback((path: string, text: string) => {
-		latest.current.onDraft(path, text);
-	}, []);
-	const onRenamed = useCallback((path: string, chosen?: string) => {
-		latest.current.onRenamed(path, chosen);
-	}, []);
-	const onMenu = useCallback((path: string, at: MenuPoint) => {
-		latest.current.onMenu(path, at);
-	}, []);
-	const itemsFor = useCallback((path: string) => latest.current.itemsFor(path), []);
-	const onToggle = useCallback((path: string, open: boolean) => {
-		latest.current.onToggle(path, open);
-	}, []);
-	const onDwell = useCallback((path: string) => {
-		latest.current.onDwell(path);
-	}, []);
+		handlersRef.current.onCancelMove();
+	}, [handlersRef]);
+	const onDraft = useCallback(
+		(path: string, text: string) => {
+			handlersRef.current.onDraft(path, text);
+		},
+		[handlersRef]
+	);
+	const onRenamed = useCallback(
+		(path: string, chosen?: string) => {
+			handlersRef.current.onRenamed(path, chosen);
+		},
+		[handlersRef]
+	);
+	const onMenu = useCallback(
+		(path: string, at: MenuPoint) => {
+			handlersRef.current.onMenu(path, at);
+		},
+		[handlersRef]
+	);
+	const itemsFor = useCallback(
+		(path: string) => handlersRef.current.itemsFor(path),
+		[handlersRef]
+	);
+	const onToggle = useCallback(
+		(path: string, open: boolean) => {
+			handlersRef.current.onToggle(path, open);
+		},
+		[handlersRef]
+	);
+	const onDwell = useCallback(
+		(path: string) => {
+			handlersRef.current.onDwell(path);
+		},
+		[handlersRef]
+	);
 	return (
 		// Room for a chevron before every name, so the names stand in one column,
 		// only where some notebook has one.

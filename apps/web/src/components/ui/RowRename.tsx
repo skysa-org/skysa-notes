@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 
 /**
@@ -71,13 +72,10 @@ export const RowRename = ({
 	const field = useRef<HTMLInputElement>(null);
 	const done = useRef(false);
 
-	useEffect(() => {
-		// Focus first, and not `select()` alone: `select()` focuses as a side
-		// effect in a browser and does not everywhere, which leaves a field that
-		// looks ready and swallows the first thing typed into it.
-		field.current?.focus();
-		field.current?.select();
-	}, []);
+	// Focus first, and not `select()` alone: `select()` focuses as a side
+	// effect in a browser and does not everywhere, which leaves a field that
+	// looks ready and swallows the first thing typed into it.
+	useFocusOn(undefined, () => field.current, { select: true });
 
 	// Once. Escape blurs the field, and a blur handler that had not been told
 	// the rename was abandoned would put the typed name back in.

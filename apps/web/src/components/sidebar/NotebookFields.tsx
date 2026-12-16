@@ -1,6 +1,7 @@
 import { basename } from '@skysa/storage';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import type { Moving } from '../../store/rearrange.js';
 import { ConfirmDialog } from '../ui/ConfirmDialog.js';
@@ -24,9 +25,7 @@ export const NewFolderField = ({ parentPath, onCancel, onSubmit }: NewFolderFiel
 	// the user asked for — unlike `autoFocus` on page load, which jsx-a11y
 	// rightly rejects. A keyboard user would otherwise have to hunt for the
 	// field they just opened.
-	useEffect(() => {
-		field.current?.focus();
-	}, []);
+	useFocusOn(undefined, () => field.current);
 
 	const submit = () => {
 		const trimmed = name.trim();
