@@ -1,7 +1,8 @@
 import { fileKind } from '@skysa/core';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import { activeConnectionId } from '../../store/db.js';
@@ -80,16 +81,11 @@ const FileRow = ({
 	const [busy, setBusy] = useState(false);
 	const offered = file.linkedBy.length === 0 && deletable;
 	const deleteButton = useRef<HTMLButtonElement>(null);
-	const asked = useRef(false);
 
 	// The button pressed goes as the question comes, which takes the focus as
 	// every question does (`InlineDialog`); answered without deleting, it is
 	// given back to Delete.
-	useEffect(() => {
-		const was = asked.current;
-		asked.current = asking;
-		if (was && !asking) deleteButton.current?.focus();
-	}, [asking]);
+	useFocusOn(asking, (was) => (was === true && !asking ? deleteButton.current : null));
 
 	return (
 		<li className="attached-file">
@@ -147,12 +143,8 @@ const FileRow = ({
 
 export const AttachedFiles = ({ name, path, onClose }: AttachedFilesProps) => {
 	const database = useDb();
-	const [connectionId, setConnectionId] = useState<string>();
+	const connectionId = useLiveQuery(() => activeConnectionId(database), [database]);
 	const [problem, setProblem] = useState<string>();
-
-	useEffect(() => {
-		void activeConnectionId(database).then(setConnectionId);
-	}, [database]);
 
 	const files = useLiveQuery(
 		() =>

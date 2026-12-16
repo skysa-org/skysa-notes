@@ -1,7 +1,8 @@
 import { EditorView } from '@codemirror/view';
 import { type Heading, headings } from '@skysa/core';
-import { type RefObject, useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useMemo, useRef } from 'react';
 
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 
@@ -146,21 +147,24 @@ const useFlyout = (nav: RefObject<HTMLElement | null>, onClose: (() => void) | u
 		},
 		{ enabled: onClose !== undefined, capture: true, inside: TOGGLE }
 	);
-	useEffect(() => {
-		const element = nav.current;
-		if (onClose === undefined || element === null) return undefined;
-		element.querySelector('button')?.focus({ preventScroll: true });
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') return;
-			event.stopPropagation();
-			onClose();
-			document.querySelector<HTMLElement>(TOGGLE)?.focus();
-		};
-		element.addEventListener('keydown', onKey);
-		return () => {
-			element.removeEventListener('keydown', onKey);
-		};
-	}, [nav, onClose]);
+	useOnElement(
+		nav,
+		(element) => {
+			if (onClose === undefined) return undefined;
+			element.querySelector('button')?.focus({ preventScroll: true });
+			const onKey = (event: KeyboardEvent) => {
+				if (event.key !== 'Escape') return;
+				event.stopPropagation();
+				onClose();
+				document.querySelector<HTMLElement>(TOGGLE)?.focus();
+			};
+			element.addEventListener('keydown', onKey);
+			return () => {
+				element.removeEventListener('keydown', onKey);
+			};
+		},
+		{ keys: [onClose] }
+	);
 };
 
 export const Outline = ({ body, editor, onClose, focusEditor = true }: OutlineProps) => {

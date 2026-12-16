@@ -1,7 +1,8 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
 import type { SaveContext } from '../../editor/shared/autosaveQueue.js';
 import { useAutosave } from '../../editor/shared/useAutosave.js';
+import { useHeld } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
@@ -111,7 +112,7 @@ export const useNoteSession = ({
 	const { change, flush, settle, rebased, overtaken, forget } = autosave;
 	// A newer build in another tab closes this one's database; what is held
 	// here goes in first.
-	useEffect(() => beforeClosing(settle), [settle]);
+	useHeld(useCallback(() => beforeClosing(settle), [settle]));
 
 	// A note the rich editor could not represent, held in raw mode until the
 	// user has changed it and asks for the rich editor again.
