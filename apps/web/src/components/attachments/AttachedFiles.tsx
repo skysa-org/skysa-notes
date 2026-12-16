@@ -143,7 +143,9 @@ const FileRow = ({
 
 export const AttachedFiles = ({ name, path, onClose }: AttachedFilesProps) => {
 	const database = useDb();
-	const connectionId = useActiveConnectionId();
+	const showing = useActiveConnectionId();
+	const [connectionId, setConnectionId] = useState(showing);
+	if (connectionId === undefined && showing !== undefined) setConnectionId(showing);
 	const [problem, setProblem] = useState<string>();
 
 	const files = useLiveQuery(
