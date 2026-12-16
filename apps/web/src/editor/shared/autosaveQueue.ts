@@ -1,5 +1,7 @@
 import { cell } from '@skysa/storage';
 
+import { type Cancel, setTimer } from '../../lib/timers.js';
+
 /**
  * The edits `useAutosave` has handed to `save` and does not yet know are stored:
  * what is kept, what is tried again, and what a later edit lets go of.
@@ -112,7 +114,7 @@ export const createHeld = <T>(options: HeldOptions<T>) => {
 	const flying = new Map<Attempt<T>, Promise<void>>();
 	const failed = new Set<Attempt<T>>();
 	const forgotten = new Set<Attempt<T>>();
-	const timer = cell<ReturnType<typeof setTimeout> | null>(null);
+	const timer = cell<Cancel | null>(null);
 
 	const stands = (next: Attempt<T>, before: Attempt<T>): boolean =>
 		next.key === before.key &&
@@ -132,7 +134,7 @@ export const createHeld = <T>(options: HeldOptions<T>) => {
 	};
 
 	const stop = () => {
-		if (timer.current !== null) clearTimeout(timer.current);
+		timer.current?.();
 		timer.current = null;
 	};
 
@@ -144,7 +146,7 @@ export const createHeld = <T>(options: HeldOptions<T>) => {
 			stop();
 			return;
 		}
-		timer.current ??= setTimeout(() => {
+		timer.current ??= setTimer(() => {
 			timer.current = null;
 			options.again();
 			report();

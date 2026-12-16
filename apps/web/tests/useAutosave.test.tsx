@@ -757,3 +757,51 @@ describe('useAutosave, across sittings', () => {
 		expect(result.current.failing).toBe(false);
 	});
 });
+
+describe('useAutosave, under StrictMode', () => {
+	it('still tries a failed write again by itself after the double mount', async () => {
+		const save = vi
+			.fn<(value: string) => Promise<void>>()
+			.mockRejectedValueOnce(new Error('no'))
+			.mockResolvedValue(undefined);
+		const { result } = renderHook(() => useAutosave({ key: 'a', save, delayMs: 2000 }), {
+			reactStrictMode: true,
+		});
+
+		act(() => {
+			result.current.change('only');
+		});
+		await pass(2000);
+		expect(result.current.failing).toBe(true);
+
+		await pass(AUTOSAVE_RETRY_MS);
+		expect(save.mock.calls).toEqual([['only'], ['only']]);
+		expect(result.current.failing).toBe(false);
+	});
+
+	it('flushes on pagehide once, and stops listening when the editor goes', () => {
+		const save = vi.fn();
+		const { result, unmount } = renderHook(
+			() => useAutosave({ key: 'a', save, delayMs: 2000 }),
+			{ reactStrictMode: true }
+		);
+
+		act(() => {
+			result.current.change('typed');
+		});
+		act(() => {
+			window.dispatchEvent(new Event('pagehide'));
+		});
+		expect(save).toHaveBeenCalledExactlyOnceWith('typed');
+
+		unmount();
+		act(() => {
+			result.current.change('after');
+		});
+		save.mockClear();
+		act(() => {
+			window.dispatchEvent(new Event('pagehide'));
+		});
+		expect(save).not.toHaveBeenCalled();
+	});
+});

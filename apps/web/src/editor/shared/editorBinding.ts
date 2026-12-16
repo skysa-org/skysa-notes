@@ -1,5 +1,6 @@
-import { type RefObject, useLayoutEffect, useMemo } from 'react';
+import { type RefObject, useMemo } from 'react';
 
+import { useOnLeave } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { keepSecrets } from '../features/secrets/secretPanels.js';
 import { useIncomingBody } from './incoming.js';
@@ -59,11 +60,12 @@ export const useEditorBinding = ({
 	// the note until then. A layout effect's cleanup, so it runs before any
 	// passive one: the note's autosave flushes in its own as the note is left,
 	// and must find the edit there.
-	useLayoutEffect(
-		() => () => {
+	useOnLeave(
+		noteId,
+		() => {
 			if (view.current !== null) keepSecrets(view.current);
 		},
-		[noteId, view]
+		{ beforePaint: true }
 	);
 
 	return useMemo(
