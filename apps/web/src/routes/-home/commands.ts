@@ -5,6 +5,7 @@ import { type RefObject, useCallback, useEffect, useState } from 'react';
 import { parseChord } from '../../commands/chord.js';
 import { useCommand } from '../../commands/context.js';
 import { useNotices } from '../../components/ui/notices.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord, SyncStateRecord } from '../../store/db.js';
@@ -281,13 +282,7 @@ export const useShellCommands = ({
  */
 export const useKeepOnInstall = () => {
 	const db = useDb();
-	useEffect(() => {
-		const installed = () => {
-			void keeping.ask(db, 'installed');
-		};
-		window.addEventListener('appinstalled', installed);
-		return () => {
-			window.removeEventListener('appinstalled', installed);
-		};
-	}, [db]);
+	useDomEvent(window, 'appinstalled', () => {
+		void keeping.ask(db, 'installed');
+	});
 };
