@@ -2,13 +2,13 @@ import {
 	createContext,
 	type ReactNode,
 	useContext,
-	useEffect,
-	useLayoutEffect,
+	useMemo,
 	useState,
 	useSyncExternalStore,
 } from 'react';
 
-import { useLatest } from '../hooks/useLatest.js';
+import { useDomEvent } from '../hooks/useDomEvent.js';
+import { useHeld, useSubscription } from '../hooks/useHeld.js';
 import { type Chord, matchesChord } from './chord.js';
 import {
 	type Command,
@@ -65,26 +65,20 @@ const useOptionalRegistry = (): CommandRegistry | undefined => useContext(Comman
  * group, chord or whether it can run — and not for a new `run`, which a caller
  * that does not memoise it hands over every render: each registration tells
  * the palette, which would draw itself again for nothing (#455). The command
- * runs the latest `run`, taken once the render's effects have run, as a
- * registration was, so it does not close over stale state.
+ * runs the latest `run` rendered, taken before paint on every commit, so it
+ * does not close over stale state.
  */
 export const useCommand = (command: Command): void => {
 	const registry = useOptionalRegistry();
 	const { id, label, group, chord, enabled, run } = command;
-	const latestRun = useLatest(run);
-	useEffect(() => {
-		if (registry === undefined) return;
-		return registry.register({
-			id,
-			label,
-			group,
-			chord,
-			enabled,
-			run: () => {
-				latestRun.current();
-			},
-		});
-	}, [registry, id, label, group, chord, enabled, latestRun]);
+	const register = useMemo(
+		() =>
+			registry &&
+			((listener: () => void) =>
+				registry.register({ id, label, group, chord, enabled, run: listener })),
+		[registry, id, label, group, chord, enabled]
+	);
+	useSubscription(register, run);
 };
 
 /**
@@ -96,14 +90,16 @@ export const useCommand = (command: Command): void => {
  *
  * A no-op without a provider, for the same reason `useCommand` is: a dialog
  * rendered on its own is not wrong for having nobody to ask.
+ *
+ * Held before paint, not after: a passive hold is taken after the commit,
+ * leaving a gap in which a keystroke could be handled unsuspended.
+ * Near-unreachable — React flushes pending passive effects when a discrete
+ * event reaches its root listener — but closing it costs nothing.
  */
 export const useSuspendShortcuts = (): void => {
 	const registry = useOptionalRegistry();
-	// Layout, not passive: a passive effect is flushed after the commit, leaving a
-	// gap in which a keystroke could be handled unsuspended. Near-unreachable —
-	// React flushes pending passive effects when a discrete event reaches its root
-	// listener — but closing it costs nothing.
-	useLayoutEffect(() => registry?.suspend(), [registry]);
+	const suspend = useMemo(() => registry && (() => registry.suspend()), [registry]);
+	useHeld(suspend, { beforePaint: true });
 };
 
 export const useCommands = (): readonly Command[] => {
@@ -121,45 +117,39 @@ export const useCommands = (): readonly Command[] => {
  * A disabled command still *takes* its chord. Otherwise pressing it would fall
  * through to the browser's own — `Mod+N` opening a window — which is a stranger
  * answer than nothing happening.
+ *
+ * A key is let through when somebody nearer the keystroke has already acted on
+ * it. CodeMirror's default keymap is the case that matters: on a Mac its emacs
+ * bindings take `Ctrl+K` to kill to end of line and `Ctrl+E` to end of line, and
+ * a handled binding calls `preventDefault` but lets the event bubble. Without
+ * this the raw editor deletes the rest of the line *and* opens the palette over
+ * it, and the undo that would put it back is no longer reachable from where
+ * focus has gone. A key held down is let through too: auto-repeat on `Mod+E`
+ * would remount the editor several times a second, each remount flushing a
+ * pending edit. And while a dialog is up nothing fires: it is the app asking for
+ * an answer, and a chord that fires behind it acts on a screen the user cannot
+ * see.
+ *
+ * The registry is read when a key is pressed, not subscribed to. The keyboard
+ * needs the commands as they are at the moment of the keystroke, which is
+ * exactly what asking then gives it, and subscribing would re-render the
+ * component that calls this on every registration for nothing.
  */
 export const useShortcuts = (): void => {
-	// The registry is read when a key is pressed, not subscribed to. The
-	// keyboard needs the commands as they are at the moment of the keystroke,
-	// which is exactly what asking then gives it, and subscribing would
-	// re-render the component that calls this on every registration for
-	// nothing.
 	const registry = useRegistry();
-	useEffect(() => {
-		const onKeyDown = (event: KeyboardEvent) => {
-			// Somebody nearer the keystroke has already acted on it. CodeMirror's
-			// default keymap is the case that matters: on a Mac its emacs bindings
-			// take `Ctrl+K` to kill to end of line and `Ctrl+E` to end of line, and
-			// a handled binding calls `preventDefault` but lets the event bubble.
-			// Without this the raw editor deletes the rest of the line *and* opens
-			// the palette over it, and the undo that would put it back is no longer
-			// reachable from where focus has gone.
-			if (event.defaultPrevented) return;
-			// Held down, not pressed again. Auto-repeat on `Mod+E` would remount the
-			// editor several times a second, each remount flushing a pending edit.
-			if (event.repeat) return;
-			// A dialog is up: it is the app asking for an answer, and a chord that
-			// fires behind it acts on a screen the user cannot see.
-			if (registry.suspended()) return;
-			const hit = registry
-				.list()
-				.find(
-					(command): command is Command & { chord: Chord } =>
-						command.chord !== undefined &&
-						matchesChord(command.chord, event) &&
-						reachable(command.chord, event.target)
-				);
-			if (hit === undefined) return;
-			event.preventDefault();
-			if (hit.enabled) hit.run();
-		};
-		window.addEventListener('keydown', onKeyDown);
-		return () => {
-			window.removeEventListener('keydown', onKeyDown);
-		};
-	}, [registry]);
+	const onKeyDown = (event: KeyboardEvent) => {
+		if (event.defaultPrevented || event.repeat || registry.suspended()) return;
+		const hit = registry
+			.list()
+			.find(
+				(command): command is Command & { chord: Chord } =>
+					command.chord !== undefined &&
+					matchesChord(command.chord, event) &&
+					reachable(command.chord, event.target)
+			);
+		if (hit === undefined) return;
+		event.preventDefault();
+		if (hit.enabled) hit.run();
+	};
+	useDomEvent(window, 'keydown', onKeyDown);
 };

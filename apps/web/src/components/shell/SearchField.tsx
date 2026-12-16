@@ -1,14 +1,7 @@
 import { parentPath } from '@skysa/storage';
-import {
-	type ReactNode,
-	type RefObject,
-	useDeferredValue,
-	useEffect,
-	useId,
-	useRef,
-	useState,
-} from 'react';
+import { type ReactNode, type RefObject, useDeferredValue, useId, useRef, useState } from 'react';
 
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
@@ -246,11 +239,16 @@ export const SearchField = ({
 
 	// The highlight is an `aria-activedescendant` rather than focus, so nothing
 	// moves it into view on its own.
-	useEffect(() => {
-		if (active === undefined) return;
-		document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- `optionId` is `id` and `active`
-	}, [active, id]);
+	useOnElement(
+		frame,
+		(within) => {
+			if (active === undefined) return;
+			within
+				.querySelector(`#${CSS.escape(optionId(active))}`)
+				?.scrollIntoView({ block: 'nearest' });
+		},
+		{ keys: [active, id] }
+	);
 
 	const choose = (note: NoteRecord) => {
 		onQuery('');

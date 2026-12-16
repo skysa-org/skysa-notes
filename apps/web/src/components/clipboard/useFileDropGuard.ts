@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
 
 /**
  * A file dragged over the app where nothing takes it is refused, rather than
@@ -40,12 +40,6 @@ const refuse = (event: DragEvent): void => {
 };
 
 export const useFileDropGuard = (): void => {
-	useEffect(() => {
-		window.addEventListener('dragover', refuse);
-		window.addEventListener('drop', refuse);
-		return () => {
-			window.removeEventListener('dragover', refuse);
-			window.removeEventListener('drop', refuse);
-		};
-	}, []);
+	useDomEvent(window, 'dragover', refuse);
+	useDomEvent(window, 'drop', refuse);
 };

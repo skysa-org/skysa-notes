@@ -1,23 +1,27 @@
 import { type ClipName, fileKind, MAX_ATTACHMENT_BYTES, readClipName } from '@skysa/core';
-import { cell, contentTypeOf } from '@skysa/storage';
+import { contentTypeOf } from '@skysa/storage';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
 	type ClipboardEvent,
 	type DragEvent,
 	useCallback,
-	useEffect,
-	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
+	useSyncExternalStore,
 } from 'react';
 import { createPortal } from 'react-dom';
 
 import { chordLabel, parseChord } from '../../commands/chord.js';
 import { filesToAttach } from '../../editor/features/attachments/addFiles.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { useFlash } from '../../hooks/useFlash.js';
+import { useLatestBeforePaint } from '../../hooks/useLatest.js';
+import { useTimer } from '../../hooks/useTimer.js';
 import { t } from '../../i18n/t.js';
-import { createObjectUrlCache, type ObjectUrlCache } from '../../lib/objectUrls.js';
+import { createObjectUrlCache, type HeldUrl, type ObjectUrlCache } from '../../lib/objectUrls.js';
 import { pickFiles } from '../../lib/pickFiles.js';
+import { createRequest, type Request, type Requested } from '../../lib/request.js';
 import { type PictureShrinker, pictureShrinker } from '../../pictures/shrinker.js';
 import { addClips, type ClipInput, listClips, removeClip } from '../../store/clipboard.js';
 import { useDb } from '../../store/database.js';
@@ -167,46 +171,31 @@ export const DRAG_GONE_MS = 1000;
 const useFilesDragged = (): boolean => {
 	const [dragged, setDragged] = useState(false);
 	const depth = useRef(0);
-	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	useEffect(() => {
-		const end = () => {
-			depth.current = 0;
-			clearTimeout(timer.current);
-			setDragged(false);
-		};
-		const alive = () => {
-			clearTimeout(timer.current);
-			timer.current = setTimeout(end, DRAG_GONE_MS);
-		};
-		const enter = (event: globalThis.DragEvent) => {
-			if (!holdsFiles(event.dataTransfer)) return;
-			depth.current += 1;
-			setDragged(true);
-			alive();
-		};
-		const over = (event: globalThis.DragEvent) => {
-			if (holdsFiles(event.dataTransfer)) alive();
-		};
-		const leave = (event: globalThis.DragEvent) => {
-			if (!holdsFiles(event.dataTransfer)) return;
-			depth.current -= 1;
-			if (depth.current <= 0) end();
-		};
-		window.addEventListener('dragenter', enter);
-		window.addEventListener('dragover', over);
-		window.addEventListener('dragleave', leave);
-		// Caught on the way down: whatever takes the drop may stop it there.
-		window.addEventListener('drop', end, true);
-		window.addEventListener('dragend', end, true);
-		return () => {
-			window.removeEventListener('dragenter', enter);
-			window.removeEventListener('dragover', over);
-			window.removeEventListener('dragleave', leave);
-			window.removeEventListener('drop', end, true);
-			window.removeEventListener('dragend', end, true);
-			clearTimeout(timer.current);
-		};
-	}, []);
+	const timer = useTimer();
+	const end = () => {
+		depth.current = 0;
+		timer.cancel();
+		setDragged(false);
+	};
+	const alive = () => {
+		timer.arm(end, DRAG_GONE_MS);
+	};
+	useDomEvent(window, 'dragenter', (event) => {
+		if (!holdsFiles(event.dataTransfer)) return;
+		depth.current += 1;
+		setDragged(true);
+		alive();
+	});
+	useDomEvent(window, 'dragover', (event) => {
+		if (holdsFiles(event.dataTransfer)) alive();
+	});
+	useDomEvent(window, 'dragleave', (event) => {
+		if (!holdsFiles(event.dataTransfer)) return;
+		depth.current -= 1;
+		if (depth.current <= 0) end();
+	});
+	useDomEvent(window, 'drop', end, { capture: true });
+	useDomEvent(window, 'dragend', end, { capture: true });
 	return dragged;
 };
 
@@ -224,34 +213,41 @@ const useFilesDragged = (): boolean => {
  */
 const useWindowDrop = (onFiles: (files: readonly File[]) => void): boolean => {
 	const [taking, setTaking] = useState(false);
-	const latest = useRef(onFiles);
-	useLayoutEffect(() => {
-		latest.current = onFiles;
-	});
-	useEffect(() => {
-		const passed = (event: globalThis.DragEvent) =>
-			inEditor(event.target) || document.querySelector('[aria-modal="true"]') !== null;
-		const over = (event: globalThis.DragEvent) => {
+	const latest = useLatestBeforePaint(onFiles);
+	const passed = (event: globalThis.DragEvent) =>
+		inEditor(event.target) || document.querySelector('[aria-modal="true"]') !== null;
+	useDomEvent(
+		window,
+		'dragover',
+		(event) => {
 			if (!holdsFiles(event.dataTransfer)) return;
 			const here = !passed(event) && !event.defaultPrevented;
 			setTaking(here);
 			if (!here) return;
 			event.preventDefault();
 			if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'copy';
-		};
-		const drop = (event: globalThis.DragEvent) => {
+		},
+		{ capture: true }
+	);
+	useDomEvent(
+		window,
+		'drop',
+		(event) => {
 			if (!holdsFiles(event.dataTransfer) || event.defaultPrevented || passed(event)) return;
 			event.preventDefault();
 			latest.current(filesToAttach(event.dataTransfer, 'drop'));
-		};
-		window.addEventListener('dragover', over, true);
-		window.addEventListener('drop', drop, true);
-		return () => {
-			window.removeEventListener('dragover', over, true);
-			window.removeEventListener('drop', drop, true);
-		};
-	}, []);
+		},
+		{ capture: true }
+	);
 	return taking;
+};
+
+const NOT_ASKED: Requested<undefined> = { state: 'asking' };
+
+const NO_THUMB: Request<HeldUrl | undefined> = {
+	subscribe: () => () => undefined,
+	current: () => NOT_ASKED,
+	again: () => undefined,
 };
 
 /** The default cache: a URL per picture, kept for every view of it. */
@@ -285,28 +281,32 @@ const ClipPicture = ({
 		]);
 		return bytes + thumbs > 0;
 	}, [database, connectionId, name]);
+	const thumb = useMemo(
+		() =>
+			here === true
+				? createRequest(
+						async (signal) => {
+							const drawable = await clipPicture(
+								database,
+								shrinker,
+								{ connectionId, name, version },
+								signal
+							).catch(() => undefined);
+							if (drawable === undefined || signal.aborted) return undefined;
+							return urls.acquire(drawable.key, drawable.blob);
+						},
+						{ release: (held) => held?.release() }
+					)
+				: NO_THUMB,
+		[here, database, shrinker, connectionId, name, version, urls]
+	);
+	const asked = useSyncExternalStore(thumb.subscribe, thumb.current);
+	const answered = asked.state === 'answered' ? asked.value : undefined;
 	const [shown, setShown] = useState<{ name: string; url: string }>();
-	// Gone with its bytes and thumb, as a pull reads it again: its URL was let
-	// go of then, and may be revoked by the time they are back.
 	if (here === false && shown !== undefined) setShown(undefined);
-	useEffect(() => {
-		if (here !== true) return undefined;
-		const asking = new AbortController();
-		const kept = cell((): void => undefined);
-		void clipPicture(database, shrinker, { connectionId, name, version }, asking.signal)
-			.catch(() => undefined)
-			.then((drawable) => {
-				if (drawable === undefined || asking.signal.aborted) return;
-				const held = urls.acquire(drawable.key, drawable.blob);
-				kept.current = held.release;
-				setShown({ name, url: held.url });
-			});
-		return () => {
-			asking.abort();
-			kept.current();
-		};
-	}, [here, database, shrinker, connectionId, name, version, urls]);
-	// Not once neither is here: another device wrote over it, and it is read again.
+	if (here === true && answered !== undefined && answered.url !== shown?.url) {
+		setShown({ name, url: answered.url });
+	}
 	return here === true && shown?.name === name ? (
 		<img className="clipboard-thumb" src={shown.url} alt="" />
 	) : (
