@@ -6,9 +6,10 @@ import {
 	type SchedulerStatus,
 } from '@skysa/client';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useRef, useState } from 'react';
 
 import { useEscapeKey } from '../../hooks/useEscapeKey.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import type { pickFiles } from '../../lib/pickFiles.js';
 import { tabLock } from '../../secrets/tabLock.js';
@@ -329,18 +330,16 @@ export const Connected = ({
 	// Which question the answer coming back belongs to (`ask`).
 	const asking = useRef(0);
 	const open = step.kind !== 'closed';
-	useEffect(() => {
-		// Only focus that is still here to move. A disconnect can take seconds
-		// to answer, and a user who went back to a note meanwhile keeps typing
-		// into the note, not into a button.
+	useFocusOn(step.kind, () => {
 		const focused = document.activeElement;
-		const here =
+		const stillHere =
 			focused === null ||
 			focused === document.body ||
 			panel.current?.contains(focused) === true;
-		if (focusBack.current && here) openButton.current?.focus();
+		const back = focusBack.current && stillHere;
 		focusBack.current = false;
-	}, [step.kind]);
+		return back ? openButton.current : null;
+	});
 	const cancel = useCallback(() => {
 		// A question nobody is waiting for the answer to: whatever the last push
 		// is doing, it can go on doing.

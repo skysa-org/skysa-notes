@@ -1,6 +1,7 @@
-import { type RefObject, useCallback, useEffect, useRef } from 'react';
+import { type RefObject, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import type { AccountSlot } from '../sources/SourcePanel.js';
 import { Icon } from '../ui/icons.js';
@@ -85,8 +86,8 @@ export const GearMenu = ({
 export const useMenuButtons = (openButtonRef: RefObject<HTMLButtonElement | null>) => {
 	const gear = useRef<HTMLButtonElement>(null);
 	const dots = useRef<HTMLButtonElement>(null);
-	useEffect(() => {
-		openButtonRef.current ??= gear.current;
+	useOnElement(gear, (element) => {
+		openButtonRef.current ??= element;
 	});
 	const onGear = useCallback(() => {
 		openButtonRef.current = gear.current;

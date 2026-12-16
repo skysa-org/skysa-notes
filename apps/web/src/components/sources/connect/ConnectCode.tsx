@@ -8,8 +8,10 @@ import {
 	watchConnectCode,
 } from '@skysa/client';
 import { type ConnectGate, MAX_CONNECT_CODE } from '@skysa/protocol';
-import { type RefObject, useEffect, useId, useState } from 'react';
+import { type RefObject, useId, useState } from 'react';
 
+import { useSubscription } from '../../../hooks/useHeld.js';
+import { useTimeout } from '../../../hooks/useTimer.js';
 import { rich } from '../../../i18n/rich.js';
 import { t } from '../../../i18n/t.js';
 
@@ -61,29 +63,21 @@ export const useHeldCode = (onLapse: (code: string) => void): HeldCode | undefin
 	const code = until === undefined ? undefined : heldConnectCode();
 	const shown = heldConnectCodeShown();
 	const [woken, setWoken] = useState(0);
-	useEffect(
-		() =>
-			watchConnectCode(() => {
-				setWoken((n) => n + 1);
-			}),
-		[]
+	const bump = () => {
+		setWoken((n) => n + 1);
+	};
+	useSubscription(watchConnectCode, bump);
+	const wake = () => {
+		bump();
+		if (code !== undefined && until !== undefined && Date.now() >= until) onLapse(code);
+	};
+	useTimeout(
+		wake,
+		code === undefined || until === undefined
+			? undefined
+			: () => Math.min(Math.max(0, until - Date.now()) + 50, LONGEST_TIMER_MS),
+		[code, until, woken]
 	);
-	useEffect(() => {
-		if (code === undefined || until === undefined) return;
-		// A timer longer than a browser can count (2³¹ ms, about 25 days) fires at
-		// once, and a hold may run a year: so it wakes at the most, and is set
-		// again from there (`woken`) until the hold has truly ended.
-		const timer = setTimeout(
-			() => {
-				setWoken((n) => n + 1);
-				if (Date.now() >= until) onLapse(code);
-			},
-			Math.min(Math.max(0, until - Date.now()) + 50, LONGEST_TIMER_MS)
-		);
-		return () => {
-			clearTimeout(timer);
-		};
-	}, [code, until, onLapse, woken]);
 	return code === undefined || until === undefined ? undefined : { code, until, shown };
 };
 

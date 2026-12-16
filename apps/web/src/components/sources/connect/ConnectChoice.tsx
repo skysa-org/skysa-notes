@@ -1,7 +1,8 @@
 import { type ApiClient, heldConnectCode, heldConnectCodeShown } from '@skysa/client';
 import type { ConnectGate, ProviderKind } from '@skysa/protocol';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
+import { useFocusOn } from '../../../hooks/useFocusOn.js';
 import { t } from '../../../i18n/t.js';
 import { PROVIDER_LABELS } from '../../../sync/account.js';
 import { ProviderIcon } from '../ProviderIcon.js';
@@ -115,10 +116,11 @@ export const ConnectChoice = ({
 	};
 	const choices = useRef<HTMLDivElement>(null);
 	const field = useRef<HTMLInputElement>(null);
-	useEffect(() => {
-		if (focus?.on === 'buttons') choices.current?.querySelector('button')?.focus();
-		if (focus?.on === 'field') field.current?.focus();
-	}, [focus]);
+	useFocusOn(focus, () => {
+		if (focus?.on === 'buttons') return choices.current?.querySelector('button');
+		if (focus?.on === 'field') return field.current;
+		return null;
+	});
 
 	// Back from the operator's page for a code: the gate, whatever step was
 	// open, with the focus in its field. Even with a code held — a new one is

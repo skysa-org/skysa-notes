@@ -1,14 +1,25 @@
 import { answer, type ApiClient, type Asked, credentialFor, type Grant } from '@skysa/client';
-import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
+import { type RefObject, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
 import { failedAt, saying } from '../../errors/reached.js';
 import { t } from '../../i18n/t.js';
+import { createRequest, type Requested } from '../../lib/request.js';
 import { useDb } from '../../store/database.js';
 import type { NotesDatabase } from '../../store/db.js';
 import { Icon } from '../ui/icons.js';
 import { InfoDialog } from '../ui/InfoDialog.js';
 import type { Client } from './clients.js';
 import { when } from './statusWords.js';
+
+const ASKING: Asked<Grant[]> = { kind: 'asking' };
+const UNREACHABLE: Asked<Grant[]> = { kind: 'unreachable' };
+
+const settled = (requested: Requested<Asked<Grant[]>>): Asked<Grant[]> =>
+	requested.state === 'answered'
+		? requested.value
+		: requested.state === 'failed'
+			? UNREACHABLE
+			: ASKING;
 
 /**
  * The devices holding a source's connection, as the server lists them. The
@@ -17,38 +28,21 @@ import { when } from './statusWords.js';
  */
 export const useGrants = (client: Client, connectionId: string) => {
 	const database = useDb();
-	const [grants, setGrants] = useState<Asked<Grant[]>>({ kind: 'asking' });
-
-	// Only the newest question's answer is kept, and none once the source has
-	// changed or the panel has gone. A slow answer about one source landing under
-	// another's name is a list of grant ids the source on screen has never heard
-	// of, each with a Remove button.
-	const question = useRef(0);
-	const ask = useCallback(() => {
-		question.current += 1;
-		const mine = question.current;
-		const settle = (next: Asked<Grant[]>) => {
-			if (question.current === mine) setGrants(next);
-		};
-		void withHeld(database, client, connectionId)
-			.then((authed) => (authed === undefined ? undefined : authed.grants()))
-			.then((result) => {
-				settle(
-					result === undefined || !result.ok
-						? { kind: 'unreachable' }
-						: { kind: 'answered', value: result.value }
-				);
-			})
-			.catch(() => {
-				settle({ kind: 'unreachable' });
-			});
-	}, [client, database, connectionId]);
-	useEffect(() => {
-		ask();
-		return () => {
-			question.current += 1;
-		};
-	}, [ask]);
+	const request = useMemo(
+		() =>
+			createRequest<Asked<Grant[]>>(() =>
+				withHeld(database, client, connectionId)
+					.then((authed) => (authed === undefined ? undefined : authed.grants()))
+					.then((result) =>
+						result === undefined || !result.ok
+							? UNREACHABLE
+							: { kind: 'answered', value: result.value }
+					)
+			),
+		[client, database, connectionId]
+	);
+	const grants = settled(useSyncExternalStore(request.subscribe, request.current));
+	const ask = request.again;
 
 	return { grants, ask };
 };

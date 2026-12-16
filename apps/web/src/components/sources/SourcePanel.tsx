@@ -1,7 +1,8 @@
 import { api, type ApiClient } from '@skysa/client';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 
+import { useHeld } from '../../hooks/useHeld.js';
 import { t } from '../../i18n/t.js';
 import { type ConnectedSource, LABEL_LIMIT, showConnection } from '../../store/connection.js';
 import { useDb } from '../../store/database.js';
@@ -132,7 +133,7 @@ export const SourcePanel = ({
 
 	// A name given is shown until the store calls the source something other
 	// than it did (`shownSourceName`), and let go of then.
-	useEffect(() => {
+	const settleRenames = useCallback(() => {
 		const settle = () => {
 			const named = renamings?.get();
 			if (named?.kind !== 'source' || named.given === undefined) return;
@@ -143,6 +144,7 @@ export const SourcePanel = ({
 		settle();
 		return renamings?.subscribe(settle);
 	}, [renamings, ordered]);
+	useHeld(settleRenames);
 
 	const renamed = (connectionId: string, was: string, chosen?: string) => {
 		setRenaming(null);

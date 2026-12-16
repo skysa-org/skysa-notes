@@ -3,6 +3,8 @@ import { useRouterState } from '@tanstack/react-router';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useRef, useState } from 'react';
 
+import { useDrawn } from '../../hooks/useDrawn.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import type { pickFiles } from '../../lib/pickFiles.js';
 import { useDb } from '../../store/database.js';
 import { activeConnectionId } from '../../store/db.js';
@@ -133,12 +135,11 @@ export const AccountPanel = ({
 	const frame = useRef<HTMLDivElement>(null);
 	const landing = useRef(false);
 	const showing = bound?.state?.connectionId ?? null;
-	useEffect(() => {
-		if (!landing.current) return;
+	useFocusOn(showing, () => {
+		if (!landing.current) return null;
 		landing.current = false;
-		const next = frame.current?.querySelector<HTMLElement>('button') ?? frame.current;
-		next?.focus();
-	}, [showing]);
+		return frame.current?.querySelector<HTMLElement>('button') ?? frame.current;
+	});
 	const released = () => {
 		landing.current = true;
 	};
@@ -157,13 +158,7 @@ export const AccountPanel = ({
 	// Whether the panel is still drawn. An answer that lands after it has gone
 	// has no one to tell, and React reads the window for any update, mounted or
 	// not, which in a test can be after the window itself has gone.
-	const drawn = useRef(true);
-	useEffect(() => {
-		drawn.current = true;
-		return () => {
-			drawn.current = false;
-		};
-	}, []);
+	const drawn = useDrawn();
 	useEffect(() => {
 		if (boundId === null || asking.current) return;
 		const before = askedAbout.current;
@@ -190,7 +185,7 @@ export const AccountPanel = ({
 			.catch(() => {
 				settle({ kind: 'unreachable' });
 			});
-	}, [boundId, named, account, client, database]);
+	}, [boundId, named, account, client, database, drawn]);
 
 	if (bound === undefined) return null;
 	const returnTo = returnPath(href);
