@@ -2,6 +2,7 @@ import { createStore } from '@skysa/client';
 import { cell } from '@skysa/storage';
 import type Dexie from 'dexie';
 
+import { type Cancel, setTimer, sleep } from '../lib/timers.js';
 import { flushEditors } from './heldEdits.js';
 
 /**
@@ -68,9 +69,7 @@ const retire = (db: Dexie, wait: boolean) => {
 		db.close();
 		return;
 	}
-	const grace = new Promise<void>((resolve) => {
-		setTimeout(resolve, CLOSE_GRACE_MS);
-	});
+	const grace = sleep(CLOSE_GRACE_MS);
 	// A transaction already running is finished by IndexedDB itself, which
 	// closes a connection only once its transactions are done. The wait is for
 	// writes that are several transactions, or have not opened theirs yet.
@@ -100,16 +99,16 @@ export const watchForNewerTab = (db: Dexie): void => {
 		return false;
 	});
 
-	const notice = cell<ReturnType<typeof setTimeout> | null>(null);
+	const notice = cell<Cancel | null>(null);
 	db.on('blocked', () => {
-		notice.current ??= setTimeout(() => {
+		notice.current ??= setTimer(() => {
 			publish('waiting');
 		}, WAITING_NOTICE_MS);
 	});
 	db.on(
 		'ready',
 		() => {
-			if (notice.current !== null) clearTimeout(notice.current);
+			notice.current?.();
 			notice.current = null;
 			// The event above reaches a tab that is open when the upgrade is made.
 			// One that was not — in the back-forward cache, its connection dropped

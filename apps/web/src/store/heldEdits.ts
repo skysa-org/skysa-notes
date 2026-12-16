@@ -1,3 +1,5 @@
+import { setTimer } from '../lib/timers.js';
+
 /**
  * The edits the editors are holding, which the store cannot see.
  *
@@ -100,9 +102,9 @@ export const flushEditors = (): Promise<SettledEditors>[] =>
 
 const waitForUnderway = (): Promise<void> =>
 	new Promise((resolve) => {
-		const timer = setTimeout(resolve, UNDERWAY_WAIT_MS);
+		const cancel = setTimer(resolve, UNDERWAY_WAIT_MS);
 		void Promise.allSettled([...underway]).then(() => {
-			clearTimeout(timer);
+			cancel();
 			resolve();
 		});
 	});

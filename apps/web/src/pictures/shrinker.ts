@@ -1,5 +1,7 @@
 import { cell } from '@skysa/storage';
 
+import { type Cancel, setTimer } from '../lib/timers.js';
+
 /**
  * Smaller copies of pictures (#276), made on a worker of their own
  * (`shrink.worker.ts`): the seam the app asks through, and what answers it in
@@ -90,7 +92,7 @@ export const workerShrinker = (
 	// One copy at a time: each decodes a whole picture, and two at once on a
 	// phone are two pictures at once in its memory.
 	const queue = cell<Promise<unknown>>(Promise.resolve());
-	const idle = cell<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const idle = cell<Cancel | undefined>(undefined);
 
 	/** Let a worker go, and forget it if it is still the one asked next. */
 	const retire = (which: Worker) => {
@@ -100,16 +102,16 @@ export const workerShrinker = (
 
 	const once = (request: ShrinkRequest): Promise<Shrunk> =>
 		new Promise((resolve) => {
-			clearTimeout(idle.current);
+			idle.current?.();
 			const running = worker.current ?? start();
 			worker.current = running;
-			const timer = cell<ReturnType<typeof setTimeout> | undefined>(undefined);
+			const timer = cell<Cancel | undefined>(undefined);
 			const done = (shrunk: Shrunk) => {
-				clearTimeout(timer.current);
+				timer.current?.();
 				running.removeEventListener('message', answered);
 				running.removeEventListener('error', failed);
 				running.removeEventListener('messageerror', failed);
-				idle.current = setTimeout(() => {
+				idle.current = setTimer(() => {
 					retire(running);
 				}, idleMs);
 				resolve(shrunk);
@@ -130,7 +132,7 @@ export const workerShrinker = (
 				retire(running);
 				done(MISSED);
 			};
-			timer.current = setTimeout(failed, timeoutMs);
+			timer.current = setTimer(failed, timeoutMs);
 			running.addEventListener('message', answered);
 			running.addEventListener('error', failed);
 			running.addEventListener('messageerror', failed);

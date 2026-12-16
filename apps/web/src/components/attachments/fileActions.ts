@@ -7,6 +7,7 @@ import type {
 	Fetched,
 } from '../../editor/features/attachments/attachHost.js';
 import { t } from '../../i18n/t.js';
+import { setTimer } from '../../lib/timers.js';
 import { DOWNLOAD_GRACE_MS } from '../../store/exportNotes.js';
 import { COARSE_POINTER } from '../ui/layout.js';
 
@@ -41,7 +42,7 @@ export interface FileBrowser {
 }
 
 const revokeLater = (url: string): void => {
-	setTimeout(() => {
+	setTimer(() => {
 		URL.revokeObjectURL(url);
 	}, DOWNLOAD_GRACE_MS);
 };

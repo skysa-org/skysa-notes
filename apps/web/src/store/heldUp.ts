@@ -8,6 +8,7 @@ import type {
 	DBCoreTransaction,
 } from 'dexie';
 
+import { setTimer } from '../lib/timers.js';
 /**
  * Whether this tab is waiting on another connection to its database: another
  * tab or window of the app (docs/ARCHITECTURE.md §7, "Syncing says when it
@@ -100,7 +101,7 @@ export const watchForHeldUp = (db: Dexie): void => {
 	const tell = () => {
 		if (told.current) return;
 		told.current = true;
-		setTimeout(() => {
+		setTimer(() => {
 			told.current = false;
 			listeners.forEach((listener) => {
 				try {

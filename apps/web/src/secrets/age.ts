@@ -12,6 +12,7 @@ import {
 } from '@skysa/core';
 import { cell } from '@skysa/storage';
 
+import { sleep } from '../lib/timers.js';
 import { noteKey, type NoteRecord, type NotesDatabase } from '../store/db.js';
 import { rewriteNoteBody } from '../store/notes.js';
 import { rowsOf } from '../store/rows.js';
@@ -60,7 +61,7 @@ export const eachNote = <T>(
 	return notes.reduce<Promise<T>>(async (before, note) => {
 		const sofar = await before;
 		if (Date.now() - drawn.current > BREATH_MS) {
-			await new Promise((resolve) => setTimeout(resolve, 0));
+			await sleep(0);
 			drawn.current = Date.now();
 		}
 		return step(sofar, note);

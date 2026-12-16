@@ -1,6 +1,7 @@
 import { createEmitter } from '@skysa/client';
 import { cell } from '@skysa/storage';
 
+import { type Cancel, setTimer } from '../lib/timers.js';
 import type { UnlockedKeys } from '../store/secretKeys.js';
 
 /**
@@ -76,7 +77,7 @@ export const createSecretsLock = (options: SecretsLockOptions): SecretsLock => {
 	const changes = createEmitter();
 	const prompts = cell(0);
 	const last = cell<number | undefined>(undefined);
-	const timer = cell<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const timer = cell<Cancel | undefined>(undefined);
 
 	const notify = () => {
 		changes.emit();
@@ -85,7 +86,7 @@ export const createSecretsLock = (options: SecretsLockOptions): SecretsLock => {
 	const isPrompting = () => prompts.current > 0;
 
 	const stopTimer = () => {
-		clearTimeout(timer.current);
+		timer.current?.();
 		timer.current = undefined;
 	};
 
@@ -125,7 +126,7 @@ export const createSecretsLock = (options: SecretsLockOptions): SecretsLock => {
 
 	const schedule = (ms: number) => {
 		stopTimer();
-		timer.current = setTimeout(check, ms);
+		timer.current = setTimer(check, ms);
 	};
 
 	const startListening = () => {
