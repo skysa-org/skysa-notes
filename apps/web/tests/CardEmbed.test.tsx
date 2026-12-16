@@ -178,6 +178,56 @@ describe('a picture on a card', () => {
 		expect(roomOf(picture())).toEqual({ width: '4000px', ratio: '4000 / 3000' });
 	});
 
+	it('stays not coming while it is asked for again', async () => {
+		const { host, asked, change } = fakeHost();
+		drawBay(host);
+		await waitFor(() => {
+			expect(asked).toHaveLength(1);
+		});
+		asked[0]?.answer({ state: 'offline' });
+		await waitFor(() => {
+			expect(roomOf(picture())).toBeUndefined();
+		});
+
+		change();
+		await waitFor(() => {
+			expect(asked).toHaveLength(2);
+		});
+
+		expect(roomOf(picture())).toBeUndefined();
+	});
+
+	it('lets its thumb go with the card, and one that came too late at once', async () => {
+		const { host, asked, change } = fakeHost();
+		const released: string[] = [];
+		const ready = (url: string): Shown => ({
+			state: 'ready',
+			url,
+			release: () => {
+				released.push(url);
+			},
+		});
+		const drawn = drawBay(host);
+		await waitFor(() => {
+			expect(asked).toHaveLength(1);
+		});
+		change();
+		await waitFor(() => {
+			expect(asked).toHaveLength(2);
+		});
+		expect(asked[0]?.options.signal.aborted).toBe(true);
+		asked[1]?.answer(ready('blob:second'));
+		await screen.findByRole('img', { name: 'The bay' });
+		asked[0]?.answer(ready('blob:first'));
+		await waitFor(() => {
+			expect(released).toEqual(['blob:first']);
+		});
+
+		drawn.unmount();
+
+		expect(released).toEqual(['blob:first', 'blob:second']);
+	});
+
 	it('keeps its room whatever an ask it has stopped waiting on says', async () => {
 		const { host, asked, change } = fakeHost();
 		drawBay(host);

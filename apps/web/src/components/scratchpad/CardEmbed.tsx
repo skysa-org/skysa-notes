@@ -1,13 +1,12 @@
 import { classifyHref, drawsFromData, fileKind, type PreviewEmbed } from '@skysa/core';
-import { cell } from '@skysa/storage';
 import {
 	createContext,
 	type CSSProperties,
 	type ReactNode,
 	useContext,
-	useEffect,
 	useMemo,
 	useState,
+	useSyncExternalStore,
 } from 'react';
 
 import {
@@ -16,7 +15,10 @@ import {
 	type PictureSize,
 	type Shown,
 } from '../../editor/features/attachments/attachHost.js';
+import { useSubscription } from '../../hooks/useHeld.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
+import { createRequest, type Request, type Requested } from '../../lib/request.js';
 import type { NoteRecord } from '../../store/db.js';
 import { useNoteAttachments } from '../attachments/noteAttachments.js';
 import { FILE_ICONS, Icon } from '../ui/icons.js';
@@ -74,17 +76,33 @@ const remember = (key: string, size: PictureSize) => {
 const useSeen = (element: Element | null): boolean => {
 	// Where nothing can say so, as soon as it is drawn.
 	const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
-	useEffect(() => {
-		if (seen || element === null) return undefined;
-		const observer = new IntersectionObserver((entries) => {
-			if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
-		});
-		observer.observe(element);
-		return () => {
-			observer.disconnect();
-		};
-	}, [seen, element]);
+	useOnElement(
+		element,
+		(watched) => {
+			if (seen) return undefined;
+			const observer = new IntersectionObserver((entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) setSeen(true);
+			});
+			observer.observe(watched);
+			return () => {
+				observer.disconnect();
+			};
+		},
+		{ keys: [seen] }
+	);
 	return seen;
+};
+
+const NOTHING_ASKED: Requested<never> = { state: 'asking' };
+
+const NOT_ASKED: Request<never> = {
+	subscribe: () => () => undefined,
+	current: () => NOTHING_ASKED,
+	again: () => undefined,
+};
+
+const releaseShown = (shown: Shown): void => {
+	if (shown.state === 'ready') shown.release();
 };
 
 /** A card's picture: what it is drawn from, and how large it is. */
@@ -109,82 +127,58 @@ const usePicture = (src: string, element: Element | null): CardPictureAt => {
 	const seen = useSeen(element);
 	const kind = classifyHref(src);
 	const key = note === undefined || kind !== 'relative' ? undefined : `${note}\u0000${src}`;
-	const [shown, setShown] = useState<{ src: string; url: string }>();
-	// Remembered from before this card was drawn, and only that: a size this
-	// drawing learns is for the next (`Room`).
-	const [sized, setSized] = useState(() => {
+	const [remembered] = useState(() => {
 		const size = key === undefined ? undefined : sizesRead.get(key);
 		return size === undefined ? undefined : { src, size };
 	});
-	const [gone, setGone] = useState<string>();
-	const [asks, setAsks] = useState(0);
-	// On the web, or in the link itself, the address is the picture's.
 	const direct = kind === 'https' || kind === 'data';
-	const url = direct ? src : shown?.src === src ? shown.url : undefined;
-	useEffect(
+	const relative = kind === 'relative';
+	const sizeRequest = useMemo(
 		() =>
-			url === undefined
-				? host.changed(() => {
-						setAsks((count) => count + 1);
+			relative
+				? createRequest(async (signal) => {
+						const size = await host.size(src).catch(() => undefined);
+						if (!signal.aborted && size !== undefined && key !== undefined) {
+							remember(key, size);
+						}
+						return size;
 					})
-				: undefined,
-		[host, url]
+				: NOT_ASKED,
+		[host, src, relative, key]
 	);
-	useEffect(() => {
-		if (kind !== 'relative') return undefined;
-		const asking = new AbortController();
-		void host
-			.size(src)
-			.catch(() => undefined)
-			.then((size) => {
-				if (asking.signal.aborted || size === undefined) return;
-				if (key !== undefined) remember(key, size);
-				setSized({ src, size });
-			});
-		return () => {
-			asking.abort();
-		};
-	}, [host, src, kind, key]);
-	useEffect(() => {
-		if (kind !== 'relative' || !seen) return undefined;
-		const asking = new AbortController();
-		const kept = cell((): void => undefined);
-		void host
-			.show(src, { signal: asking.signal, fit: 'thumb' })
-			.catch((): Shown => ({ state: 'failed' }))
-			.then((answer) => {
-				// Asked again meanwhile, or the card gone: what this ask says is
-				// nothing to this card now, whatever it is.
-				if (asking.signal.aborted) {
-					if (answer.state === 'ready') answer.release();
-					return;
-				}
-				if (answer.state === 'aborted') return;
-				if (answer.state !== 'ready') {
-					setGone(src);
-					return;
-				}
-				kept.current = answer.release;
-				setShown({ src, url: answer.url });
-				setGone(undefined);
-				// For the next time the card is drawn; not this time (`Room`).
-				const { width, height } = answer;
-				if (key !== undefined && width !== undefined && height !== undefined) {
-					remember(key, { width, height });
-				}
-			});
-		return () => {
-			asking.abort();
-			kept.current();
-		};
-	}, [host, src, kind, key, seen, asks]);
+	const thumbRequest = useMemo(
+		() =>
+			relative && seen
+				? createRequest(
+						async (signal): Promise<Shown> => {
+							const answer = await host
+								.show(src, { signal, fit: 'thumb' })
+								.catch((): Shown => ({ state: 'failed' }));
+							if (!signal.aborted && answer.state === 'ready' && key !== undefined) {
+								const { width, height } = answer;
+								if (width !== undefined && height !== undefined) {
+									remember(key, { width, height });
+								}
+							}
+							return answer;
+						},
+						{ release: releaseShown }
+					)
+				: NOT_ASKED,
+		[host, src, relative, key, seen]
+	);
+	const asked = useSyncExternalStore(sizeRequest.subscribe, sizeRequest.current);
+	const thumb = useSyncExternalStore(thumbRequest.subscribe, thumbRequest.current);
+	const answer = thumb.state === 'answered' ? thumb.value : undefined;
+	const url = direct ? src : answer?.state === 'ready' ? answer.url : undefined;
+	useSubscription(url === undefined ? host.changed : undefined, thumbRequest.again);
+	const size = asked.state === 'answered' ? asked.value : undefined;
 	return {
 		url,
-		size: sized?.src === src ? sized.size : undefined,
-		gone: gone === src,
+		size: size ?? (remembered?.src === src ? remembered.size : undefined),
+		gone: answer !== undefined && answer.state !== 'ready' && answer.state !== 'aborted',
 	};
 };
-
 /**
  * The room a picture takes in a card, held from the card's first drawing so
  * the wall places the card at the height it will have, and does not place it

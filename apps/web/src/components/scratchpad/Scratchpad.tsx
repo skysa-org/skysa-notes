@@ -14,7 +14,6 @@ import {
 	useDeferredValue,
 	useEffect,
 	useId,
-	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
@@ -22,7 +21,10 @@ import {
 import { createPortal } from 'react-dom';
 
 import { openableLink, openLink } from '../../editor/features/links/links.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useHeld } from '../../hooks/useHeld.js';
+import { useLatestBeforePaint } from '../../hooks/useLatest.js';
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { whenIdle } from '../../lib/timers.js';
@@ -114,7 +116,6 @@ export const FOCUS_KEEPER = 'focus-keeper';
 
 /** The note being taken closes on Escape, and on a press anywhere else. */
 const useCloseTaking = (taking: boolean, box: HTMLElement | null, onClose: () => void) => {
-	const close = useLatest(onClose);
 	usePressAway(
 		[],
 		() => {
@@ -122,16 +123,9 @@ const useCloseTaking = (taking: boolean, box: HTMLElement | null, onClose: () =>
 		},
 		{ enabled: taking && box !== null, inside: INSIDE_TAKING }
 	);
-	useEffect(() => {
-		if (!taking || box === null) return undefined;
-		const onKey = (event: KeyboardEvent) => {
-			if (closesOnEscape(event)) close.current();
-		};
-		box.addEventListener('keydown', onKey);
-		return () => {
-			box.removeEventListener('keydown', onKey);
-		};
-	}, [taking, box, close]);
+	useDomEvent(taking ? box : null, 'keydown', (event) => {
+		if (closesOnEscape(event)) onClose();
+	});
 };
 
 /**
@@ -582,8 +576,8 @@ const Wall = ({
 		return { wall: placeCards(tall, width), tall };
 	}, [notes, heights, width, slices]);
 	const unguessed = placed !== undefined && placed.tall.length < notes.length;
-	useEffect(() => {
-		if (!unguessed) return undefined;
+	const guessSlice = useCallback(() => {
+		void placed;
 		const gone = cell(false);
 		void handBack().then(() => {
 			if (!gone.current) setSlices((done) => done + 1);
@@ -591,7 +585,8 @@ const Wall = ({
 		return () => {
 			gone.current = true;
 		};
-	}, [unguessed, placed]);
+	}, [placed]);
+	useHeld(unguessed ? guessSlice : undefined);
 	const wall = placed?.wall;
 	// What was measured before the cards were this wide is to be measured again.
 	const [measuredAt, setMeasuredAt] = useState({ cardWidth: wall?.cardWidth, told });
@@ -637,7 +632,7 @@ const Wall = ({
 					.map((note) => note.id)
 	);
 	const [ahead, setAhead] = useState<ReadonlySet<string>>(() => new Set());
-	useEffect(
+	const measureAhead = useCallback(
 		() =>
 			whenIdle(() => {
 				const next = JSON.parse(waiting) as readonly string[];
@@ -647,6 +642,7 @@ const Wall = ({
 			}),
 		[waiting]
 	);
+	useHeld(measureAhead);
 	// Listed to be measured while it had a place: none is drawn without one.
 	const drawn = (note: NoteRecord, at: number) =>
 		near(note, at) || (!unplaced(at) && ahead.has(note.id));
@@ -685,15 +681,12 @@ const Wall = ({
 
 /** The card that was open has the focus back when it closes, if nothing else took it. */
 const useFocusBack = (openId: string | undefined) => {
-	const was = useRef(openId);
-	useEffect(() => {
-		const closed = was.current;
-		was.current = openId;
-		if (closed === undefined || openId !== undefined) return;
+	useFocusOn(openId, (closed) => {
+		if (closed === undefined || openId !== undefined) return null;
 		const active = document.activeElement;
-		if (active !== null && active !== document.body) return;
-		document.querySelector<HTMLElement>(`[data-card="${CSS.escape(closed)}"]`)?.focus();
-	}, [openId]);
+		if (active !== null && active !== document.body) return null;
+		return document.querySelector<HTMLElement>(`[data-card="${CSS.escape(closed)}"]`);
+	});
 };
 
 export const Scratchpad = ({
@@ -729,22 +722,24 @@ export const Scratchpad = ({
 	// The handlers this is given are made again on each draw of the page. The
 	// cards are handed these instead, which stay the same and call the ones
 	// given last, as the note list's rows are (`NoteList`).
-	const given = useRef({ onOpen, onMark, onMove, onDelete });
-	useLayoutEffect(() => {
-		given.current = { onOpen, onMark, onMove, onDelete };
-	});
-	const open = useCallback((note: NoteRecord) => {
-		given.current.onOpen(note);
-	}, []);
-	const mark = useCallback((note: NoteRecord, change: MarkChange) => {
-		given.current.onMark(note, change);
-	}, []);
-	const move = useCallback((note: NoteRecord) => {
-		given.current.onMove?.(note);
-	}, []);
-	const remove = useCallback((note: NoteRecord) => {
-		given.current.onDelete(note);
-	}, []);
+	const given = useLatestBeforePaint({ onOpen, onMark, onMove, onDelete });
+	const { open, mark, move, remove } = useMemo(
+		() => ({
+			open: (note: NoteRecord) => {
+				given.current.onOpen(note);
+			},
+			mark: (note: NoteRecord, change: MarkChange) => {
+				given.current.onMark(note, change);
+			},
+			move: (note: NoteRecord) => {
+				given.current.onMove?.(note);
+			},
+			remove: (note: NoteRecord) => {
+				given.current.onDelete(note);
+			},
+		}),
+		[given]
+	);
 	// The cards in the order they are on the page, which Tab goes through.
 	const order = useMemo(() => [...cards.pinned, ...cards.others], [cards]);
 	// Whether either wall has measured a card (`Wall`).
@@ -844,28 +839,27 @@ export const ScratchModal = ({
 	const [dialog, setDialog] = useState<HTMLDivElement | null>(null);
 	const [backdrop, setBackdrop] = useState<HTMLDivElement | null>(null);
 	useCardMotion(backdrop, dialog, id, { dim: true });
-	const close = useLatest(onClose);
 
-	useEffect(() => {
-		if (dialog === null) return;
-		if (!dialog.contains(document.activeElement)) dialog.focus();
-	}, [dialog]);
+	useFocusOn(dialog, () =>
+		dialog === null || dialog.contains(document.activeElement) ? null : dialog
+	);
 
-	useEffect(() => {
-		if (dialog === null || backdrop === null) return undefined;
-		const onKey = (event: KeyboardEvent) => {
-			if (closesOnEscape(event)) close.current();
-		};
-		const onPress = (event: PointerEvent) => {
-			if (event.target === backdrop) close.current();
-		};
-		dialog.addEventListener('keydown', onKey);
-		backdrop.addEventListener('pointerdown', onPress);
-		return () => {
-			dialog.removeEventListener('keydown', onKey);
-			backdrop.removeEventListener('pointerdown', onPress);
-		};
-	}, [dialog, backdrop, close]);
+	useDomEvent(
+		dialog,
+		'keydown',
+		(event) => {
+			if (closesOnEscape(event)) onClose();
+		},
+		{ enabled: backdrop !== null }
+	);
+	useDomEvent(
+		backdrop,
+		'pointerdown',
+		(event) => {
+			if (event.target === backdrop) onClose();
+		},
+		{ enabled: dialog !== null }
+	);
 
 	return createPortal(
 		<div ref={setBackdrop} className="modal-backdrop scratch-backdrop">
