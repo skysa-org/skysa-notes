@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 
 import { useEscapeKey } from '../../hooks/useEscapeKey.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { LOCALE, t } from '../../i18n/t.js';
 import {
 	connectedSources,
@@ -226,17 +227,16 @@ export const DetachedSource = ({
 	const openButton = useRef<HTMLButtonElement>(null);
 	const panel = useRef<HTMLElement>(null);
 	const confirming = listed !== null;
-	useEffect(() => {
-		// Only focus that is still here to move: a user who went back to a note
-		// while the editors were being settled keeps typing into the note.
+	useFocusOn(confirming, () => {
 		const focused = document.activeElement;
-		const here =
+		const stillHere =
 			focused === null ||
 			focused === document.body ||
 			panel.current?.contains(focused) === true;
-		if (focusBack.current && here) openButton.current?.focus();
+		const back = focusBack.current && stillHere;
 		focusBack.current = false;
-	}, [confirming]);
+		return back ? openButton.current : null;
+	});
 
 	const name = sourceName(bound) ?? UNKNOWN_LABEL;
 	const held = unsynced === undefined ? undefined : countOf(unsynced);
