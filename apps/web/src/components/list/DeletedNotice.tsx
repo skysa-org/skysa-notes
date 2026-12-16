@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { usePressAway } from '../../hooks/usePressAway.js';
+import { useTimeout } from '../../hooks/useTimer.js';
 import { t } from '../../i18n/t.js';
 import { DismissButton } from '../ui/Toast.js';
 
@@ -54,13 +55,7 @@ export const DeletedNotice = ({ title, onUndo, onDismiss, keep = false }: Delete
 	const [focused, setFocused] = useState(false);
 	const touchedAt = useRef(0);
 	const held = keep || hovered || focused;
-	useEffect(() => {
-		if (held) return undefined;
-		const timer = setTimeout(onDismiss, UNDO_WINDOW_MS);
-		return () => {
-			clearTimeout(timer);
-		};
-	}, [held, onDismiss]);
+	useTimeout(onDismiss, held ? undefined : UNDO_WINDOW_MS);
 	// Not a press on the notice, nor one in a dialog over the page, which is
 	// not the page: the command palette offers this same Undo, and choosing it
 	// there by pointer would otherwise take it away before the click arrived.

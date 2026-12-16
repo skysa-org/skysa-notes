@@ -319,4 +319,24 @@ describe('the notice of a delete', () => {
 		});
 		expect(onDismiss).toHaveBeenCalledTimes(1);
 	});
+
+	it('keeps its window when it is handed a new dismiss, and calls the newest', () => {
+		vi.useFakeTimers();
+		const first = vi.fn();
+		const second = vi.fn();
+		const { rerender } = render(
+			<DeletedNotice title="Alpha" onUndo={() => undefined} onDismiss={first} />
+		);
+
+		act(() => {
+			vi.advanceTimersByTime(UNDO_WINDOW_MS - 10);
+		});
+		rerender(<DeletedNotice title="Alpha" onUndo={() => undefined} onDismiss={second} />);
+		act(() => {
+			vi.advanceTimersByTime(10);
+		});
+
+		expect(first).not.toHaveBeenCalled();
+		expect(second).toHaveBeenCalledTimes(1);
+	});
 });
