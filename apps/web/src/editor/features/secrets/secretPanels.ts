@@ -2,6 +2,7 @@ import { createEmitter } from '@skysa/client';
 import { cell } from '@skysa/storage';
 
 import { t } from '../../../i18n/t.js';
+import { afterThis } from '../../../lib/timers.js';
 import { buttonEl, el } from '../../shared/dom.js';
 import type { Sealer, SecretHost } from './secretHost.js';
 import { createSecretPanel, LABEL_MAX, type SecretPanel } from './secretPanel.js';
@@ -183,7 +184,7 @@ const keep = (doc: SecretDocument, panels: SecretPanels, panel: SecretPanel): vo
 	doc.put(key, armor, doc.draftAt(), labelToWrite(label));
 	if (key === DRAFT) panel.markLabel(label);
 	if (caret !== undefined) {
-		queueMicrotask(() => {
+		afterThis(() => {
 			panel.focus(caret);
 		});
 	}

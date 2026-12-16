@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { DialogActions } from '../../components/ui/Dialog.js';
 import { Icon } from '../../components/ui/icons.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import { clearLink, setLink } from '../rich/actions/link.js';
 import { type PanelProps, ToolbarPopover } from './menus.js';
@@ -32,10 +33,7 @@ export const LinkForm = ({
 	const [href, setHref] = useState(current ?? '');
 	const field = useRef<HTMLInputElement>(null);
 
-	useEffect(() => {
-		field.current?.focus();
-		field.current?.select();
-	}, []);
+	useFocusOn(undefined, () => field.current, { select: true });
 
 	return (
 		<form

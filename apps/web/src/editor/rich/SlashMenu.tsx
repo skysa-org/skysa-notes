@@ -1,8 +1,10 @@
 import { SlashProvider } from '@milkdown/kit/plugin/slash';
 import { useInstance } from '@milkdown/react';
 import { usePluginViewContext } from '@prosemirror-adapter/react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { SLASH_COMMANDS } from './commands.js';
 import { moveHighlight, slashItems, slashKeyAction, textBeforeCursor } from './slash.js';
@@ -35,32 +37,33 @@ export const SlashMenu = () => {
 	const open = menu !== undefined;
 	const index = highlight.query === query ? Math.min(highlight.index, items.length - 1) : 0;
 
-	useEffect(() => {
-		const content = host.current;
-		if (content === null) return;
+	useOnElement(
+		host,
+		(content) => {
+			const instance = new SlashProvider({
+				content,
+				// The menu's own state is derived from the document on every render, so
+				// a debounce here would only make the frame it is drawn in disagree
+				// with the keys the user is pressing.
+				debounce: 0,
+				// The same rule as `open` above. Asking only whether there is a query
+				// would re-show the menu after the render hid it for having nothing
+				// to offer — `/nothing` would leave an empty box under the cursor.
+				shouldShow: (current) =>
+					slashItems(textBeforeCursor(current), SLASH_COMMANDS) !== undefined,
+			});
+			provider.current = instance;
 
-		const instance = new SlashProvider({
-			content,
-			// The menu's own state is derived from the document on every render, so
-			// a debounce here would only make the frame it is drawn in disagree
-			// with the keys the user is pressing.
-			debounce: 0,
-			// The same rule as `open` above. Asking only whether there is a query
-			// would re-show the menu after the render hid it for having nothing
-			// to offer — `/nothing` would leave an empty box under the cursor.
-			shouldShow: (current) =>
-				slashItems(textBeforeCursor(current), SLASH_COMMANDS) !== undefined,
-		});
-		provider.current = instance;
+			return () => {
+				instance.destroy();
+				instance.element.remove();
+				provider.current = null;
+			};
+		},
+		{ keys: [] }
+	);
 
-		return () => {
-			instance.destroy();
-			instance.element.remove();
-			provider.current = null;
-		};
-	}, []);
-
-	useEffect(() => {
+	useOnElement(host, () => {
 		if (open) provider.current?.show();
 		else provider.current?.hide();
 		provider.current?.update(view, prevState);
@@ -81,11 +84,11 @@ export const SlashMenu = () => {
 		view.focus();
 	};
 
-	useEffect(() => {
-		if (menu === undefined) return;
-		const { query } = menu;
-
-		const onKeyDown = (event: KeyboardEvent) => {
+	useDomEvent(
+		menu === undefined ? null : view.dom,
+		'keydown',
+		(event) => {
+			if (query === undefined) return;
 			const action = slashKeyAction(event.key);
 			if (action.kind === 'ignore') return;
 
@@ -101,13 +104,9 @@ export const SlashMenu = () => {
 				});
 			if (action.kind === 'select') select(index);
 			if (action.kind === 'close') provider.current?.hide();
-		};
-
-		view.dom.addEventListener('keydown', onKeyDown, true);
-		return () => {
-			view.dom.removeEventListener('keydown', onKeyDown, true);
-		};
-	});
+		},
+		{ capture: true }
+	);
 
 	return (
 		<div className="slash-menu" ref={host} role="listbox" aria-label={t('editor.slashMenu')}>

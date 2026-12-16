@@ -1,6 +1,7 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { GIVE_UP_ORDER, type Slot } from './slots.js';
 import { fitToolbar, sameFit } from './toolbarFit.js';
 
@@ -84,29 +85,36 @@ export const useToolbarFit = (
 	// After every render, on purpose: see above. It settles on the second
 	// pass — the answer is the same, and `sameFit` hands back the same set, so
 	// React has nothing to render again.
-	// eslint-disable-next-line react-hooks/exhaustive-deps
-	useLayoutEffect(() => {
-		const next = measureFit(root.current, memory.current, slots);
-		if (next !== undefined) setHidden((current) => (sameFit(current, next) ? current : next));
-	});
-
-	useEffect(() => {
-		const bar = root.current;
-		if (bar === null || typeof ResizeObserver === 'undefined') return undefined;
-		// Synchronously, so a window being dragged narrower never shows a
-		// frame with the bar running off its end.
-		const observer = new ResizeObserver(() => {
+	useOnElement(
+		root,
+		(bar) => {
 			const next = measureFit(bar, memory.current, slots);
-			if (next === undefined) return;
-			flushSync(() => {
+			if (next !== undefined)
 				setHidden((current) => (sameFit(current, next) ? current : next));
+		},
+		{ beforePaint: true }
+	);
+
+	useOnElement(
+		root,
+		(bar) => {
+			if (typeof ResizeObserver === 'undefined') return undefined;
+			// Synchronously, so a window being dragged narrower never shows a
+			// frame with the bar running off its end.
+			const observer = new ResizeObserver(() => {
+				const next = measureFit(bar, memory.current, slots);
+				if (next === undefined) return;
+				flushSync(() => {
+					setHidden((current) => (sameFit(current, next) ? current : next));
+				});
 			});
-		});
-		observer.observe(bar);
-		return () => {
-			observer.disconnect();
-		};
-	}, [root, slots]);
+			observer.observe(bar);
+			return () => {
+				observer.disconnect();
+			};
+		},
+		{ keys: [slots] }
+	);
 
 	return hidden;
 };

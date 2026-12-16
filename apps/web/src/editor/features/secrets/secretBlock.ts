@@ -16,6 +16,7 @@ import { cell } from '@skysa/storage';
 
 import { iconElement } from '../../../components/ui/icons.js';
 import { t } from '../../../i18n/t.js';
+import { afterThis } from '../../../lib/timers.js';
 import { barButton, nodeBar, removeNode, selectedKeys } from '../../rich/nodeBar.js';
 import { PARAGRAPH_NODE, stringAttr } from '../../rich/schema.js';
 import { el } from '../../shared/dom.js';
@@ -397,7 +398,7 @@ const secretView = (ctx: Ctx) => {
 		const stopShowing = panels.subscribe(show);
 		// Not while ProseMirror is drawing: where this block is, is known after.
 		const showSoon = () => {
-			queueMicrotask(show);
+			afterThis(show);
 		};
 
 		// The user taking the secret out of the note. A panel open on it goes

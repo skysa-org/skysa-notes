@@ -4,12 +4,13 @@ import {
 	type RefObject,
 	useCallback,
 	useContext,
-	useEffect,
-	useLayoutEffect,
 	useRef,
 } from 'react';
 
 import { Icon } from '../../components/ui/icons.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { type EditorCommand, MORE_INLINE_COMMANDS, TEXT_STYLES } from '../rich/commands.js';
@@ -63,10 +64,10 @@ const useDismiss = (
 		},
 		{ enabled: open, capture: true }
 	);
-	useEffect(() => {
-		if (!open) return;
-
-		const onKeyDown = (event: KeyboardEvent) => {
+	useDomEvent(
+		open ? document : null,
+		'keydown',
+		(event) => {
 			if (event.key !== 'Escape') return;
 			// Claimed, so that the app's own shortcut registry — which stands
 			// aside for a keystroke somebody nearer has acted on
@@ -74,13 +75,9 @@ const useDismiss = (
 			// something further away.
 			event.preventDefault();
 			close(true);
-		};
-
-		document.addEventListener('keydown', onKeyDown, true);
-		return () => {
-			document.removeEventListener('keydown', onKeyDown, true);
-		};
-	}, [open, close, host]);
+		},
+		{ capture: true }
+	);
 };
 
 /** What a control with a panel of its own is given. */
@@ -155,50 +152,56 @@ const usePanelPlacement = (
 	const placement = useContext(Placement);
 	const panel = useRef<HTMLDivElement>(null);
 
-	useLayoutEffect(() => {
-		const element = panel.current;
-		const anchor = host.current;
-		if (!open || element === null || anchor === null) return undefined;
-		if (typeof element.showPopover !== 'function') return undefined;
+	useOnElement(
+		panel,
+		(element) => {
+			const anchor = host.current;
+			if (!open || anchor === null) return undefined;
+			if (typeof element.showPopover !== 'function') return undefined;
 
-		const place = () => {
+			const place = () => {
+				const view = window.visualViewport;
+				const top = view?.offsetTop ?? 0;
+				const left = view?.offsetLeft ?? 0;
+				const bottom = top + (view?.height ?? window.innerHeight);
+				const right = left + (view?.width ?? window.innerWidth);
+				const at = anchor.getBoundingClientRect();
+				const up = placement === 'bottom';
+				const room = up
+					? at.top - PANEL_GAP - (top + PANEL_MARGIN)
+					: bottom - PANEL_MARGIN - (at.bottom + PANEL_GAP);
+				element.style.maxHeight = `${String(Math.max(room, 0))}px`;
+				const { offsetWidth: width, offsetHeight: height } = element;
+				// Hung from the button's own edge, as the stylesheet hangs it, and
+				// kept inside what can be seen.
+				const from = end ? at.right - width : at.left;
+				const x = Math.max(
+					left + PANEL_MARGIN,
+					Math.min(from, right - PANEL_MARGIN - width)
+				);
+				element.style.left = `${String(x)}px`;
+				element.style.top = `${String(up ? at.top - PANEL_GAP - height : at.bottom + PANEL_GAP)}px`;
+			};
+
+			// Made a popover here rather than in the markup, where a browser
+			// without a top layer would still hide it as one that is not showing.
+			element.setAttribute('popover', 'manual');
+			element.showPopover();
+			place();
 			const view = window.visualViewport;
-			const top = view?.offsetTop ?? 0;
-			const left = view?.offsetLeft ?? 0;
-			const bottom = top + (view?.height ?? window.innerHeight);
-			const right = left + (view?.width ?? window.innerWidth);
-			const at = anchor.getBoundingClientRect();
-			const up = placement === 'bottom';
-			const room = up
-				? at.top - PANEL_GAP - (top + PANEL_MARGIN)
-				: bottom - PANEL_MARGIN - (at.bottom + PANEL_GAP);
-			element.style.maxHeight = `${String(Math.max(room, 0))}px`;
-			const { offsetWidth: width, offsetHeight: height } = element;
-			// Hung from the button's own edge, as the stylesheet hangs it, and
-			// kept inside what can be seen.
-			const from = end ? at.right - width : at.left;
-			const x = Math.max(left + PANEL_MARGIN, Math.min(from, right - PANEL_MARGIN - width));
-			element.style.left = `${String(x)}px`;
-			element.style.top = `${String(up ? at.top - PANEL_GAP - height : at.bottom + PANEL_GAP)}px`;
-		};
-
-		// Made a popover here rather than in the markup, where a browser
-		// without a top layer would still hide it as one that is not showing.
-		element.setAttribute('popover', 'manual');
-		element.showPopover();
-		place();
-		const view = window.visualViewport;
-		window.addEventListener('resize', place);
-		view?.addEventListener('resize', place);
-		view?.addEventListener('scroll', place);
-		return () => {
-			window.removeEventListener('resize', place);
-			view?.removeEventListener('resize', place);
-			view?.removeEventListener('scroll', place);
-			if (element.isConnected && element.matches(':popover-open')) element.hidePopover();
-			element.removeAttribute('popover');
-		};
-	}, [open, end, host, placement]);
+			window.addEventListener('resize', place);
+			view?.addEventListener('resize', place);
+			view?.addEventListener('scroll', place);
+			return () => {
+				window.removeEventListener('resize', place);
+				view?.removeEventListener('resize', place);
+				view?.removeEventListener('scroll', place);
+				if (element.isConnected && element.matches(':popover-open')) element.hidePopover();
+				element.removeAttribute('popover');
+			};
+		},
+		{ keys: [open, end, placement], beforePaint: true }
+	);
 
 	return panel;
 };
@@ -250,13 +253,15 @@ export const ToolbarPopover = ({
 	// A panel that closes with focus in it — a row pressed from the keyboard,
 	// which goes with the panel — hands focus to its button, where it was before
 	// the panel opened, rather than to nowhere.
-	const wasOpen = useRef(open);
-	useLayoutEffect(() => {
-		const owner = button.current?.ownerDocument;
-		const lost = owner?.activeElement === null || owner?.activeElement === owner?.body;
-		if (wasOpen.current && !open && lost) button.current?.focus();
-		wasOpen.current = open;
-	}, [open]);
+	useFocusOn(
+		open,
+		(was) => {
+			const owner = button.current?.ownerDocument;
+			const lost = owner?.activeElement === null || owner?.activeElement === owner?.body;
+			return was === true && !open && lost ? button.current : null;
+		},
+		{ beforePaint: true }
+	);
 
 	return (
 		<div
