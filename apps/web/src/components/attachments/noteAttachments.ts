@@ -8,8 +8,8 @@ import {
 	safeOpenType,
 	showsInline,
 } from '@skysa/core';
-import { basename, cell } from '@skysa/storage';
-import { useEffect, useMemo, useRef } from 'react';
+import { basename } from '@skysa/storage';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { closedProblem } from '../../editor/features/attachments/addFiles.js';
 import type {
@@ -23,6 +23,8 @@ import type {
 	ShowOptions,
 } from '../../editor/features/attachments/attachHost.js';
 import { createOffers } from '../../editor/shared/offers.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useHeld, useOnLeave, useSubscription } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { createObjectUrlCache, type HeldUrl, type ObjectUrlCache } from '../../lib/objectUrls.js';
 import { pickFiles } from '../../lib/pickFiles.js';
@@ -605,10 +607,7 @@ export const useNoteAttachments = (
 	}: NoteAttachmentsSources = {}
 ): NoteAttachments => {
 	const db = useDb();
-	const current = useRef<Pick<NoteRecord, 'connectionId' | 'id' | 'path'>>(note);
-	useEffect(() => {
-		current.current = note;
-	}, [note]);
+	const current = useLatest<Pick<NoteRecord, 'connectionId' | 'id' | 'path'>>(note);
 	const read = useLatest(readFile);
 	const told = useLatest(report);
 	const storing = useLatest(store);
@@ -616,9 +615,6 @@ export const useNoteAttachments = (
 
 	const host = useMemo(
 		() =>
-			// Every ref here is read inside a closure that runs after render; the rule
-			// reports the call as a whole, so keep it that way: no `.current` as an argument.
-			// eslint-disable-next-line react-hooks/refs -- read when a view asks, never while rendering
 			createNoteAttachments({
 				db,
 				note: () => current.current,
@@ -635,42 +631,37 @@ export const useNoteAttachments = (
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `note.id` is the key, not a value read
 		[note.id, db, read, told, storing, adding]
 	);
-	useEffect(
-		() => () => {
-			host.dispose();
-		},
-		[host]
-	);
+	useOnLeave(host, () => {
+		host.dispose();
+	});
 
-	useEffect(() => {
+	const shownAt = useMemo(
+		() => ({ host, connectionId: note.connectionId, path: note.path }),
+		[host, note.connectionId, note.path]
+	);
+	const tellViewsOfNewPlace = useCallback(() => {
+		shownAt.host.notify();
+	}, [shownAt]);
+	useHeld(tellViewsOfNewPlace);
+
+	const watchFiles = useCallback(
+		(listener: () => void) => watchSourceFiles(db, note.connectionId, listener),
+		[db, note.connectionId]
+	);
+	useSubscription(watchFiles, () => {
 		host.notify();
-	}, [host, note.connectionId, note.path]);
-	useEffect(
-		() =>
-			watchSourceFiles(db, note.connectionId, () => {
-				host.notify();
-			}),
-		[host, db, note.connectionId]
-	);
+	});
 
-	useEffect(() => {
-		const online = () => {
-			host.notify();
-		};
-		window.addEventListener('online', online);
-		return () => {
-			window.removeEventListener('online', online);
-		};
-	}, [host]);
+	useDomEvent(window, 'online', () => {
+		host.notify();
+	});
 
-	useEffect(() => {
-		const synced = cell<number | undefined>(undefined);
-		return subscribe(({ lastSyncAt }) => {
-			if (lastSyncAt === synced.current) return;
-			synced.current = lastSyncAt;
-			host.notify();
-		});
-	}, [host, subscribe]);
+	const synced = useRef<number | undefined>(undefined);
+	useSubscription(subscribe, ({ lastSyncAt }) => {
+		if (lastSyncAt === synced.current) return;
+		synced.current = lastSyncAt;
+		host.notify();
+	});
 
 	return host;
 };

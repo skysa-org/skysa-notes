@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import {
 	EMPTY_QUERY,
@@ -7,8 +7,11 @@ import {
 	type Located,
 } from '../../editor/features/find/find.js';
 import { useFindTarget } from '../../editor/features/find/findTarget.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useHeld } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { t } from '../../i18n/t.js';
+import { afterThis } from '../../lib/timers.js';
 
 /**
  * Find and replace, over whichever editor is open.
@@ -84,20 +87,18 @@ export const FindBar = ({ focusToken, onClose }: FindBarProps) => {
 	// on a render that changes both.
 	const typed = useLatest(query);
 
-	useEffect(() => {
-		if (target === null) return;
-		queueMicrotask(() => {
+	const highlightOnArrival = useCallback(() => {
+		if (target === null) return undefined;
+		afterThis(() => {
 			target.highlight(typed.current);
 		});
 		return () => {
 			target.clear();
 		};
 	}, [target, typed]);
+	useHeld(target === null ? undefined : highlightOnArrival);
 
-	useEffect(() => {
-		field.current?.focus();
-		field.current?.select();
-	}, [focusToken]);
+	useFocusOn(focusToken, () => field.current, { select: true });
 
 	const located = target?.count(query) ?? NOTHING;
 

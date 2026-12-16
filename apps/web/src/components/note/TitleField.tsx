@@ -1,5 +1,6 @@
-import { useDeferredValue, useEffect, useRef, useState } from 'react';
+import { useDeferredValue, useRef, useState } from 'react';
 
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
 import { shownNote, useLiveEdit } from '../../store/liveEdits.js';
@@ -65,15 +66,16 @@ export const TitleField = ({
 
 	// On mount only: the field is keyed by note, and a draft that is stored as
 	// it is edited stays mounted, so this never takes the cursor back.
-	useEffect(() => {
-		const input = field.current;
-		if (!startFocused || input === null || typingElsewhere()) return;
-		input.focus();
-		input.select();
-		// The selection is made; there is no press whose release could undo it.
-		keepSelection.current = false;
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	useOnElement(
+		field,
+		(input) => {
+			if (!startFocused || typingElsewhere()) return;
+			input.focus();
+			input.select();
+			keepSelection.current = false;
+		},
+		{ keys: [] }
+	);
 
 	const commit = () => {
 		const trimmed = draft?.trim();

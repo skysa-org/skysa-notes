@@ -1,7 +1,8 @@
 import { linkedFiles } from '@skysa/core';
 import { basename } from '@skysa/storage';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 
+import { useHeld } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { useDb } from '../../store/database.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
@@ -51,7 +52,7 @@ export const useFileCleanup = (
 	const latest = useLatest(note);
 	const visit = useRef<Visit | undefined>(undefined);
 
-	useEffect(() => {
+	const visitNote = useCallback(() => {
 		const opened = latest.current;
 		if (ref === undefined || opened === undefined) return undefined;
 		cleanup.opened(ref);
@@ -65,7 +66,6 @@ export const useFileCleanup = (
 				cleanup.left(ref, opened.connectionId, []);
 				return;
 			}
-			// eslint-disable-next-line react-hooks/exhaustive-deps -- the note as it is when left, not as it was opened
 			const now = latest.current;
 			const pulled = now !== undefined && (now.bodyOrigin ?? '') !== typed.origin;
 			const bodies = pulled ? [typed.body, now.body] : [typed.body];
@@ -75,6 +75,7 @@ export const useFileCleanup = (
 			cleanup.left(ref, opened.connectionId, gone);
 		};
 	}, [ref, cleanup, latest]);
+	useHeld(ref === undefined ? undefined : visitNote);
 
 	const edited = useCallback((body: string, origin: string) => {
 		if (visit.current !== undefined)
