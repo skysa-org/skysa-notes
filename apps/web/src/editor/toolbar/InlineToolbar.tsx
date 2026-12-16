@@ -3,9 +3,10 @@ import { NodeSelection, TextSelection } from '@milkdown/kit/prose/state';
 import type { EditorView } from '@milkdown/kit/prose/view';
 import { useInstance } from '@milkdown/react';
 import { usePluginViewContext } from '@prosemirror-adapter/react';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 import { COARSE_POINTER, mediaMatches } from '../../components/ui/layout.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { codeBlockAround } from '../features/code/codeTools.js';
 import { INLINE_COMMANDS } from '../rich/commands.js';
@@ -82,26 +83,27 @@ export const InlineToolbar = () => {
 	const host = useRef<HTMLDivElement>(null);
 	const provider = useRef<TooltipProvider>(null);
 
-	useEffect(() => {
-		const content = host.current;
-		if (content === null) return;
+	useOnElement(
+		host,
+		(content) => {
+			const instance = new TooltipProvider({
+				content,
+				debounce: TOOLTIP_DEBOUNCE_MS,
+				offset: TOOLTIP_GAP_PX,
+				shouldShow: shouldShowInlineToolbar(content),
+			});
+			provider.current = instance;
 
-		const instance = new TooltipProvider({
-			content,
-			debounce: TOOLTIP_DEBOUNCE_MS,
-			offset: TOOLTIP_GAP_PX,
-			shouldShow: shouldShowInlineToolbar(content),
-		});
-		provider.current = instance;
+			return () => {
+				instance.destroy();
+				instance.element.remove();
+				provider.current = null;
+			};
+		},
+		{ keys: [] }
+	);
 
-		return () => {
-			instance.destroy();
-			instance.element.remove();
-			provider.current = null;
-		};
-	}, []);
-
-	useEffect(() => {
+	useOnElement(host, () => {
 		provider.current?.update(view, prevState);
 	});
 
