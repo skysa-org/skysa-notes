@@ -241,9 +241,11 @@ export const SearchField = ({
 	// moves it into view on its own.
 	useOnElement(
 		frame,
-		() => {
+		(within) => {
 			if (active === undefined) return;
-			document.getElementById(optionId(active))?.scrollIntoView({ block: 'nearest' });
+			within
+				.querySelector(`#${CSS.escape(optionId(active))}`)
+				?.scrollIntoView({ block: 'nearest' });
 		},
 		{ keys: [active, id] }
 	);

@@ -105,9 +105,11 @@ export const CommandPalette = ({ onClose }: CommandPaletteProps) => {
 	// the fold leaves the user driving a selection they cannot see.
 	useOnElement(
 		backdrop,
-		() => {
+		(within) => {
 			if (active === undefined) return;
-			document.getElementById(`palette-${active.id}`)?.scrollIntoView({ block: 'nearest' });
+			within
+				.querySelector(`#${CSS.escape(`palette-${active.id}`)}`)
+				?.scrollIntoView({ block: 'nearest' });
 		},
 		{ keys: [active] }
 	);

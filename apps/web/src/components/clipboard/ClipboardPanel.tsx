@@ -301,8 +301,13 @@ const ClipPicture = ({
 		[here, database, shrinker, connectionId, name, version, urls]
 	);
 	const asked = useSyncExternalStore(thumb.subscribe, thumb.current);
-	const shown = here === true && asked.state === 'answered' ? asked.value : undefined;
-	return shown !== undefined ? (
+	const answered = asked.state === 'answered' ? asked.value : undefined;
+	const [shown, setShown] = useState<{ name: string; url: string }>();
+	if (here === false && shown !== undefined) setShown(undefined);
+	if (here === true && answered !== undefined && answered.url !== shown?.url) {
+		setShown({ name, url: answered.url });
+	}
+	return here === true && shown?.name === name ? (
 		<img className="clipboard-thumb" src={shown.url} alt="" />
 	) : (
 		<span className="clipboard-icon" aria-hidden="true">

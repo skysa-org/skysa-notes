@@ -23,6 +23,10 @@ export const PANES: readonly Pane[] = ['sources', 'notebooks', 'notes'];
  * left and right edges: the strip a panel opens out of and shuts back into.
  * The bar and the shell under it are both the frame's width, so the same
  * numbers mark the same strip across the top of the panel.
+ *
+ * Where there is no notes trigger, the notes open out of the notebooks': in
+ * the scratchpad, whose trigger is the notebook's saying "Scratchpad", and in
+ * the passwords with no item open.
  */
 export type Origins = Readonly<Record<Pane, Readonly<{ left: number; right: number }>>>;
 

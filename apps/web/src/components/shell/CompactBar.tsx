@@ -347,8 +347,6 @@ export const CompactBar = ({
 				across.querySelector(`.compact-picker[data-pane='${pane}']`);
 			const sources = trigger('sources');
 			const notebooks = trigger('notebooks');
-			// None in the scratchpad: the scratchpad opens out of the notebook's,
-			// which says "Scratchpad". Nor in the passwords with no item open.
 			const notes = trigger('notes') ?? notebooks;
 			if (sources === null || notebooks === null || notes === null) return;
 			const box = across.getBoundingClientRect();
