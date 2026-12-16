@@ -5,13 +5,13 @@ import { useRef, useState } from 'react';
 import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
-import { activeConnectionId } from '../../store/db.js';
 import {
 	type AttachedFile,
 	attachedFiles,
 	deleteUnlinkedFiles,
 	everyNoteHeld,
 } from '../../store/fileLinks.js';
+import { useActiveConnectionId } from '../../store/hooks.js';
 import { titleShown } from '../../store/titles.js';
 import { Dialog, DialogActions, InlineDialog } from '../ui/Dialog.js';
 import { FILE_ICONS, Icon } from '../ui/icons.js';
@@ -143,7 +143,7 @@ const FileRow = ({
 
 export const AttachedFiles = ({ name, path, onClose }: AttachedFilesProps) => {
 	const database = useDb();
-	const connectionId = useLiveQuery(() => activeConnectionId(database), [database]);
+	const connectionId = useActiveConnectionId();
 	const [problem, setProblem] = useState<string>();
 
 	const files = useLiveQuery(

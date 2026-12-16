@@ -24,7 +24,7 @@ import type {
 } from '../../editor/features/attachments/attachHost.js';
 import { createOffers } from '../../editor/shared/offers.js';
 import { useDomEvent } from '../../hooks/useDomEvent.js';
-import { useOnLeave, useSubscription } from '../../hooks/useHeld.js';
+import { useHeld, useOnLeave, useSubscription } from '../../hooks/useHeld.js';
 import { useLatest } from '../../hooks/useLatest.js';
 import { createObjectUrlCache, type HeldUrl, type ObjectUrlCache } from '../../lib/objectUrls.js';
 import { pickFiles } from '../../lib/pickFiles.js';
@@ -635,15 +635,20 @@ export const useNoteAttachments = (
 		host.dispose();
 	});
 
-	const watch = useCallback(
-		(listener: () => void) => {
-			listener();
-			return watchSourceFiles(db, note.connectionId, listener);
-		},
-		// eslint-disable-next-line react-hooks/exhaustive-deps -- a new host, or the note moved or renamed, is told to its views at once
-		[host, db, note.connectionId, note.path]
+	const shownAt = useMemo(
+		() => ({ host, connectionId: note.connectionId, path: note.path }),
+		[host, note.connectionId, note.path]
 	);
-	useSubscription(watch, () => {
+	const tellViewsOfNewPlace = useCallback(() => {
+		shownAt.host.notify();
+	}, [shownAt]);
+	useHeld(tellViewsOfNewPlace);
+
+	const watchFiles = useCallback(
+		(listener: () => void) => watchSourceFiles(db, note.connectionId, listener),
+		[db, note.connectionId]
+	);
+	useSubscription(watchFiles, () => {
 		host.notify();
 	});
 

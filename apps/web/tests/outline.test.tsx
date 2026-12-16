@@ -239,4 +239,45 @@ describe('the outline', () => {
 			user.click(screen.getByRole('button', { name: 'Top' }))
 		).resolves.toBeUndefined();
 	});
+	it('leaves the caret where it is when an open flyout gains its first heading', () => {
+		const onClose = vi.fn();
+		const { rerender } = render(
+			<>
+				<textarea aria-label="typing" />
+				<Outline body={'just words\n'} onClose={onClose} editor={() => null} />
+			</>
+		);
+		const typing = screen.getByRole('textbox', { name: 'typing' });
+		typing.focus();
+
+		rerender(
+			<>
+				<textarea aria-label="typing" />
+				<Outline body={'# Typed\n'} onClose={onClose} editor={() => null} />
+			</>
+		);
+
+		expect(screen.getByRole('button', { name: 'Typed' })).toBeTruthy();
+		expect(document.activeElement).toBe(typing);
+	});
+
+	it('shuts on Escape in a flyout whose headings came after it opened', async () => {
+		const user = userEvent.setup();
+		const onClose = vi.fn();
+		const { rerender } = render(
+			<Outline body={'just words\n'} onClose={onClose} editor={() => null} />
+		);
+		rerender(<Outline body={'# Typed\n'} onClose={onClose} editor={() => null} />);
+
+		screen.getByRole('button', { name: 'Typed' }).focus();
+		await user.keyboard('{Escape}');
+
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
+	it('puts the caret on the first heading when the flyout opens', () => {
+		render(<Outline body={BODY} onClose={vi.fn()} editor={() => null} />);
+
+		expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Top' }));
+	});
 });

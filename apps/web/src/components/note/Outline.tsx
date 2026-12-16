@@ -2,6 +2,7 @@ import { EditorView } from '@codemirror/view';
 import { type Heading, headings } from '@skysa/core';
 import { type RefObject, useMemo, useRef } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { useOnElement } from '../../hooks/useOnElement.js';
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
@@ -147,11 +148,15 @@ const useFlyout = (nav: RefObject<HTMLElement | null>, onClose: (() => void) | u
 		},
 		{ enabled: onClose !== undefined, capture: true, inside: TOGGLE }
 	);
+	useFocusOn(
+		onClose,
+		() => (onClose === undefined ? null : nav.current?.querySelector('button')),
+		{ preventScroll: true }
+	);
 	useOnElement(
 		nav,
 		(element) => {
 			if (onClose === undefined) return undefined;
-			element.querySelector('button')?.focus({ preventScroll: true });
 			const onKey = (event: KeyboardEvent) => {
 				if (event.key !== 'Escape') return;
 				event.stopPropagation();
