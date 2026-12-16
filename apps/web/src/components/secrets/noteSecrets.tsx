@@ -1,10 +1,11 @@
 import { AgeError } from '@skysa/core';
 import { cell } from '@skysa/storage';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 
 import type { AttachmentProblem } from '../../editor/features/attachments/attachHost.js';
 import type { Opened, Sealer, SecretHost } from '../../editor/features/secrets/secretHost.js';
 import { createOffers } from '../../editor/shared/offers.js';
+import { useLatest } from '../../hooks/useLatest.js';
 import { t } from '../../i18n/t.js';
 import { type Age, loadAge } from '../../secrets/loadAge.js';
 import type { SecretsLock } from '../../secrets/lock.js';
@@ -122,10 +123,7 @@ export const useNoteSecrets = (
 	const db = useDb();
 	// Read when asked, not when the host was made: the editor keeps the host
 	// it was built with for as long as the note is open.
-	const latest = useRef({ connectionId: note.connectionId, report, lock, age, copy });
-	useEffect(() => {
-		latest.current = { connectionId: note.connectionId, report, lock, age, copy };
-	});
+	const latestRef = useLatest({ connectionId: note.connectionId, report, lock, age, copy });
 
 	const [asking, setAsking] = useState<Asking | null>(null);
 	const [adding, setAdding] = useState<Adding | null>(null);
@@ -140,13 +138,13 @@ export const useNoteSecrets = (
 	}> | null>(null);
 
 	const openSecrets = useCallback(() => {
-		const { connectionId } = latest.current;
+		const { connectionId } = latestRef.current;
 		void nameOf(db, connectionId)
 			.catch(() => UNKNOWN_LABEL)
 			.then((name) => {
 				setSecretsOf({ connectionId, name });
 			});
-	}, [db]);
+	}, [db, latestRef]);
 
 	/** `why`, as a warning, with the way to the Vault dialog where that is the way on. */
 	const said = useCallback(
@@ -168,7 +166,7 @@ export const useNoteSecrets = (
 
 	/** Whether the source is unlocked, the unlock asked for over the note where it is not. */
 	const unlockedNow = useCallback(async (): Promise<boolean> => {
-		const { connectionId, lock: held, report: say } = latest.current;
+		const { connectionId, lock: held, report: say } = latestRef.current;
 		if (held.isUnlocked(connectionId)) return true;
 		const enrolled = await enrolment(db, connectionId);
 		if (enrolled === undefined) {
@@ -187,7 +185,7 @@ export const useNoteSecrets = (
 			});
 		});
 		return waiting.current;
-	}, [said, db]);
+	}, [said, db, latestRef]);
 
 	/**
 	 * Copies of this device's keys for the source, unlocked first where they
@@ -195,36 +193,39 @@ export const useNoteSecrets = (
 	 * between: the lock wipes its own in place, the moment the page hides.
 	 */
 	const unlocked = useCallback(async (): Promise<Held | undefined> => {
-		const { connectionId, lock: held } = latest.current;
+		const { connectionId, lock: held } = latestRef.current;
 		const keys = held.keys(connectionId);
 		if (keys !== undefined) return copied(keys);
 		return (await unlockedNow()) ? copied(held.keys(connectionId)) : undefined;
-	}, [unlockedNow]);
+	}, [unlockedNow, latestRef]);
 
 	/** `held`'s words for `armor`, and how to seal what they become; wiped after. */
-	const opening = useCallback(async (armor: string, held: Held): Promise<Opened> => {
-		const { connectionId, lock, report: say } = latest.current;
-		try {
-			const loaded = await latest.current.age();
-			const seal = sealerOf(loaded, held.recipient);
-			if (seal === undefined) return { state: 'unreadable' };
-			const words = loaded.openSecret(armor, held.identities);
-			// Locked while the age code loaded: the words are not to be shown.
-			if (!lock.isUnlocked(connectionId)) return { state: 'locked' };
-			return { state: 'opened', words, seal };
-		} catch (error) {
-			if (error instanceof AgeError) return failedOpening(error);
-			say(warning(t('secrets.failed')));
-			return { state: 'locked' };
-		} finally {
-			held.identities.forEach((identity) => identity.fill(0));
-		}
-	}, []);
+	const opening = useCallback(
+		async (armor: string, held: Held): Promise<Opened> => {
+			const { connectionId, lock, report: say } = latestRef.current;
+			try {
+				const loaded = await latestRef.current.age();
+				const seal = sealerOf(loaded, held.recipient);
+				if (seal === undefined) return { state: 'unreadable' };
+				const words = loaded.openSecret(armor, held.identities);
+				// Locked while the age code loaded: the words are not to be shown.
+				if (!lock.isUnlocked(connectionId)) return { state: 'locked' };
+				return { state: 'opened', words, seal };
+			} catch (error) {
+				if (error instanceof AgeError) return failedOpening(error);
+				say(warning(t('secrets.failed')));
+				return { state: 'locked' };
+			} finally {
+				held.identities.forEach((identity) => identity.fill(0));
+			}
+		},
+		[latestRef]
+	);
 
 	const host = useMemo<SecretHost>(
 		() => ({
 			begin: async () => {
-				const { connectionId, report: say } = latest.current;
+				const { connectionId, report: say } = latestRef.current;
 				try {
 					const [file, enrolled] = await Promise.all([
 						db.keyFiles.get(connectionId),
@@ -237,7 +238,7 @@ export const useNoteSecrets = (
 					}
 					// To the recipient this device enrolled with, which needs no
 					// unlock.
-					const seal = sealerOf(await latest.current.age(), enrolled.recipient);
+					const seal = sealerOf(await latestRef.current.age(), enrolled.recipient);
 					if (seal === undefined) say(warning(t('secrets.failed')));
 					return seal;
 				} catch {
@@ -247,24 +248,24 @@ export const useNoteSecrets = (
 			},
 			open: async (armor) => {
 				const held = await unlocked().catch(() => {
-					latest.current.report(warning(t('secrets.failed')));
+					latestRef.current.report(warning(t('secrets.failed')));
 					return undefined;
 				});
 				return held === undefined ? { state: 'locked' } : opening(armor, held);
 			},
 			copy: (words) =>
-				latest.current.copy(words).then(
+				latestRef.current.copy(words).then(
 					() => true,
 					() => false
 				),
 			addKey: async (armor) => {
 				// Unlocked first: the key is sealed with the ones the device holds.
 				const ready = await unlockedNow().catch(() => {
-					latest.current.report(warning(t('secrets.failed')));
+					latestRef.current.report(warning(t('secrets.failed')));
 					return false;
 				});
 				if (!ready) return false;
-				const { connectionId } = latest.current;
+				const { connectionId } = latestRef.current;
 				return new Promise<boolean>((resolve) => {
 					setAdding({
 						connectionId,
@@ -277,7 +278,7 @@ export const useNoteSecrets = (
 				});
 			},
 			locked: (listener) => {
-				const { connectionId, lock: held } = latest.current;
+				const { connectionId, lock: held } = latestRef.current;
 				const was = cell(held.isUnlocked(connectionId));
 				return held.subscribe(() => {
 					const now = held.isUnlocked(connectionId);
@@ -287,7 +288,7 @@ export const useNoteSecrets = (
 			},
 			receive: receivers.offer,
 		}),
-		[opening, unlocked, unlockedNow, said, db, receivers]
+		[opening, unlocked, unlockedNow, said, db, receivers, latestRef]
 	);
 
 	const insert = useCallback(() => {

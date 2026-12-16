@@ -1,6 +1,6 @@
-import { cell } from '@skysa/storage';
-import { useEffect, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 
+import { createRequest } from '../../lib/request.js';
 import { BROWSER_DEVICE_LOCK, type DeviceLock } from '../../secrets/deviceLock.js';
 
 /**
@@ -10,15 +10,15 @@ import { BROWSER_DEVICE_LOCK, type DeviceLock } from '../../secrets/deviceLock.j
  */
 export const useDeviceLock = (given: DeviceLock | undefined) => {
 	const deviceLock = given ?? BROWSER_DEVICE_LOCK;
-	const [deviceOffered, setDeviceOffered] = useState(false);
-	useEffect(() => {
-		const open = cell(true);
-		void deviceLock.offered().then((offered) => {
-			if (open.current) setDeviceOffered(offered);
-		});
-		return () => {
-			open.current = false;
-		};
-	}, [deviceLock]);
+	const offering = useMemo(() => createRequest(() => deviceLock.offered()), [deviceLock]);
+	const asked = useSyncExternalStore(offering.subscribe, offering.current);
+	const [decided, setDecided] = useState<
+		Readonly<{ lock: DeviceLock; offered: boolean }> | undefined
+	>(undefined);
+	const deviceOffered =
+		decided?.lock === deviceLock ? decided.offered : asked.state === 'answered' && asked.value;
+	const setDeviceOffered = (offered: boolean) => {
+		setDecided({ lock: deviceLock, offered });
+	};
 	return { deviceLock, deviceOffered, setDeviceOffered };
 };

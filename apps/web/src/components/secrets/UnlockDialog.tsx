@@ -1,6 +1,17 @@
-import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
+import { cell } from '@skysa/storage';
+import {
+	type ReactNode,
+	type RefObject,
+	useEffect,
+	useId,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from 'react';
 
 import { t } from '../../i18n/t.js';
+import { every } from '../../lib/timers.js';
 import { BROWSER_DEVICE_LOCK, type DeviceLock } from '../../secrets/deviceLock.js';
 import type { SecretsLock } from '../../secrets/lock.js';
 import { useDb } from '../../store/database.js';
@@ -241,23 +252,44 @@ const DeviceUnlockForm = ({
 	);
 };
 
+interface Countdown {
+	readonly subscribe: (changed: () => void) => () => void;
+	readonly current: () => number;
+}
+
+const NO_COUNTDOWN: Countdown = { subscribe: () => () => undefined, current: () => 0 };
+
+const countdownTo = (until: number, now: () => number): Countdown => {
+	const left = () => Math.max(0, Math.ceil((until - now()) / 1000));
+	const seconds = cell<number | undefined>(undefined);
+	const current = () => {
+		seconds.current ??= left();
+		return seconds.current;
+	};
+	return {
+		current,
+		subscribe: (changed) => {
+			if (current() === 0) return () => undefined;
+			const stop = every(() => {
+				const next = left();
+				if (next !== seconds.current) {
+					seconds.current = next;
+					changed();
+				}
+				if (next === 0) stop();
+			}, 250);
+			return stop;
+		},
+	};
+};
+
 /** Whole seconds until `until`, counted down while there are any. */
 const useSecondsUntil = (until: number | undefined, now: () => number): number => {
-	const [seconds, setSeconds] = useState(0);
-	useEffect(() => {
-		if (until === undefined) return undefined;
-		const tick = () => {
-			const left = Math.max(0, Math.ceil((until - now()) / 1000));
-			setSeconds(left);
-			if (left === 0) clearInterval(timer);
-		};
-		const timer = setInterval(tick, 250);
-		queueMicrotask(tick);
-		return () => {
-			clearInterval(timer);
-		};
-	}, [until, now]);
-	return until === undefined ? 0 : seconds;
+	const countdown = useMemo(
+		() => (until === undefined ? NO_COUNTDOWN : countdownTo(until, now)),
+		[until, now]
+	);
+	return useSyncExternalStore(countdown.subscribe, countdown.current);
 };
 
 export const UnlockForm = ({

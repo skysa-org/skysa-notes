@@ -292,6 +292,16 @@ describe('unlocking', () => {
 			)
 		).toBeTruthy();
 		expect(screen.getByLabelText('PIN').hasAttribute('disabled')).toBe(true);
+
+		h.clock.now += TRY_WAIT_MS - 1000;
+		expect(
+			await screen.findByText('Too many wrong tries. Try again in 1 second.')
+		).toBeTruthy();
+		h.clock.now += 1000;
+		await vi.waitFor(() => {
+			expect(screen.queryByText(/Try again in/u)).toBeNull();
+			expect(screen.getByLabelText('PIN').hasAttribute('disabled')).toBe(false);
+		});
 	});
 
 	it('asks for the new unlock, counting nothing, where it was changed in another tab since the form was shown', async () => {

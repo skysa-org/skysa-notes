@@ -1,6 +1,8 @@
 import { cell } from '@skysa/storage';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
+import { useLatest } from '../../hooks/useLatest.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 
 /**
@@ -58,74 +60,72 @@ export interface PatternGridProps {
 
 export const PatternGrid = ({ dots, onChange, onDrawn, disabled = false }: PatternGridProps) => {
 	const grid = useRef<HTMLDivElement>(null);
-	/** What the page's listeners, added once, need of the latest render. */
-	const latest = useRef({ dots, onChange, onDrawn, disabled });
-	useEffect(() => {
-		latest.current = { dots, onChange, onDrawn, disabled };
-	}, [dots, onChange, onDrawn, disabled]);
+	const latest = useLatest({ dots, onChange, onDrawn, disabled });
 
 	// A drag is the grid's: it starts on a dot and goes on over the others,
 	// where a dot's own press would end at its edge. Listened to here, as the
 	// dots are the controls a keyboard or a screen reader is given.
-	useEffect(() => {
-		const element = grid.current;
-		if (element === null) return undefined;
-		const drawing = cell<number[] | undefined>(undefined);
-		const add = (dot: number) => {
-			const next = drawTo(drawing.current ?? latest.current.dots, dot);
-			if (drawing.current !== undefined) drawing.current = next;
-			latest.current.onChange(next);
-		};
-		const onDown = (event: PointerEvent) => {
-			const dot = dotAt(event);
-			if (latest.current.disabled || dot === undefined) return;
-			event.preventDefault();
-			// Held, so the drag goes on outside the grid and its end is heard.
-			// Not every pointer can be (jsdom's cannot).
-			if ('setPointerCapture' in element) element.setPointerCapture(event.pointerId);
-			drawing.current = [dot];
-			latest.current.onChange([dot]);
-		};
-		const onMove = (event: PointerEvent) => {
-			const drawn = drawing.current;
-			if (drawn === undefined) return;
-			const dot = dotAt(event);
-			if (dot !== undefined && !drawn.includes(dot)) add(dot);
-		};
-		const onUp = () => {
-			const drawn = drawing.current;
-			drawing.current = undefined;
-			if (drawn !== undefined) latest.current.onDrawn?.(drawn);
-		};
-		const onCancel = () => {
-			drawing.current = undefined;
-		};
-		const onKey = (event: KeyboardEvent) => {
-			const number = Number(event.key);
-			if (
-				latest.current.disabled ||
-				!Number.isInteger(number) ||
-				number < 1 ||
-				number > DOTS
-			) {
-				return;
-			}
-			event.preventDefault();
-			add(number - 1);
-		};
-		element.addEventListener('pointerdown', onDown);
-		element.addEventListener('pointermove', onMove);
-		element.addEventListener('pointerup', onUp);
-		element.addEventListener('pointercancel', onCancel);
-		element.addEventListener('keydown', onKey);
-		return () => {
-			element.removeEventListener('pointerdown', onDown);
-			element.removeEventListener('pointermove', onMove);
-			element.removeEventListener('pointerup', onUp);
-			element.removeEventListener('pointercancel', onCancel);
-			element.removeEventListener('keydown', onKey);
-		};
-	}, []);
+	useOnElement(
+		grid,
+		(element) => {
+			const drawing = cell<number[] | undefined>(undefined);
+			const add = (dot: number) => {
+				const next = drawTo(drawing.current ?? latest.current.dots, dot);
+				if (drawing.current !== undefined) drawing.current = next;
+				latest.current.onChange(next);
+			};
+			const onDown = (event: PointerEvent) => {
+				const dot = dotAt(event);
+				if (latest.current.disabled || dot === undefined) return;
+				event.preventDefault();
+				// Held, so the drag goes on outside the grid and its end is heard.
+				// Not every pointer can be (jsdom's cannot).
+				if ('setPointerCapture' in element) element.setPointerCapture(event.pointerId);
+				drawing.current = [dot];
+				latest.current.onChange([dot]);
+			};
+			const onMove = (event: PointerEvent) => {
+				const drawn = drawing.current;
+				if (drawn === undefined) return;
+				const dot = dotAt(event);
+				if (dot !== undefined && !drawn.includes(dot)) add(dot);
+			};
+			const onUp = () => {
+				const drawn = drawing.current;
+				drawing.current = undefined;
+				if (drawn !== undefined) latest.current.onDrawn?.(drawn);
+			};
+			const onCancel = () => {
+				drawing.current = undefined;
+			};
+			const onKey = (event: KeyboardEvent) => {
+				const number = Number(event.key);
+				if (
+					latest.current.disabled ||
+					!Number.isInteger(number) ||
+					number < 1 ||
+					number > DOTS
+				) {
+					return;
+				}
+				event.preventDefault();
+				add(number - 1);
+			};
+			element.addEventListener('pointerdown', onDown);
+			element.addEventListener('pointermove', onMove);
+			element.addEventListener('pointerup', onUp);
+			element.addEventListener('pointercancel', onCancel);
+			element.addEventListener('keydown', onKey);
+			return () => {
+				element.removeEventListener('pointerdown', onDown);
+				element.removeEventListener('pointermove', onMove);
+				element.removeEventListener('pointerup', onUp);
+				element.removeEventListener('pointercancel', onCancel);
+				element.removeEventListener('keydown', onKey);
+			};
+		},
+		{ keys: [] }
+	);
 
 	const points = dots.map(centre);
 
