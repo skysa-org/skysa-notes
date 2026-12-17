@@ -90,7 +90,7 @@ const endRecordAt = (view: DataView): number => {
 	// A loop, where the rest of the repo recurses: up to 65,535 steps back
 	// through a comment would be a stack that deep.
 	const offset = cell(last);
-	// eslint-disable-next-line functional/no-loop-statements
+	// eslint-disable-next-line functional/no-loop-statements -- a loop, not recursion: up to 65,535 steps back through a comment would be a stack that deep
 	while (offset.current >= first && !ends(offset.current)) offset.current -= 1;
 	return offset.current >= first ? offset.current : -1;
 };
@@ -138,9 +138,9 @@ const listed = (view: DataView, bytes: Uint8Array): Listed[] => {
 	// A loop, for the reason `endRecordAt` gives: one step per entry, and an
 	// archive of a library is thousands of them. `entries` is written to as it
 	// goes, and nothing outside sees it until it is done.
-	// eslint-disable-next-line functional/no-loop-statements
+	// eslint-disable-next-line functional/no-loop-statements -- a loop, not recursion: one step per entry, and an archive of a library is thousands of them
 	while (entries.length < count) {
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- entries is local and filled as it goes; nothing outside sees it until it is done
 		entries.push(entryAt(view, bytes, offset.current));
 		offset.current += 46 + lengthsAt(view, offset.current);
 	}
@@ -221,7 +221,7 @@ const inflate = async (data: Uint8Array, limit: number): Promise<Bytes | undefin
 			await reader.cancel();
 			return false;
 		}
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- chunks is local, gathered from the stream and read only once it ends
 		chunks.push(value);
 		return pump();
 	};
@@ -285,12 +285,12 @@ export const readZip = async (archive: ArrayBuffer): Promise<ZipEntry[]> => {
 		// A folder, by its trailing separator: `/`, or `\` from the Windows tools
 		// that write names with backslashes (PowerShell's `Compress-Archive`).
 		if (entry.name.endsWith('/') || entry.name.endsWith('\\')) {
-			// eslint-disable-next-line functional/immutable-data
+			// eslint-disable-next-line functional/immutable-data -- done is the list this reduce builds, written in place as listed is
 			done.push({ kind: 'folder', name: entry.name });
 			return done;
 		}
 		const content = await contentOf(view, bytes, entry);
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- done is the list this reduce builds, written in place as listed is
 		done.push(
 			typeof content === 'string'
 				? { kind: 'unreadable', name: entry.name, reason: content }

@@ -1,0 +1,3253 @@
+{
+  "apps/api/src/index.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/api/src/relay.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/api/src/worker.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/api/tests/migrations.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/api/tests/policy.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/api/tests/worker.misconfigured.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/api/tests/worker.relay.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/api/tests/worker.relayUnbound.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/api/tests/worker.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/api/vitest.config.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/brand/recolour.mjs": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/pwaApp.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/scripts/size.mjs": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/commands/chord.ts": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "apps/web/src/commands/context.tsx": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "apps/web/src/commands/registry.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/src/components/account/AccountPanel.tsx": {
+    "skysa/no-comments": {
+      "count": 64
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/account/Connected.tsx": {
+    "skysa/no-comments": {
+      "count": 82
+    }
+  },
+  "apps/web/src/components/account/Detached.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/components/account/DetachedSource.tsx": {
+    "skysa/no-comments": {
+      "count": 75
+    }
+  },
+  "apps/web/src/components/account/Devices.tsx": {
+    "skysa/no-comments": {
+      "count": 36
+    }
+  },
+  "apps/web/src/components/account/DisconnectDialog.tsx": {
+    "skysa/no-comments": {
+      "count": 72
+    }
+  },
+  "apps/web/src/components/account/DownloadAll.tsx": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/account/ImportNotes.tsx": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/components/account/ImportProgress.tsx": {
+    "skysa/no-comments": {
+      "count": 34
+    }
+  },
+  "apps/web/src/components/account/MoveUnsent.tsx": {
+    "skysa/no-comments": {
+      "count": 52
+    }
+  },
+  "apps/web/src/components/account/NotConnected.tsx": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/src/components/account/PanelMenus.tsx": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/account/StatusLine.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/src/components/account/SyncNotices.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/components/account/SyncState.tsx": {
+    "skysa/no-comments": {
+      "count": 47
+    }
+  },
+  "apps/web/src/components/account/clients.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/components/account/statusWords.ts": {
+    "skysa/no-comments": {
+      "count": 48
+    }
+  },
+  "apps/web/src/components/account/storageItems.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/src/components/account/useAsked.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/account/useDisconnects.ts": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/src/components/attachments/AttachedFiles.tsx": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/components/attachments/fileActions.ts": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "apps/web/src/components/attachments/noteAttachments.ts": {
+    "skysa/no-comments": {
+      "count": 87
+    }
+  },
+  "apps/web/src/components/clipboard/ClipboardPanel.tsx": {
+    "skysa/no-comments": {
+      "count": 73
+    }
+  },
+  "apps/web/src/components/clipboard/clipPictures.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/src/components/clipboard/systemClipboard.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/src/components/clipboard/useFileDropGuard.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/components/list/DeletedNotice.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/src/components/list/NoteList.tsx": {
+    "skysa/no-comments": {
+      "count": 106
+    }
+  },
+  "apps/web/src/components/list/noteMenu.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/note/FindBar.tsx": {
+    "skysa/no-comments": {
+      "count": 49
+    }
+  },
+  "apps/web/src/components/note/NoteBody.tsx": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/components/note/NoteScreen.tsx": {
+    "skysa/no-comments": {
+      "count": 56
+    }
+  },
+  "apps/web/src/components/note/NoteView.tsx": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/src/components/note/Outline.tsx": {
+    "skysa/no-comments": {
+      "count": 82
+    }
+  },
+  "apps/web/src/components/note/TitleField.tsx": {
+    "skysa/no-comments": {
+      "count": 45
+    }
+  },
+  "apps/web/src/components/note/unsupported.tsx": {
+    "skysa/no-comments": {
+      "count": 53
+    }
+  },
+  "apps/web/src/components/note/useFileCleanup.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/components/note/useNoteLayout.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/components/note/useNoteSession.ts": {
+    "skysa/no-comments": {
+      "count": 69
+    }
+  },
+  "apps/web/src/components/passwords/FillSetupDialog.tsx": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/src/components/passwords/PasswordGenerator.tsx": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/components/passwords/PasswordItem.tsx": {
+    "skysa/no-comments": {
+      "count": 126
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/passwords/Passwords.tsx": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/passwords/passwordLink.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/components/passwords/usePasswords.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/src/components/scratchpad/CardEmbed.tsx": {
+    "skysa/no-comments": {
+      "count": 48
+    }
+  },
+  "apps/web/src/components/scratchpad/ScratchControls.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/components/scratchpad/Scratchpad.tsx": {
+    "skysa/no-comments": {
+      "count": 152
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/scratchpad/cardMotion.ts": {
+    "skysa/no-comments": {
+      "count": 91
+    }
+  },
+  "apps/web/src/components/scratchpad/masonry.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/components/scratchpad/scratchMenus.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/components/scratchpad/useScratchpad.ts": {
+    "skysa/no-comments": {
+      "count": 82
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/secrets/AddKeyDialog.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/components/secrets/GroupCells.tsx": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/components/secrets/PasteKey.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/src/components/secrets/PatternGrid.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/src/components/secrets/ScanKey.tsx": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/src/components/secrets/SecretsDialog.tsx": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "apps/web/src/components/secrets/UnlockDialog.tsx": {
+    "skysa/no-comments": {
+      "count": 42
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/secrets/UnlockEntry.tsx": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/components/secrets/noteSecrets.tsx": {
+    "skysa/no-comments": {
+      "count": 43
+    }
+  },
+  "apps/web/src/components/secrets/steps/Device.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/components/secrets/steps/NewKey.tsx": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/src/components/secrets/types.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/components/secrets/useSecretsFlow.ts": {
+    "skysa/no-comments": {
+      "count": 72
+    }
+  },
+  "apps/web/src/components/shell/CommandPalette.tsx": {
+    "skysa/no-comments": {
+      "count": 83
+    }
+  },
+  "apps/web/src/components/shell/CompactBar.tsx": {
+    "skysa/no-comments": {
+      "count": 124
+    }
+  },
+  "apps/web/src/components/shell/ErrorScreen.tsx": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/components/shell/SearchField.tsx": {
+    "skysa/no-comments": {
+      "count": 74
+    }
+  },
+  "apps/web/src/components/shell/StaleTabGate.tsx": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/shell/UpdatePrompt.tsx": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/components/shell/context.tsx": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/src/components/shell/middleEllipsis.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/src/components/sidebar/FolderTree.tsx": {
+    "skysa/no-comments": {
+      "count": 127
+    }
+  },
+  "apps/web/src/components/sidebar/NotebookFields.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/src/components/sidebar/NotebookMenu.tsx": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/components/sidebar/Sidebar.tsx": {
+    "skysa/no-comments": {
+      "count": 77
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/sidebar/useNotebookMenu.ts": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "apps/web/src/components/sources/AddSource.tsx": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/sources/Menu.tsx": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/sources/ProviderIcon.tsx": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/src/components/sources/SourceName.tsx": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/sources/SourcePanel.tsx": {
+    "skysa/no-comments": {
+      "count": 15
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/sources/SourceTabs.tsx": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/components/sources/connect/ConnectButton.tsx": {
+    "skysa/no-comments": {
+      "count": 51
+    }
+  },
+  "apps/web/src/components/sources/connect/ConnectChoice.tsx": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/src/components/sources/connect/ConnectCode.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/components/sources/useAdding.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/sources/useSourceChoices.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/src/components/ui/Dialog.tsx": {
+    "skysa/no-comments": {
+      "count": 98
+    }
+  },
+  "apps/web/src/components/ui/OptionsMenu.tsx": {
+    "skysa/no-comments": {
+      "count": 39
+    }
+  },
+  "apps/web/src/components/ui/RowOptions.tsx": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/components/ui/RowRename.tsx": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/components/ui/RunProgress.tsx": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/components/ui/Toast.tsx": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/src/components/ui/editedAt.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/components/ui/icons.tsx": {
+    "skysa/no-comments": {
+      "count": 36
+    }
+  },
+  "apps/web/src/components/ui/layout.ts": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/src/components/ui/pickUpProps.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/components/ui/windowing.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/editor/features/attachments/addFiles.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/editor/features/attachments/attachDrop.ts": {
+    "skysa/no-comments": {
+      "count": 79
+    }
+  },
+  "apps/web/src/editor/features/attachments/attachHost.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/src/editor/features/attachments/attachment.ts": {
+    "skysa/no-comments": {
+      "count": 31
+    }
+  },
+  "apps/web/src/editor/features/attachments/image.ts": {
+    "skysa/no-comments": {
+      "count": 90
+    }
+  },
+  "apps/web/src/editor/features/attachments/rawAttach.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/editor/features/code/codeAtoms.ts": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/src/editor/features/code/codeBlock.ts": {
+    "skysa/no-comments": {
+      "count": 80
+    }
+  },
+  "apps/web/src/editor/features/code/codeTools.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/src/editor/features/code/detect.ts": {
+    "skysa/no-comments": {
+      "count": 68
+    }
+  },
+  "apps/web/src/editor/features/code/highlight.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/editor/features/code/languages.ts": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/src/editor/features/find/find.ts": {
+    "skysa/no-comments": {
+      "count": 47
+    }
+  },
+  "apps/web/src/editor/features/find/findRaw.ts": {
+    "skysa/no-comments": {
+      "count": 43
+    }
+  },
+  "apps/web/src/editor/features/find/findRich.ts": {
+    "skysa/no-comments": {
+      "count": 61
+    }
+  },
+  "apps/web/src/editor/features/find/findTarget.tsx": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "apps/web/src/editor/features/links/linkRaw.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/editor/features/links/linkRich.ts": {
+    "skysa/no-comments": {
+      "count": 31
+    }
+  },
+  "apps/web/src/editor/features/links/links.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/editor/features/secrets/secretBlock.ts": {
+    "skysa/no-comments": {
+      "count": 62
+    }
+  },
+  "apps/web/src/editor/features/secrets/secretHost.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/src/editor/features/secrets/secretPanel.ts": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "apps/web/src/editor/features/secrets/secretPanels.ts": {
+    "skysa/no-comments": {
+      "count": 72
+    }
+  },
+  "apps/web/src/editor/features/secrets/secretRaw.ts": {
+    "skysa/no-comments": {
+      "count": 96
+    }
+  },
+  "apps/web/src/editor/raw/RawEditor.tsx": {
+    "skysa/no-comments": {
+      "count": 40
+    }
+  },
+  "apps/web/src/editor/rich/RichEditor.tsx": {
+    "skysa/no-comments": {
+      "count": 53
+    }
+  },
+  "apps/web/src/editor/rich/SlashMenu.tsx": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/src/editor/rich/actions/codeBlock.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/src/editor/rich/actions/link.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/editor/rich/adopt.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/editor/rich/commands.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/src/editor/rich/copiedText.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/editor/rich/createRichEditor.ts": {
+    "skysa/no-comments": {
+      "count": 70
+    }
+  },
+  "apps/web/src/editor/rich/deleteSelected.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/editor/rich/format.ts": {
+    "skysa/no-comments": {
+      "count": 31
+    }
+  },
+  "apps/web/src/editor/rich/htmlView.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/editor/rich/lists.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/editor/rich/markRun.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/editor/rich/markdown.ts": {
+    "skysa/no-comments": {
+      "count": 69
+    }
+  },
+  "apps/web/src/editor/rich/nodeBar.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/editor/rich/slash.ts": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/src/editor/rich/tail.ts": {
+    "skysa/no-comments": {
+      "count": 50
+    }
+  },
+  "apps/web/src/editor/rich/tasks.ts": {
+    "skysa/no-comments": {
+      "count": 142
+    }
+  },
+  "apps/web/src/editor/shared/aboveKeyboard.ts": {
+    "skysa/no-comments": {
+      "count": 31
+    }
+  },
+  "apps/web/src/editor/shared/autosaveQueue.ts": {
+    "skysa/no-comments": {
+      "count": 56
+    }
+  },
+  "apps/web/src/editor/shared/dirty.ts": {
+    "skysa/no-comments": {
+      "count": 34
+    }
+  },
+  "apps/web/src/editor/shared/editorBinding.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/editor/shared/incoming.ts": {
+    "skysa/no-comments": {
+      "count": 36
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/editor/shared/noNul.ts": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/src/editor/shared/offers.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/editor/shared/press.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/editor/shared/useAutosave.ts": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "apps/web/src/editor/toolbar/FormatToolbar.tsx": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/src/editor/toolbar/InlineToolbar.tsx": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/editor/toolbar/LinkForm.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/src/editor/toolbar/menus.tsx": {
+    "skysa/no-comments": {
+      "count": 59
+    }
+  },
+  "apps/web/src/editor/toolbar/slots.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/editor/toolbar/toolbarFit.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/src/editor/toolbar/useRoving.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/editor/toolbar/useToolbarFit.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/src/env.d.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/errors/reached.ts": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/src/fill/FillLogins.tsx": {
+    "skysa/no-comments": {
+      "count": 46
+    },
+    "skysa/no-effects": {
+      "count": 2
+    }
+  },
+  "apps/web/src/fill/FillPage.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/fill/Remember.tsx": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/fill/channel.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/src/fill/main.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/fill/matches.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/src/fill/protocol.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/fill/remembering.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/i18n/catalog.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/i18n/en/account.ts": {
+    "skysa/no-comments": {
+      "count": 78
+    }
+  },
+  "apps/web/src/i18n/en/attachedFiles.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/i18n/en/clipboard.ts": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "apps/web/src/i18n/en/connect.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/src/i18n/en/editor.ts": {
+    "skysa/no-comments": {
+      "count": 87
+    }
+  },
+  "apps/web/src/i18n/en/exporting.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/i18n/en/fill.ts": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "apps/web/src/i18n/en/find.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/i18n/en/firstImport.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/src/i18n/en/importing.ts": {
+    "skysa/no-comments": {
+      "count": 45
+    }
+  },
+  "apps/web/src/i18n/en/install.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/src/i18n/en/notebooks.ts": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "apps/web/src/i18n/en/notes.ts": {
+    "skysa/no-comments": {
+      "count": 41
+    }
+  },
+  "apps/web/src/i18n/en/passwords.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/i18n/en/rows.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/i18n/en/scratchpad.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/i18n/en/search.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/i18n/en/secrets.ts": {
+    "skysa/no-comments": {
+      "count": 36
+    }
+  },
+  "apps/web/src/i18n/en/share.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/i18n/en/shell.ts": {
+    "skysa/no-comments": {
+      "count": 43
+    }
+  },
+  "apps/web/src/i18n/en/sources.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/i18n/en/unsent.ts": {
+    "skysa/no-comments": {
+      "count": 54
+    }
+  },
+  "apps/web/src/i18n/t.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/install/InstallBanner.tsx": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/install/installHow.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/install/installPrompt.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/jitless.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/lib/objectUrls.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/lib/pickFiles.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/main.tsx": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/src/pictures/copies.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/pictures/shrink.worker.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/pictures/shrinker.ts": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/src/pictures/steps.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/routes/-home/HomeBar.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/routes/-home/HomeLayout.tsx": {
+    "skysa/no-comments": {
+      "count": 42
+    }
+  },
+  "apps/web/src/routes/-home/HomeToasts.tsx": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/routes/-home/NoteColumn.tsx": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/src/routes/-home/NotesPane.tsx": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/routes/-home/ScratchParts.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/routes/-home/commands.ts": {
+    "skysa/no-comments": {
+      "count": 56
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/-home/connectNotice.ts": {
+    "skysa/no-comments": {
+      "count": 68
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/-home/rules.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/routes/-home/useDrafts.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/routes/-home/useListedNotes.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/-home/useMoving.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/routes/-home/useNotebookActions.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/-home/useOpenPlace.ts": {
+    "skysa/no-comments": {
+      "count": 148
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/-home/useSelect.ts": {
+    "skysa/no-comments": {
+      "count": 47
+    }
+  },
+  "apps/web/src/routes/-home/useUndoDelete.ts": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "apps/web/src/routes/__root.tsx": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/routes/index.tsx": {
+    "skysa/no-comments": {
+      "count": 93
+    }
+  },
+  "apps/web/src/routes/panel.ts": {
+    "skysa/no-comments": {
+      "count": 66
+    }
+  },
+  "apps/web/src/routes/place.ts": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/src/routes/search.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/src/secrets/age.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/src/secrets/catchUp.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/secrets/deviceLock.ts": {
+    "skysa/no-comments": {
+      "count": 45
+    }
+  },
+  "apps/web/src/secrets/lock.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/src/secrets/sealHere.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/src/share/TakeShare.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/share/received.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/src/store/clipboard.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/src/store/codeDisplay.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/src/store/connection.ts": {
+    "skysa/no-comments": {
+      "count": 441
+    }
+  },
+  "apps/web/src/store/createdLine.ts": {
+    "skysa/no-comments": {
+      "count": 61
+    }
+  },
+  "apps/web/src/store/database.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/store/db.ts": {
+    "skysa/no-comments": {
+      "count": 134
+    }
+  },
+  "apps/web/src/store/deletedHere.ts": {
+    "skysa/no-comments": {
+      "count": 31
+    }
+  },
+  "apps/web/src/store/detached.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/store/editorMode.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/src/store/exportNotes.ts": {
+    "skysa/no-comments": {
+      "count": 163
+    }
+  },
+  "apps/web/src/store/fileCache.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/src/store/fileCleanup.ts": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/src/store/fileLinks.ts": {
+    "skysa/no-comments": {
+      "count": 44
+    }
+  },
+  "apps/web/src/store/files.ts": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/src/store/folders.ts": {
+    "skysa/no-comments": {
+      "count": 207
+    }
+  },
+  "apps/web/src/store/frontmatter.ts": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/src/store/frozenTab.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/src/store/goneSources.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/src/store/heldEdits.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/store/heldUp.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/src/store/hooks.ts": {
+    "skysa/no-comments": {
+      "count": 80
+    },
+    "skysa/no-effects": {
+      "count": 1
+    }
+  },
+  "apps/web/src/store/importLibrary.ts": {
+    "skysa/no-comments": {
+      "count": 197
+    }
+  },
+  "apps/web/src/store/keeping.ts": {
+    "skysa/no-comments": {
+      "count": 43
+    }
+  },
+  "apps/web/src/store/kept.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/src/store/keptRows.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/src/store/lastOpen.ts": {
+    "skysa/no-comments": {
+      "count": 38
+    }
+  },
+  "apps/web/src/store/liveEdits.ts": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/src/store/movedRows.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/src/store/naming.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/store/notebookPaths.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/store/notes.ts": {
+    "skysa/no-comments": {
+      "count": 309
+    }
+  },
+  "apps/web/src/store/openNotebooks.ts": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/src/store/pictures.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/store/pins.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/src/store/prefs.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/src/store/queue.ts": {
+    "skysa/no-comments": {
+      "count": 101
+    }
+  },
+  "apps/web/src/store/readZip.ts": {
+    "skysa/no-comments": {
+      "count": 84
+    }
+  },
+  "apps/web/src/store/rearrange.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/src/store/recentNotes.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/store/renaming.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/src/store/rowStates.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/src/store/scopes.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/src/store/scratchpad.ts": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/src/store/search.ts": {
+    "skysa/no-comments": {
+      "count": 171
+    }
+  },
+  "apps/web/src/store/secretKeys.ts": {
+    "skysa/no-comments": {
+      "count": 73
+    }
+  },
+  "apps/web/src/store/slices.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/store/sourceFiles.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/src/store/sourcePrefs.ts": {
+    "skysa/no-comments": {
+      "count": 46
+    }
+  },
+  "apps/web/src/store/staleTab.ts": {
+    "skysa/no-comments": {
+      "count": 54
+    }
+  },
+  "apps/web/src/store/titles.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/src/store/tree.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/src/store/unsynced.ts": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "apps/web/src/store/vault.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/src/store/visibleText.ts": {
+    "skysa/no-comments": {
+      "count": 52
+    }
+  },
+  "apps/web/src/sync/account.ts": {
+    "skysa/no-comments": {
+      "count": 129
+    }
+  },
+  "apps/web/src/sync/clipboard.ts": {
+    "skysa/no-comments": {
+      "count": 48
+    }
+  },
+  "apps/web/src/sync/dexiePorts.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/src/sync/fileReads.ts": {
+    "skysa/no-comments": {
+      "count": 65
+    }
+  },
+  "apps/web/src/sync/keyFile.ts": {
+    "skysa/no-comments": {
+      "count": 36
+    }
+  },
+  "apps/web/src/sync/notesSync.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/src/sync/runtime.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/sync/sourceNames.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/src/sync/store.ts": {
+    "skysa/no-comments": {
+      "count": 336
+    }
+  },
+  "apps/web/tests/AccountPanel.connected.test.tsx": {
+    "skysa/no-comments": {
+      "count": 78
+    }
+  },
+  "apps/web/tests/AccountPanel.detached.test.tsx": {
+    "skysa/no-comments": {
+      "count": 107
+    }
+  },
+  "apps/web/tests/AccountPanel.devices.test.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/AccountPanel.showing.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/AccountPanel.sources.test.tsx": {
+    "skysa/no-comments": {
+      "count": 57
+    }
+  },
+  "apps/web/tests/AccountPanel.status.test.tsx": {
+    "skysa/no-comments": {
+      "count": 58
+    }
+  },
+  "apps/web/tests/AccountPanel.test.tsx": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/tests/AttachedFiles.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/CardEmbed.test.tsx": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/ClipboardPanel.test.tsx": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/tests/Dialog.test.tsx": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/tests/FillLogins.test.tsx": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/tests/FillPage.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/FillSetupDialog.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/FormatToolbar.overflow.test.tsx": {
+    "skysa/no-comments": {
+      "count": 39
+    }
+  },
+  "apps/web/tests/FormatToolbar.test.tsx": {
+    "skysa/no-comments": {
+      "count": 39
+    }
+  },
+  "apps/web/tests/GroupCells.test.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/ImportProgress.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/NoteList.test.tsx": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/tests/NoteView.attachments.test.tsx": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/NoteView.database.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/NoteView.delete.test.tsx": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "apps/web/tests/NoteView.find.test.tsx": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/tests/NoteView.layout.test.tsx": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/NoteView.saveFailure.test.tsx": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/tests/NoteView.secrets.test.tsx": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/NoteView.test.tsx": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/tests/NoteView.unsupported.test.tsx": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/OptionsMenu.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/PasswordItem.test.tsx": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/tests/Passwords.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/PasteKey.test.tsx": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/RawEditor.test.tsx": {
+    "skysa/no-comments": {
+      "count": 35
+    }
+  },
+  "apps/web/tests/RecoveryQr.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/RichEditor.keyboard.test.tsx": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/RichEditor.lineEndings.test.tsx": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/tests/RichEditor.secrets.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/RichEditor.switch.test.tsx": {
+    "skysa/no-comments": {
+      "count": 79
+    }
+  },
+  "apps/web/tests/RichEditor.test.tsx": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/tests/Scratchpad.cards.test.tsx": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/SearchField.test.tsx": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/SecretsDialog.test.tsx": {
+    "skysa/no-comments": {
+      "count": 61
+    }
+  },
+  "apps/web/tests/Sidebar.test.tsx": {
+    "skysa/no-comments": {
+      "count": 82
+    }
+  },
+  "apps/web/tests/SourceTabs.test.tsx": {
+    "skysa/no-comments": {
+      "count": 112
+    }
+  },
+  "apps/web/tests/TakeShare.test.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/Toast.test.tsx": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/UnlockForm.test.tsx": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "apps/web/tests/UpdatePrompt.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/aboveKeyboard.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/account.test.ts": {
+    "skysa/no-comments": {
+      "count": 108
+    }
+  },
+  "apps/web/tests/addFiles.test.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/app.codeAskedAgain.test.tsx": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/app.enterCode.test.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/app.gate.test.tsx": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/app.test.tsx": {
+    "skysa/no-comments": {
+      "count": 119
+    }
+  },
+  "apps/web/tests/attachDrop.test.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/tests/attachment.test.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/autoLanguage.test.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/autosaveQueue.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/bookmarklet.test.tsx": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/tests/brand.app.test.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/cardMotion.test.ts": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/catchUp.test.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/tests/chord.test.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/tests/clientStore.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/tests/clipPictures.test.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/tests/clipboardSync.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/codeAtoms.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/codeBlock.test.ts": {
+    "skysa/no-comments": {
+      "count": 41
+    }
+  },
+  "apps/web/tests/codeTools.test.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/commandPalette.test.tsx": {
+    "skysa/no-comments": {
+      "count": 103
+    }
+  },
+  "apps/web/tests/commands.test.ts": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/tests/connection.test.ts": {
+    "skysa/no-comments": {
+      "count": 112
+    }
+  },
+  "apps/web/tests/copiedText.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/createdLine.test.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/csp.test.ts": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "apps/web/tests/database.test.tsx": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/deleteSelected.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/detach.test.ts": {
+    "skysa/no-comments": {
+      "count": 108
+    }
+  },
+  "apps/web/tests/detect.test.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/tests/deviceLock.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/dirty.test.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/docComments.test.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/docs.test.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/tests/editorFill.test.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/editorParity.test.tsx": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/tests/elementWidth.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/tests/errorScreen.test.tsx": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/exportNotes.test.ts": {
+    "skysa/no-comments": {
+      "count": 82
+    }
+  },
+  "apps/web/tests/fakeCaches.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/tests/fileActions.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/fileCache.test.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/tests/fileCleanup.test.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/fileLinks.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/fileReads.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/files.test.ts": {
+    "skysa/no-comments": {
+      "count": 32
+    }
+  },
+  "apps/web/tests/fillChannel.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/fillImports.test.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "apps/web/tests/fillMatches.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/fillRemembering.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/find.test.ts": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/findBar.test.tsx": {
+    "skysa/no-comments": {
+      "count": 45
+    }
+  },
+  "apps/web/tests/findRich.test.ts": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "apps/web/tests/folders.test.ts": {
+    "skysa/no-comments": {
+      "count": 112
+    }
+  },
+  "apps/web/tests/format.test.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/tests/frontmatter.test.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/tests/frozenTab.test.ts": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/heldEdits.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/heldUp.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/highlight.test.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/hooks.test.tsx": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "apps/web/tests/i18n.test.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/image.test.ts": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "apps/web/tests/importLibrary.test.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "apps/web/tests/importing.test.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/incoming.test.tsx": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/inlineToolbar.test.ts": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/tests/install.test.tsx": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/keeping.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/keyFileSync.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/kitVersion.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/languages.test.ts": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "apps/web/tests/lastOpen.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/layout.test.tsx": {
+    "skysa/no-comments": {
+      "count": 51
+    }
+  },
+  "apps/web/tests/linkRaw.test.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/linkRich.test.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/links.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/lists.test.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/tests/liveEdits.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/lock.test.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/tests/masonry.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/middleEllipsis.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/motion.test.tsx": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/tests/moveUnsynced.test.ts": {
+    "skysa/no-comments": {
+      "count": 75
+    }
+  },
+  "apps/web/tests/naming.test.ts": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/tests/noControlBytes.test.ts": {
+    "skysa/no-comments": {
+      "count": 96
+    }
+  },
+  "apps/web/tests/noteAttachments.test.tsx": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "apps/web/tests/noteListWindow.test.tsx": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "apps/web/tests/noteRowDraws.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/noteSearch.test.ts": {
+    "skysa/no-comments": {
+      "count": 65
+    }
+  },
+  "apps/web/tests/noteSecrets.test.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/notebookRefused.test.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/notes.test.ts": {
+    "skysa/no-comments": {
+      "count": 141
+    }
+  },
+  "apps/web/tests/notices.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/objectUrls.test.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/tests/outline.test.tsx": {
+    "skysa/no-comments": {
+      "count": 54
+    }
+  },
+  "apps/web/tests/passwordLink.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/pendingEdit.test.tsx": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "apps/web/tests/pickFiles.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/pickUpProps.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/pictureCopies.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/pictureShrinker.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/pictureStore.test.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/tests/pileMoveMessage.test.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/pins.test.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/place.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/prefs.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/press.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/pwa.app.test.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/tests/queue.test.ts": {
+    "skysa/no-comments": {
+      "count": 124
+    }
+  },
+  "apps/web/tests/rawAttach.test.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/reached.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/readBeforeWriting.test.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/tests/readZip.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/rearrange.test.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  },
+  "apps/web/tests/recentNotes.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/rekey.test.ts": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "apps/web/tests/renaming.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/rescanForVault.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/rescanOnUpgrade.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/resealSecrets.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/rich.test.ts": {
+    "skysa/no-comments": {
+      "count": 135
+    }
+  },
+  "apps/web/tests/richFidelity.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/routes.compact.test.tsx": {
+    "skysa/no-comments": {
+      "count": 86
+    }
+  },
+  "apps/web/tests/routes.database.test.tsx": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/routes.folder.test.tsx": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/tests/routes.globalSearch.test.tsx": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/tests/routes.history.test.tsx": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/tests/routes.idleSync.test.tsx": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/tests/routes.importing.test.tsx": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/tests/routes.lastOpen.test.tsx": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/tests/routes.liveList.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/routes.newNote.test.tsx": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/tests/routes.noteColumn.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/routes.notebooks.test.tsx": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/routes.openNotebook.test.tsx": {
+    "skysa/no-comments": {
+      "count": 34
+    }
+  },
+  "apps/web/tests/routes.opening.test.tsx": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/tests/routes.passwords.test.tsx": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "apps/web/tests/routes.pins.test.tsx": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/routes.rearrange.test.tsx": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/routes.recentNotes.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/routes.scratchpad.test.tsx": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/tests/routes.search.test.tsx": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/tests/routes.searchDraws.test.tsx": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/tests/routes.share.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/routes.storeRefusals.test.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/routes.subNotebooks.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/routes.undoDelete.test.tsx": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/routes.undoDisplaced.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/scheduler.connection.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/scheduler.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/scheduler.failures.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/tests/scheduler.pausing.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "apps/web/tests/scheduler.relay.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/scheduler.sources.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/scheduler.timing.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/tests/scopes.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/scratchCardDraws.test.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/scratchGuessSlices.test.tsx": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "apps/web/tests/scratchWallWindow.test.tsx": {
+    "skysa/no-comments": {
+      "count": 41
+    }
+  },
+  "apps/web/tests/scratchpad.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/search.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/searchIndexLife.test.tsx": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "apps/web/tests/searchRace.test.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/secretBlock.test.ts": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "apps/web/tests/secretHostFake.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/secretKeys.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/secretPanels.test.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/secretRaw.scan.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/secretRaw.test.tsx": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "apps/web/tests/secretsLock.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/setup.ts": {
+    "skysa/no-comments": {
+      "count": 48
+    }
+  },
+  "apps/web/tests/share.test.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "apps/web/tests/shellContext.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/sidebarRowDraws.test.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/slash.test.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/tests/slices.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/soak.test.ts": {
+    "skysa/no-comments": {
+      "count": 380
+    }
+  },
+  "apps/web/tests/sourceFiles.test.tsx": {
+    "skysa/no-comments": {
+      "count": 36
+    }
+  },
+  "apps/web/tests/sourceOffers.test.tsx": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "apps/web/tests/staleTab.test.tsx": {
+    "skysa/no-comments": {
+      "count": 20
+    }
+  },
+  "apps/web/tests/statusWords.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/styles.test.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "apps/web/tests/support/accountPanel.tsx": {
+    "skysa/no-comments": {
+      "count": 31
+    }
+  },
+  "apps/web/tests/support/db.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/tests/support/dexieDevice.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "apps/web/tests/support/scheduler.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/support/styles.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/tests/syncStore.test.ts": {
+    "skysa/no-comments": {
+      "count": 98
+    }
+  },
+  "apps/web/tests/systemClipboard.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/tail.test.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/tasks.test.ts": {
+    "skysa/no-comments": {
+      "count": 58
+    }
+  },
+  "apps/web/tests/titles.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/tokens.dexie.test.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "apps/web/tests/toolbarFit.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "apps/web/tests/tree.test.ts": {
+    "skysa/no-comments": {
+      "count": 28
+    }
+  },
+  "apps/web/tests/undelete.test.ts": {
+    "skysa/no-comments": {
+      "count": 34
+    }
+  },
+  "apps/web/tests/unsynced.test.ts": {
+    "skysa/no-comments": {
+      "count": 39
+    }
+  },
+  "apps/web/tests/useAutosave.test.tsx": {
+    "skysa/no-comments": {
+      "count": 30
+    }
+  },
+  "apps/web/tests/useEscapeKey.test.tsx": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "apps/web/tests/useFileCleanup.test.tsx": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "apps/web/tests/useFileDropGuard.test.tsx": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "apps/web/tests/useFlash.test.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "apps/web/tests/useFocusBack.test.tsx": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/tests/useLastOpen.test.tsx": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/usePressAway.test.tsx": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "apps/web/tests/visibleText.test.ts": {
+    "skysa/no-comments": {
+      "count": 12
+    }
+  },
+  "apps/web/tests/watchSourceFiles.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "apps/web/tests/windowWidth.ts": {
+    "skysa/no-comments": {
+      "count": 15
+    }
+  },
+  "apps/web/tests/windowing.test.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "apps/web/vite.config.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "apps/web/vitest.config.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "eslint.config.js": {
+    "skysa/no-comments": {
+      "count": 84
+    }
+  },
+  "packages/core/src/age/age.ts": {
+    "skysa/no-comments": {
+      "count": 42
+    }
+  },
+  "packages/core/src/age/armor.ts": {
+    "skysa/no-comments": {
+      "count": 18
+    }
+  },
+  "packages/core/src/age/base64.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "packages/core/src/age/bech32.ts": {
+    "skysa/no-comments": {
+      "count": 17
+    }
+  },
+  "packages/core/src/age/curve.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "packages/core/src/age/header.ts": {
+    "skysa/no-comments": {
+      "count": 27
+    }
+  },
+  "packages/core/src/age/keys.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "packages/core/src/age/stream.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "packages/core/src/appFolder.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "packages/core/src/files/attachments.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "packages/core/src/files/clipboard.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "packages/core/src/files/pictures.ts": {
+    "skysa/no-comments": {
+      "count": 82
+    }
+  },
+  "packages/core/src/index.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "packages/core/src/markdown/attachments.ts": {
+    "skysa/no-comments": {
+      "count": 55
+    }
+  },
+  "packages/core/src/markdown/conflictCopy.ts": {
+    "skysa/no-comments": {
+      "count": 26
+    }
+  },
+  "packages/core/src/markdown/fidelity.ts": {
+    "skysa/no-comments": {
+      "count": 75
+    }
+  },
+  "packages/core/src/markdown/frontmatter/read.ts": {
+    "skysa/no-comments": {
+      "count": 37
+    }
+  },
+  "packages/core/src/markdown/frontmatter/split.ts": {
+    "skysa/no-comments": {
+      "count": 182
+    }
+  },
+  "packages/core/src/markdown/frontmatter/write.ts": {
+    "skysa/no-comments": {
+      "count": 123
+    }
+  },
+  "packages/core/src/markdown/lineEndings.ts": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "packages/core/src/markdown/note.ts": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "packages/core/src/markdown/outline.ts": {
+    "skysa/no-comments": {
+      "count": 16
+    }
+  },
+  "packages/core/src/markdown/pipeline.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "packages/core/src/markdown/preview.ts": {
+    "skysa/no-comments": {
+      "count": 83
+    }
+  },
+  "packages/core/src/markdown/references.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "packages/core/src/markdown/secretBlocks.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "packages/core/src/markdown/time.ts": {
+    "skysa/no-comments": {
+      "count": 43
+    }
+  },
+  "packages/core/src/markdown/title.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "packages/core/src/names/slug.ts": {
+    "skysa/no-comments": {
+      "count": 76
+    }
+  },
+  "packages/core/src/secrets/encryptionFile.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "packages/core/src/secrets/recoveryKey.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/core/src/secrets/sealing.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "packages/core/src/vault/password.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "packages/core/src/vault/sites.ts": {
+    "skysa/no-comments": {
+      "count": 23
+    }
+  },
+  "packages/core/src/vault/vault.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "packages/core/tests/age/age.test.ts": {
+    "skysa/no-comments": {
+      "count": 5
+    }
+  },
+  "packages/core/tests/age/known.ts": {
+    "skysa/no-comments": {
+      "count": 6
+    }
+  },
+  "packages/core/tests/age/testkit.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "packages/core/tests/appFolder.sync.test.ts": {
+    "skysa/no-comments": {
+      "count": 25
+    }
+  },
+  "packages/core/tests/appFolder.test.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "packages/core/tests/exports.test.ts": {
+    "skysa/no-comments": {
+      "count": 9
+    }
+  },
+  "packages/core/tests/files/attachments.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "packages/core/tests/files/clipboard.test.ts": {
+    "skysa/no-comments": {
+      "count": 3
+    }
+  },
+  "packages/core/tests/files/pictures.test.ts": {
+    "skysa/no-comments": {
+      "count": 29
+    }
+  },
+  "packages/core/tests/folderSpec.test.ts": {
+    "skysa/no-comments": {
+      "count": 11
+    }
+  },
+  "packages/core/tests/markdown/attachments.test.ts": {
+    "skysa/no-comments": {
+      "count": 14
+    }
+  },
+  "packages/core/tests/markdown/conflictCopy.test.ts": {
+    "skysa/no-comments": {
+      "count": 19
+    }
+  },
+  "packages/core/tests/markdown/fidelity.test.ts": {
+    "skysa/no-comments": {
+      "count": 24
+    }
+  },
+  "packages/core/tests/markdown/format.test.ts": {
+    "skysa/no-comments": {
+      "count": 2
+    }
+  },
+  "packages/core/tests/markdown/frontmatter.test.ts": {
+    "skysa/no-comments": {
+      "count": 156
+    }
+  },
+  "packages/core/tests/markdown/lineEndings.test.ts": {
+    "skysa/no-comments": {
+      "count": 58
+    }
+  },
+  "packages/core/tests/markdown/note.test.ts": {
+    "skysa/no-comments": {
+      "count": 34
+    }
+  },
+  "packages/core/tests/markdown/outline.test.ts": {
+    "skysa/no-comments": {
+      "count": 33
+    }
+  },
+  "packages/core/tests/markdown/preview.test.ts": {
+    "skysa/no-comments": {
+      "count": 34
+    }
+  },
+  "packages/core/tests/markdown/references.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "packages/core/tests/markdown/roundtrip.test.ts": {
+    "skysa/no-comments": {
+      "count": 21
+    }
+  },
+  "packages/core/tests/markdown/secretBlocks.test.ts": {
+    "skysa/no-comments": {
+      "count": 7
+    }
+  },
+  "packages/core/tests/markdown/time.test.ts": {
+    "skysa/no-comments": {
+      "count": 1
+    }
+  },
+  "packages/core/tests/markdown/title.test.ts": {
+    "skysa/no-comments": {
+      "count": 22
+    }
+  },
+  "packages/core/tests/names/slug.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "packages/core/tests/vault/password.test.ts": {
+    "skysa/no-comments": {
+      "count": 8
+    }
+  },
+  "packages/core/tests/vault/sites.test.ts": {
+    "skysa/no-comments": {
+      "count": 10
+    }
+  },
+  "packages/core/tests/vault/vault.test.ts": {
+    "skysa/no-comments": {
+      "count": 4
+    }
+  },
+  "vitest.config.ts": {
+    "skysa/no-comments": {
+      "count": 13
+    }
+  }
+}

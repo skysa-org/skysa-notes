@@ -127,13 +127,17 @@ describe('the fill window', () => {
 		);
 		expect([...names].sort()).toEqual([
 			'PENDING_CREDENTIAL_ID',
+			'afterThis',
 			'createEmitter',
 			'createStore',
+			'setTimer',
+			'sleep',
 			'toBase64Url',
 		]);
 		expect([...walk([...names].map(clientModuleOf), client)].sort()).toEqual([
 			'dist/src/store/credentials.js',
 			'dist/src/store/emitter.js',
+			'dist/src/timers.js',
 		]);
 	});
 

@@ -248,9 +248,7 @@ const EditorBody = ({
 				if (by === 'mouse') ctx.get(editorViewCtx).focus();
 			});
 		},
-		// `get` is a fresh closure on every render and is read when the button is
-		// pressed, not when it is drawn.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- get is a fresh closure on every render, read when the button is pressed, not when it is drawn
 		[loading]
 	);
 

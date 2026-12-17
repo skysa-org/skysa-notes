@@ -514,8 +514,7 @@ const documentOf = (view: EditorView, gone: Readonly<Cell<boolean>>): SecretDocu
  */
 const widgetOf = (draw: () => HTMLElement): WidgetType => {
 	class Shown extends WidgetType {
-		// A method, as `WidgetType` declares it, not the function it calls.
-		// eslint-disable-next-line functional/prefer-tacit
+		// eslint-disable-next-line functional/prefer-tacit -- a method, as WidgetType declares it, not the function it calls
 		toDOM() {
 			return draw();
 		}

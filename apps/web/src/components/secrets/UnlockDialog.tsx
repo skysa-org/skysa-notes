@@ -199,7 +199,7 @@ const DeviceUnlockForm = ({
 		if (asked.current) return;
 		asked.current = true;
 		void attempt();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- asked once as the form is drawn; a later attempt is the button’s, not a change of what it closes over
 	}, []);
 	// A try that came to nothing is tried again, not unlocked as if for the first time.
 	const again = said.kind === 'unanswered' || said.kind === 'failed';

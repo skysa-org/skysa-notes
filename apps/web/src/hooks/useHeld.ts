@@ -43,12 +43,12 @@ export const useOnLeave = (
 ): void => {
 	useLayoutEffect(
 		() => (beforePaint ? leave : undefined),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- the leave of the render that entered key runs, not a later one, so leave is left out on purpose
 		[key, beforePaint]
 	);
 	useEffect(
 		() => (beforePaint ? undefined : leave),
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- the leave of the render that entered key runs, not a later one, so leave is left out on purpose
 		[key, beforePaint]
 	);
 };

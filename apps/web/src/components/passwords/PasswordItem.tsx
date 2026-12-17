@@ -528,8 +528,7 @@ export const PasswordItem = ({
 		return () => {
 			live.current = false;
 		};
-		// Once, as it is begun: a new item stays one until Done.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the item is begun: a new item stays one until Done
 	}, []);
 
 	// Opened as it is shown, and again where another device changed it. Not

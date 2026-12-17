@@ -117,8 +117,7 @@ const rich = async (body: string): Promise<Harness> => {
 	};
 };
 
-// The raw editor is a component, so it is drawn as the app draws it.
-// eslint-disable-next-line @typescript-eslint/require-await
+// eslint-disable-next-line @typescript-eslint/require-await -- async to share the Harness shape with the rich editor, whose mount awaits; the raw one draws at once
 const raw = async (body: string): Promise<Harness> => {
 	const onUserEdit = vi.fn();
 	const { container } = render(<RawEditor noteId="a" body={body} onUserEdit={onUserEdit} />);
@@ -483,7 +482,7 @@ const attachRich = async (body: string, host: AttachmentHost): Promise<Attaching
 	};
 };
 
-// eslint-disable-next-line @typescript-eslint/require-await
+// eslint-disable-next-line @typescript-eslint/require-await -- async to share the Attaching shape with the rich editor, whose mount awaits
 const attachRaw = async (body: string, host: AttachmentHost): Promise<Attaching> => {
 	const onUserEdit = vi.fn();
 	const { container, unmount } = render(

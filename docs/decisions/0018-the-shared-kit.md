@@ -263,6 +263,7 @@ The operator's seams do not change: `EntitlementProvider` with its gate, `checkC
    A database from its earlier builds is reset onto the kit's migrations rather than carried over (decided 2026-11-12), since it holds connections and nothing else; its [`self-hosting.md`](https://github.com/skysa-org/skysa-draw/blob/main/docs/self-hosting.md#a-database-from-010) says how, and what a reset costs.
    The kit's 1.1.0, a minor, has what the move found it lacked: two things draw's rehearsal needed, the conflict stamp exported (skysa-kit#14) and a device's own writer for the client's suites (skysa-kit#15); and two fixes to the build it took from this app, a plugin's name that named this app (skysa-kit#16) and a brand's description escaped twice in the page (skysa-kit#17).
    This app takes 1.1.0 in a pull request of its own: its suites' device passes this app's writer, since a note claims its id in its frontmatter, and an operator's brand description with an `&` in it is escaped once, not twice.
+   It took 1.2.0, which brings the lint rules record 0019 rests on, on 2026-12-17, every `@skysa/*` package together.
    Reviewing its records found three things its first copy from here had left unwired (skysa-draw#11); they are wired (skysa-draw#12), and what is left on that path is in its own issues.
 5. Memoriam depends on it, and has the entitlement seam, the gate, connect codes and the relay back without porting them.
    This step is done (2026-11-15), but for what came by copy, which skysa-kit#22 asks the kit to take.

@@ -34,8 +34,7 @@ export const inEditor = (target: EventTarget | null): boolean => {
 const refuse = (event: DragEvent): void => {
 	if (event.defaultPrevented || !carriesFiles(event) || inEditor(event.target)) return;
 	event.preventDefault();
-	// The browser reads the answer back off the event: there is nothing to return.
-	// eslint-disable-next-line functional/immutable-data
+	// eslint-disable-next-line functional/immutable-data -- the browser reads dropEffect back off the event, and there is nothing to return
 	if (event.dataTransfer !== null) event.dataTransfer.dropEffect = 'none';
 };
 

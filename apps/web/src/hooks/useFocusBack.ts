@@ -21,14 +21,12 @@ export const useFocusBack = (
 ): void => {
 	const [opener] = useState(() => document.activeElement);
 	useEffect(() => {
-		// Read now: what it names is on the page for as long as the dialog is.
 		const back = to?.current ?? opener;
 		return () => {
 			const now = document.activeElement;
 			if (onlyIfLost && now !== null && now !== document.body) return;
 			if (back instanceof HTMLElement && back.isConnected) back.focus();
 		};
-		// Mount and unmount only: the focus is given back once.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- mount and unmount only: the focus is given back once
 	}, []);
 };

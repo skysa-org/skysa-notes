@@ -86,13 +86,13 @@ const readBody = (
 	// A loop rather than the recursion used elsewhere: a body may run to
 	// thousands of lines, and each would be a frame. `parts` is written to as it
 	// goes, and nothing outside sees it until it is done.
-	// eslint-disable-next-line functional/no-loop-statements
+	// eslint-disable-next-line functional/no-loop-statements -- a loop, not recursion: a body may run to thousands of lines, and each would be a frame
 	for (;;) {
 		const line = lineAt(file, at.current);
 		const bytes = decodeBase64(line.text, false);
 		if (bytes === undefined) throw failure('a stanza body line is not canonical base64');
 		if (bytes.length > BYTES_PER_LINE) throw failure('a stanza body line is too long');
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- parts is local and filled as it goes; nothing outside sees it until it is done
 		parts.push(bytes);
 		at.current = line.next;
 		if (bytes.length < BYTES_PER_LINE) return { body: concatBytes(parts), next: at.current };
@@ -108,8 +108,7 @@ export const parseHeader = (
 	if (intro.text !== INTRO) throw failure('not an age-encryption.org/v1 file');
 	const stanzas: Stanza[] = [];
 	const at = cell(intro.next);
-	// A loop for the reason `readBody` gives: up to 1,024 stanzas.
-	// eslint-disable-next-line functional/no-loop-statements
+	// eslint-disable-next-line functional/no-loop-statements -- a loop for the reason readBody gives: up to 1,024 stanzas
 	while (!startsWith(file, at.current, FOOTER)) {
 		if (stanzas.length === MAX_STANZAS) throw failure('the header has over 1,024 stanzas');
 		const opening = lineAt(file, at.current);
@@ -119,7 +118,7 @@ export const parseHeader = (
 			throw failure('a stanza is malformed');
 		}
 		const { body, next } = readBody(file, opening.next);
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- stanzas is local and filled as it goes; nothing outside sees it until it is done
 		stanzas.push({ type, args: rest, body });
 		at.current = next;
 	}

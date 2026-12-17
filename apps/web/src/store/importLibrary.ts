@@ -221,7 +221,7 @@ const excluded = (path: string): 'system' | 'hidden-note' | 'hidden' | undefined
  * https://support.microsoft.com/en-us/office/restrictions-and-limitations-in-onedrive-and-sharepoint-64883a5d-228e-48f5-b3d2-eb39e07630fa
  * https://help.dropbox.com/organize/file-names
  */
-// eslint-disable-next-line no-control-regex
+// eslint-disable-next-line no-control-regex -- control characters are among what the providers refuse in a name
 const REFUSED = /["*:<>?\\|\u0000-\u001f\u007f]/g;
 
 /** Windows' device names, which OneDrive refuses whatever extension follows. */
@@ -437,11 +437,11 @@ export const readPicked = async (
 				throw new ImportTooLargeError('Too much to import');
 			// Written to as it goes: a folder of thousands of notes spread into a
 			// new array per file would copy the list once for each of them.
-			// eslint-disable-next-line functional/immutable-data
+			// eslint-disable-next-line functional/immutable-data -- written in place: a new array per file would copy the list once for each of thousands of notes
 			done.files.push(...one.files);
-			// eslint-disable-next-line functional/immutable-data
+			// eslint-disable-next-line functional/immutable-data -- written in place, as files is above
 			done.folders.push(...one.folders);
-			// eslint-disable-next-line functional/immutable-data
+			// eslint-disable-next-line functional/immutable-data -- written in place, as files is above
 			done.skipped.push(...one.skipped);
 			return done;
 		}, Promise.resolve(into));
@@ -859,7 +859,7 @@ const ownTitle = (note: ImportPlan['notes'][number], parsed: ParsedNoteFile): bo
 const readAll = async (notes: ImportPlan['notes']): Promise<ParsedNoteFile[]> => {
 	const read: ParsedNoteFile[] = [];
 	await eachInSlices(notes, (note) => {
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- filled in place slice by slice, and read by nothing until every slice is done
 		read.push(readNote(note));
 	});
 	return read;
@@ -891,7 +891,7 @@ const placeNotes = (
 			byFolder.set(folder, [path]);
 			return;
 		}
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- pushed in place: a notebook of a thousand notes copied once per note is half a million copies
 		siblings.push(path);
 	};
 	existing.filter(isLive).forEach((note) => {

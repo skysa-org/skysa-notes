@@ -438,7 +438,7 @@ export const FillLogins = ({
 				await open(source);
 			}, Promise.resolve());
 		})();
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the page’s hello is taken; open and db are those of that first draw by design
 	}, []);
 
 	// Locked, as a tab of the app locks, the window has done its part.

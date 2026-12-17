@@ -1,10 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { switchedOff } from '@skysa/eslint-config';
 import { describe, expect, it } from 'vitest';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
+const ROOT = join(SRC, '..', '..', '..');
+
+const CEILING = 19293;
 
 const LEFT: Readonly<Record<string, number>> = {
 	'components/account/AccountPanel.tsx': 1,
@@ -91,4 +95,92 @@ describe('effects outside the controlled hooks', () => {
 	it('live in the hooks the record names, and no other', () => {
 		expect(readdirSync(join(SRC, 'hooks')).sort()).toEqual(HOOKS);
 	});
+});
+
+const NOT_LINTED = new Set([
+	'.git',
+	'.claude',
+	'.wrangler',
+	'coverage',
+	'dev-dist',
+	'dist',
+	'node_modules',
+	'routeTree.gen.ts',
+	'worker-configuration.d.ts',
+]);
+const CODE = /\.[cm]?[jt]sx?$/u;
+
+const codeUnder = (dir: string): string[] =>
+	readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		if (NOT_LINTED.has(entry.name)) return [];
+		const path = join(dir, entry.name);
+		if (entry.isDirectory()) return codeUnder(path);
+		return entry.isFile() && CODE.test(entry.name) ? [path] : [];
+	});
+
+type Suppressions = Readonly<Record<string, Readonly<Record<string, Readonly<{ count: number }>>>>>;
+
+describe('the lint baseline', () => {
+	const suppressions = JSON.parse(
+		readFileSync(join(ROOT, 'eslint-suppressions.json'), 'utf8')
+	) as Suppressions;
+	const entries = Object.entries(suppressions).flatMap(([file, rules]) =>
+		Object.entries(rules).map(([rule, { count }]) => ({ file, rule, count }))
+	);
+
+	it('holds no timer: skysa/no-timers is fixed, never baselined', () => {
+		expect(entries.filter(({ rule }) => rule === 'skysa/no-timers')).toEqual([]);
+	});
+
+	it('baselines only skysa/no-comments and skysa/no-effects', () => {
+		expect([...new Set(entries.map(({ rule }) => rule))].sort()).toEqual([
+			'skysa/no-comments',
+			'skysa/no-effects',
+		]);
+	});
+
+	it('excuses the controlled modules by the allow list, not by the baseline', () => {
+		expect(
+			entries
+				.map(({ file }) => file)
+				.filter(
+					(file) =>
+						file.startsWith('apps/web/src/hooks/') ||
+						file === 'apps/web/src/lib/timers.ts'
+				)
+		).toEqual([]);
+	});
+
+	it('baselines an effect only in the files the record lists, once per imported name', () => {
+		const effects = Object.fromEntries(
+			entries
+				.filter(({ rule }) => rule === 'skysa/no-effects')
+				.map(({ file, count }) => [file.replace('apps/web/src/', ''), count])
+		);
+		expect(Object.keys(effects).sort()).toEqual(Object.keys(LEFT).sort());
+		expect(effects['fill/FillLogins.tsx']).toBe(2);
+	});
+
+	it('equals CEILING: after pnpm lint:prune, CEILING is lowered in the same change', () => {
+		expect(entries.reduce((total, { count }) => total + count, 0)).toBe(CEILING);
+	});
+
+	it('names both allow globs, exactly, in eslint.config.js', () => {
+		const config = readFileSync(join(ROOT, 'eslint.config.js'), 'utf8');
+		expect(config).toContain("allow: ['apps/web/src/hooks/**'],");
+		expect(config).toContain("allow: ['apps/web/src/lib/timers.ts'],");
+	});
+});
+
+describe('switching a skysa rule off', () => {
+	it('is done by no comment in any code file of the repository', () => {
+		const files = codeUnder(ROOT);
+		expect(files.map((file) => relative(ROOT, file))).toContain('eslint.config.js');
+		const found = files.flatMap((file) =>
+			switchedOff(readFileSync(file, 'utf8'), file).map(
+				(finding) => `${relative(ROOT, file)}:${finding}`
+			)
+		);
+		expect(found).toEqual([]);
+	}, 120_000);
 });

@@ -58,7 +58,7 @@ export const placeCards = (heights: readonly number[], width: number): Wall => {
 		// Never -1, which would write past the columns, should a height not be a number.
 		const shortest = Math.max(0, tops.indexOf(Math.min(...tops)));
 		const top = tops[shortest] ?? 0;
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- the foot of each column is written in place; a copy per card was a quarter of a million copies for a wall of seven hundred
 		tops[shortest] = top + height + CARD_GAP;
 		return { x: left + shortest * (cardWidth + CARD_GAP), y: top };
 	});

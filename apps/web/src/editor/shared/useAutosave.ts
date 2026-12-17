@@ -118,7 +118,7 @@ export const useAutosave = <T>({
 			failing: setFailing,
 			mounted: () => drawn.current,
 			again: () => {
-				// eslint-disable-next-line react-hooks/immutability
+				// eslint-disable-next-line react-hooks/immutability -- again is a ref assigned after render and called only when a failed save is tried again
 				again.current();
 			},
 		})

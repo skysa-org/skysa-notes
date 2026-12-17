@@ -1212,7 +1212,9 @@ The decision record is [`decisions/0016-dialogs.md`](decisions/0016-dialogs.md).
 
 Effects live in the named hooks in `apps/web/src/hooks/`, timers and deferrals (`nextTask` among them) in `apps/web/src/lib/timers.ts`, and a request a screen waits on is a `createRequest` store from `apps/web/src/lib/request.ts`; the only effects elsewhere are the ones listed by file and count in record 0019, which a test holds to that list.
 The latest-value ref is `useLastDrawn`, written after the draw so a cleanup reads the value being left; it is not swapped for the kit's `useLatest`, which a cleanup would read as the value being entered (record 0019, "Notes keeps its own latest ref").
-The decision record, with the kit's rules that will enforce it and the steps to turn them on, is [`decisions/0019-effects-and-timers-live-in-controlled-modules.md`](decisions/0019-effects-and-timers-live-in-controlled-modules.md).
+The kit's rules enforce it, on since 2026-12-17 with `@skysa/eslint-config` 1.2.0: `skysa/no-effects` and `skysa/no-timers` in `src`, with the hooks and `lib/timers.ts` as their allow lists, and `skysa/no-comments` in every code file; the comments and effects that were already there are a baseline, `eslint-suppressions.json`, that only shrinks, and `skysa/no-timers` has none.
+`setTimer`, `sleep` and `afterThis` are the kit's, re-exported from `lib/timers.ts`.
+The decision record, with the kit's rules and how they were turned on, is [`decisions/0019-effects-and-timers-live-in-controlled-modules.md`](decisions/0019-effects-and-timers-live-in-controlled-modules.md).
 
 <a id="editor"></a>
 ### Editor

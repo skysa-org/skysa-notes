@@ -5,6 +5,7 @@ dev-dist
 **/routeTree.gen.ts
 **/worker-configuration.d.ts
 LICENSE
+eslint-suppressions.json
 
 # Prose is hand-formatted; Prettier rewrites markdown tables into unreadable diffs.
 *.md

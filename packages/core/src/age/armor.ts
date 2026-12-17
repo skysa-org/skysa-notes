@@ -67,8 +67,7 @@ export const dearmor = (text: string): Uint8Array => {
 
 	const skipped = cell(0);
 	const first = cell(nextLine());
-	// A loop, as in age's reader: each blank line skipped is counted against 1 KiB.
-	// eslint-disable-next-line functional/no-loop-statements
+	// eslint-disable-next-line functional/no-loop-statements -- a loop, as in age’s reader: each blank line skipped is counted against 1 KiB
 	while (WHITESPACE.test(first.current)) {
 		skipped.current += first.current.length + 1;
 		if (skipped.current > MAX_WHITESPACE) throw failure('too much whitespace before the armor');
@@ -80,7 +79,7 @@ export const dearmor = (text: string): Uint8Array => {
 	// A loop for each line of base64: a file of a few megabytes is tens of
 	// thousands of them. `parts` is written to as it goes, and nothing outside
 	// sees it until it is done.
-	// eslint-disable-next-line functional/no-loop-statements
+	// eslint-disable-next-line functional/no-loop-statements -- a loop per line of base64: a file of a few megabytes is tens of thousands of them
 	for (;;) {
 		const line = nextLine();
 		if (line === END) return finish(parts);
@@ -88,7 +87,7 @@ export const dearmor = (text: string): Uint8Array => {
 		if (line.length > COLUMNS) throw failure('a line of the armor is too long');
 		const bytes = decodeBase64(line, true);
 		if (bytes === undefined) throw failure('a line of the armor is not canonical base64');
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- parts is local and filled as it goes; nothing outside sees it until it is done
 		parts.push(bytes);
 		if (bytes.length < BYTES_PER_LINE) return finishAfterShortLine(parts);
 	}

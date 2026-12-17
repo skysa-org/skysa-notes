@@ -71,15 +71,19 @@ What is expected of a change:
   the licence. Anything that reaches the shipped bundle must be MIT, Apache-2.0
   or ISC. Build- and test-time tools are held to a looser line — `docs/ARCHITECTURE.md`
   §13 records what is already in the tree and why — but say which it is.
-- **A doc comment says what the code promises, in one to five lines.** It sits on
-  the declaration it describes. History and reasoning go in `docs/ARCHITECTURE.md`,
+- **A doc comment says what the code promises, in one to five lines.** It is
+  `/** JSDoc */` on the exported declaration it describes, which is the only
+  comment `skysa/no-comments` lets stay, beside a tool directive with its reason
+  and a vendor documentation URL. History and reasoning go in `docs/ARCHITECTURE.md`,
   a record in `docs/decisions/` or the pull request, and the comment links them by
-  anchor (`docs/ARCHITECTURE.md#the-scratchpad`). Older comments run longer; shorten
-  one when you are changing what it describes.
+  anchor (`docs/ARCHITECTURE.md#the-scratchpad`). The comments already in the code
+  are a baseline, `eslint-suppressions.json`, that only shrinks: after
+  `pnpm lint:prune`, lower `CEILING` in `apps/web/tests/hardening.test.ts` in the
+  same change (record 0019).
 - **Docs are one sentence per line**, so a diff shows the sentence that changed.
 - **No `let`, no loops, no mutation** outside tests; the lint rules say so. The
-  few loops kept (a byte scan where recursion would go too deep) sit behind a
-  disable comment that says why. Each workaround has one helper: a value that
+  few loops kept (a byte scan where recursion would go too deep) sit behind an
+  `eslint-disable-next-line` that names the rule and gives its reason after ` -- `. Each workaround has one helper: a value that
   changes is a `cell()` from `@skysa/storage` (the kit's), a set
   of listeners is `createEmitter` or `createStore` (`@skysa/client`, the
   kit's), and the latest prop inside a callback is

@@ -1629,8 +1629,9 @@ describe("the gate's code, on an instance that asks for one", () => {
 });
 
 describe('the compact bar\u2019s source dropdown', () => {
+	const client = clientWith();
 	const Trigger = ({ sync }: { sync: ReturnType<typeof syncSaying> }) => {
-		const source = useShowingSource(undefined, clientWith(), sync);
+		const source = useShowingSource(undefined, client, sync);
 		return (
 			<p>
 				{source.name}
