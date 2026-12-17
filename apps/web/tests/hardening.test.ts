@@ -157,8 +157,10 @@ describe('the lint baseline', () => {
 				.filter(({ rule }) => rule === 'skysa/no-effects')
 				.map(({ file, count }) => [file.replace('apps/web/src/', ''), count])
 		);
-		expect(Object.keys(effects).sort()).toEqual(Object.keys(LEFT).sort());
-		expect(effects['fill/FillLogins.tsx']).toBe(2);
+		expect(effects).toEqual({
+			...Object.fromEntries(Object.keys(LEFT).map((file) => [file, 1])),
+			'fill/FillLogins.tsx': 2,
+		});
 	});
 
 	it('equals CEILING: after pnpm lint:prune, CEILING is lowered in the same change', () => {

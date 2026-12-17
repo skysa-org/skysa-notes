@@ -78,6 +78,7 @@ The raw editor is keyed by its note in `components/note/NoteBody.tsx`, as the ri
 - The kit's `@skysa/client` exports `setTimer(callback, ms) => cancel`, `sleep(ms) => Promise<void>`, `afterThis(callback)` (a microtask) and `useLatest(value) => getter`, imported as `import { setTimer, sleep, afterThis, useLatest } from '@skysa/client'`; they are not the platform's timers, so no allow-list entry is needed to import them.
 - The kit exports `switchedOff(code, filename)`, which lists, as `line:column message`, each comment in `code` that switches a `skysa/` rule off or is a blanket disable, read with inline config ignored. It fails closed: a file it cannot parse, or one no configuration matches (one under `node_modules`, or of another language), is a finding of its own, so a caller walks code files only.
 - The baseline is ESLint's bulk suppressions (`eslint-suppressions.json`), per file and rule; a file that gains one more violation reports all of its own, so fewer is better.
+  The suppressions file counts per rule and file, not per message, so a comment traded for a directive that switches a `skysa/` rule off in a baselined file passes `pnpm lint`; the `switchedOff` check in the hardening test (step 8) is what refuses it, and must stay.
   Because `no-effects` reports per imported name, the suppressions file cannot hold a file to its number of calls; the hardening test (step 8) counts them itself.
   `pnpm lint` fails on a suppression that no longer occurs (ESLint exits 2 and names `--prune-suppressions`), so the baseline only shrinks.
 
@@ -106,7 +107,7 @@ Done on 2026-12-17, once `@skysa/eslint-config` 1.2.0 was released from a tag on
    	},
    ```
 
-   No `comments.directives` are needed: the directive-like comments are `eslint-disable` lines for the react-hooks, functional, `no-control-regex` and typescript-eslint rules and one `@ts-nocheck`, all within the built-in allowances, and generated files are already in `ignores`.
+   No `comments.directives` are needed: the directive-like comments are `eslint-disable` lines for the react-hooks, functional, `no-control-regex`, `no-restricted-syntax` and typescript-eslint rules and `@ts-expect-error` lines with their reasons, all within the built-in allowances; the one `@ts-nocheck` is in a generated file already in `ignores`.
    The 46 `eslint-disable` lines that named a rule and gave no reason each carry one after ` -- ` now; where a comment above said why, it became the reason and went.
 3. In `eslint.config.js`, one more entry in `blocks`, next to the `lib/` block, so the controlled hooks cannot grow app knowledge (it landed with the rest; as written it also carries `NO_USE_LATEST`, step 4):
 
