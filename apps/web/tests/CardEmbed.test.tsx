@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { CardEmbed, CardHost } from '../src/components/scratchpad/CardEmbed.js';
@@ -178,6 +178,56 @@ describe('a picture on a card', () => {
 		expect(roomOf(picture())).toEqual({ width: '4000px', ratio: '4000 / 3000' });
 	});
 
+	it('stays not coming while it is asked for again', async () => {
+		const { host, asked, change } = fakeHost();
+		drawBay(host);
+		await waitFor(() => {
+			expect(asked).toHaveLength(1);
+		});
+		asked[0]?.answer({ state: 'offline' });
+		await waitFor(() => {
+			expect(roomOf(picture())).toBeUndefined();
+		});
+
+		change();
+		await waitFor(() => {
+			expect(asked).toHaveLength(2);
+		});
+
+		expect(roomOf(picture())).toBeUndefined();
+	});
+
+	it('lets its thumb go with the card, and one that came too late at once', async () => {
+		const { host, asked, change } = fakeHost();
+		const released: string[] = [];
+		const ready = (url: string): Shown => ({
+			state: 'ready',
+			url,
+			release: () => {
+				released.push(url);
+			},
+		});
+		const drawn = drawBay(host);
+		await waitFor(() => {
+			expect(asked).toHaveLength(1);
+		});
+		change();
+		await waitFor(() => {
+			expect(asked).toHaveLength(2);
+		});
+		expect(asked[0]?.options.signal.aborted).toBe(true);
+		asked[1]?.answer(ready('blob:second'));
+		await screen.findByRole('img', { name: 'The bay' });
+		asked[0]?.answer(ready('blob:first'));
+		await waitFor(() => {
+			expect(released).toEqual(['blob:first']);
+		});
+
+		drawn.unmount();
+
+		expect(released).toEqual(['blob:first', 'blob:second']);
+	});
+
 	it('keeps its room whatever an ask it has stopped waiting on says', async () => {
 		const { host, asked, change } = fakeHost();
 		drawBay(host);
@@ -239,6 +289,77 @@ describe('a picture on a card', () => {
 		drawBay(fakeHost().host, 'bay-1a2b3c4d.jpg', note);
 
 		expect(roomOf(picture())).toEqual({ width: '4000px', ratio: '4000 / 3000' });
+	});
+
+	it('keeps its picture and its room when its note is renamed while drawn', async () => {
+		const before = `c1\u0000notes/${crypto.randomUUID()}.md`;
+		const after = `c1\u0000notes/${crypto.randomUUID()}.md`;
+		const { host, asked, sizes } = fakeHost();
+		const released: string[] = [];
+		const bay = (note: string) => (
+			<CardHost.Provider value={{ host, note }}>
+				<CardEmbed
+					embed={{ kind: 'image', src: 'bay-1a2b3c4d.jpg', alt: 'The bay' }}
+					words="The bay"
+				/>
+			</CardHost.Provider>
+		);
+		const drawn = render(bay(before));
+		await waitFor(() => {
+			expect(asked).toHaveLength(1);
+		});
+		sizes[0]?.({ width: 400, height: 300 });
+		asked[0]?.answer({
+			state: 'ready',
+			url: 'blob:bay',
+			release: () => {
+				released.push('blob:bay');
+			},
+			width: 400,
+			height: 300,
+		});
+		await screen.findByRole('img', { name: 'The bay' });
+		expect(roomOf(picture())).toEqual({ width: '400px', ratio: '400 / 300' });
+
+		drawn.rerender(bay(after));
+
+		expect(screen.getByRole('img', { name: 'The bay' }).getAttribute('src')).toBe('blob:bay');
+		expect(roomOf(picture())).toEqual({ width: '400px', ratio: '400 / 300' });
+		expect(released).toEqual([]);
+		expect(asked).toHaveLength(1);
+		expect(sizes).toHaveLength(1);
+		drawn.unmount();
+
+		drawBay(fakeHost().host, 'bay-1a2b3c4d.jpg', after);
+
+		expect(roomOf(picture())).toEqual({ width: '400px', ratio: '400 / 300' });
+	});
+
+	it('does not remember the size of the picture before as the size of the one now', async () => {
+		const note = `c1\u0000notes/${crypto.randomUUID()}.md`;
+		const { host, sizes } = fakeHost();
+		const card = (src: string) => (
+			<CardHost.Provider value={{ host, note }}>
+				<CardEmbed embed={{ kind: 'image', src, alt: 'The bay' }} words="The bay" />
+			</CardHost.Provider>
+		);
+		const drawn = render(card('old.jpg'));
+		await waitFor(() => {
+			expect(sizes).toHaveLength(1);
+		});
+		drawn.rerender(card('new.jpg'));
+		await waitFor(() => {
+			expect(sizes).toHaveLength(2);
+		});
+		await act(async () => {
+			sizes[0]?.({ width: 100, height: 100 });
+			await Promise.resolve();
+		});
+		drawn.unmount();
+
+		drawBay(fakeHost().host, 'new.jpg', note);
+
+		expect(roomOf(picture())).toBe('tallest');
 	});
 
 	it('takes no room for an SVG, which comes as it is', async () => {

@@ -3,6 +3,7 @@ import { cell, parentPath, ROOT } from '@skysa/storage';
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { useDocumentTitle } from '../../hooks/useDocumentTitle.js';
 import { type ConnectedSource, showConnection } from '../../store/connection.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord, SyncStateRecord } from '../../store/db.js';
@@ -526,10 +527,7 @@ export const useOpenPlace = ({
 		APP_NAME,
 		folder
 	);
-	useEffect(() => {
-		// eslint-disable-next-line functional/immutable-data -- the page's title is set by assigning to it
-		document.title = title;
-	}, [title]);
+	useDocumentTitle(title);
 
 	useRememberOpen({
 		connectionId: settled ? activeConnection : undefined,

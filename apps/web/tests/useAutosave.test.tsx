@@ -90,6 +90,46 @@ describe('useAutosave', () => {
 		expect(save).toHaveBeenCalledExactlyOnceWith('edit to note a');
 	});
 
+	it('flushes a pending edit with the save of the note it was made in', () => {
+		const forA = vi.fn();
+		const forB = vi.fn();
+		const { result, rerender } = renderHook(
+			({ key, save }: { key: string; save: (body: string) => void }) =>
+				useAutosave({ key, save, delayMs: 2000 }),
+			{ initialProps: { key: 'note-a', save: forA } }
+		);
+
+		act(() => {
+			result.current.change('edit to note a');
+		});
+		rerender({ key: 'note-b', save: forB });
+		act(() => {
+			vi.advanceTimersByTime(2000);
+		});
+
+		expect(forA).toHaveBeenCalledExactlyOnceWith('edit to note a');
+		expect(forB).not.toHaveBeenCalled();
+	});
+
+	it("writes what a note held under that note, with that note's save, as another takes over", async () => {
+		const forA = vi.fn((_body: string): Promise<void> => Promise.reject(new Error('offline')));
+		const forB = vi.fn((_body: string): Promise<void> => Promise.resolve());
+		const { result, rerender } = renderHook(
+			({ key, save }: { key: string; save: (body: string) => Promise<void> }) =>
+				useAutosave({ key, save, delayMs: 2000 }),
+			{ initialProps: { key: 'note-a', save: forA } }
+		);
+
+		act(() => {
+			result.current.change('text of a');
+		});
+		rerender({ key: 'note-b', save: forB });
+
+		expect(forA).toHaveBeenCalledExactlyOnceWith('text of a');
+		expect(forB).not.toHaveBeenCalled();
+		await expect(act(() => result.current.settle())).resolves.toEqual(['note-a']);
+	});
+
 	it('flushes on unmount, so closing the editor cannot strand an edit', () => {
 		const save = vi.fn();
 		const { result, unmount } = renderHook(() =>
@@ -755,5 +795,53 @@ describe('useAutosave, across sittings', () => {
 
 		expect(save.mock.calls.slice(-2)).toEqual([['a + two'], ['a + one', { displaced: true }]]);
 		expect(result.current.failing).toBe(false);
+	});
+});
+
+describe('useAutosave, under StrictMode', () => {
+	it('still tries a failed write again by itself after the double mount', async () => {
+		const save = vi
+			.fn<(value: string) => Promise<void>>()
+			.mockRejectedValueOnce(new Error('no'))
+			.mockResolvedValue(undefined);
+		const { result } = renderHook(() => useAutosave({ key: 'a', save, delayMs: 2000 }), {
+			reactStrictMode: true,
+		});
+
+		act(() => {
+			result.current.change('only');
+		});
+		await pass(2000);
+		expect(result.current.failing).toBe(true);
+
+		await pass(AUTOSAVE_RETRY_MS);
+		expect(save.mock.calls).toEqual([['only'], ['only']]);
+		expect(result.current.failing).toBe(false);
+	});
+
+	it('flushes on pagehide once, and stops listening when the editor goes', () => {
+		const save = vi.fn();
+		const { result, unmount } = renderHook(
+			() => useAutosave({ key: 'a', save, delayMs: 2000 }),
+			{ reactStrictMode: true }
+		);
+
+		act(() => {
+			result.current.change('typed');
+		});
+		act(() => {
+			window.dispatchEvent(new Event('pagehide'));
+		});
+		expect(save).toHaveBeenCalledExactlyOnceWith('typed');
+
+		unmount();
+		act(() => {
+			result.current.change('after');
+		});
+		save.mockClear();
+		act(() => {
+			window.dispatchEvent(new Event('pagehide'));
+		});
+		expect(save).not.toHaveBeenCalled();
 	});
 });

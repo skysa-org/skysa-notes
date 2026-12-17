@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { flushSync } from 'react-dom';
 
 import { t } from '../../i18n/t.js';
 
@@ -74,17 +75,6 @@ export interface GroupCellsProps {
  */
 export const GroupCells = ({ numbers, groups, typedIn, onChange }: GroupCellsProps) => {
 	const fields = useRef<(HTMLInputElement | null)[]>([]);
-	// The cell to go on to, once what was typed is drawn: its own words
-	// selected, to be typed over, unless what was typed went on into them.
-	const going = useRef<Readonly<{ at: number; over: boolean }> | undefined>(undefined);
-	useLayoutEffect(() => {
-		const to = going.current;
-		going.current = undefined;
-		const field = to === undefined ? null : fields.current[to.at];
-		if (to === undefined || field === null || field === undefined) return;
-		field.focus();
-		field.setSelectionRange(to.over ? 0 : field.value.length, field.value.length);
-	});
 	return (
 		<div className="recovery-cells">
 			{groups.map((group, at) => {
@@ -106,13 +96,21 @@ export const GroupCells = ({ numbers, groups, typedIn, onChange }: GroupCellsPro
 							value={group}
 							onChange={(event) => {
 								const next = typedIn(groups, at, event.target.value);
-								if (next.focus !== at) {
-									going.current = {
-										at: next.focus,
-										over: next.groups[next.focus] === groups[next.focus],
-									};
+								if (next.focus === at) {
+									onChange(next.groups);
+									return;
 								}
-								onChange(next.groups);
+								const over = next.groups[next.focus] === groups[next.focus];
+								flushSync(() => {
+									onChange(next.groups);
+								});
+								const field = fields.current[next.focus];
+								if (field === null || field === undefined) return;
+								field.focus();
+								field.setSelectionRange(
+									over ? 0 : field.value.length,
+									field.value.length
+								);
 							}}
 							onKeyDown={(event) => {
 								// Back over an empty cell, to the end of the one before it.

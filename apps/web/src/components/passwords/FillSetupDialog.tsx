@@ -1,6 +1,8 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { bookmarkletUrl } from '../../fill/bookmarklet.js';
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
 import { copyText } from '../clipboard/systemClipboard.js';
 import { Dialog } from '../ui/Dialog.js';
@@ -35,26 +37,25 @@ type Said = 'nothing' | 'copied' | 'notCopied' | 'pressed';
 /** The link, made by hand: React will not write a `javascript:` address. */
 const useBookmarkletLink = (address: string, name: string, onPressed: () => void) => {
 	const holder = useRef<HTMLSpanElement>(null);
-	const pressed = useRef(onPressed);
-	useLayoutEffect(() => {
-		pressed.current = onPressed;
-	});
-	useLayoutEffect(() => {
-		const at = holder.current;
-		if (at === null) return undefined;
-		const link = document.createElement('a');
-		link.setAttribute('href', address);
-		link.className = 'fill-bookmarklet';
-		link.textContent = name;
-		link.addEventListener('click', (event) => {
-			event.preventDefault();
-			pressed.current();
-		});
-		at.replaceChildren(link);
-		return () => {
-			at.replaceChildren();
-		};
-	}, [address, name]);
+	const pressed = useLatestBeforePaint(onPressed);
+	useOnElement(
+		holder,
+		(at) => {
+			const link = document.createElement('a');
+			link.setAttribute('href', address);
+			link.className = 'fill-bookmarklet';
+			link.textContent = name;
+			link.addEventListener('click', (event) => {
+				event.preventDefault();
+				pressed.current();
+			});
+			at.replaceChildren(link);
+			return () => {
+				at.replaceChildren();
+			};
+		},
+		{ keys: [address, name], beforePaint: true }
+	);
 	return holder;
 };
 

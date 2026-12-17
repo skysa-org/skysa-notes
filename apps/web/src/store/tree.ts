@@ -59,7 +59,7 @@ export const buildFolderTree = (input: BuildFolderTreeInput): FolderNode[] => {
 		const parent = parentPath(path);
 		const siblings = groups.get(parent);
 		if (siblings === undefined) return groups.set(parent, [path]);
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- a group is a local array in the map being built; a copy per note would be quadratic
 		siblings.push(path);
 		return groups;
 	}, new Map<string, string[]>());
@@ -166,7 +166,7 @@ export const byParent = <T extends Readonly<{ path: string }>>(
 		const folder = parentPath(note.path);
 		const group = groups.get(folder);
 		if (group === undefined) return groups.set(folder, [note]);
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- a group is a local array in the map being built; a copy per note would be quadratic
 		group.push(note);
 		return groups;
 	}, new Map<string, T[]>());

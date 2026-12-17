@@ -78,6 +78,13 @@ const CLIENT_BELOW_SYNC = (also = []) => ({
 		'the kit’s client holds the sync layer: below it, take only its emitter and store (and in the store, the credentials’ table).',
 });
 
+const NO_USE_LATEST = {
+	name: '@skysa/client',
+	importNames: ['useLatest'],
+	message:
+		'use useLastDrawn from apps/web/src/hooks/useLastDrawn.ts: a cleanup reads the value being left, which autosave’s flush on leave needs (docs/decisions/0019, "Notes keeps its own latest ref").',
+};
+
 /**
  * Words the user reads, written straight into JSX: a sentence there is one no
  * translation can reach. They come from the catalog, `t()` in
@@ -150,6 +157,19 @@ export default skysa({
 	// Handed in rather than detected; keep in sync with apps/web's react dependency.
 	react: { files: ['apps/web/**/*.{ts,tsx}'], version: '19.3.0' },
 	syntax: SYNTAX,
+	hardening: {
+		effects: {
+			allow: ['apps/web/src/hooks/**'],
+			hint: 'Use a hook from apps/web/src/hooks/ (useHeld, useSubscription, useOnLeave, useDomEvent, useOnElement, useFocusOn, useFocusBack, useEditorSync, useTimeout, useTimer, useLastDrawn), or a createRequest store from apps/web/src/lib/request.ts for something a screen waits on.',
+		},
+		timers: {
+			allow: ['apps/web/src/lib/timers.ts'],
+			hint: 'Use setTimer, every, sleep, afterThis, nextTask, nextFrame or whenIdle from apps/web/src/lib/timers.ts, or useTimer in a component.',
+		},
+		comments: {
+			hint: 'Say why in docs/ARCHITECTURE.md or a record in docs/decisions/; only /** JSDoc */ on an export stays in code.',
+		},
+	},
 	blocks: [
 		// ---- The app's words ------------------------------------------------
 
@@ -260,6 +280,10 @@ export default skysa({
 		},
 
 		{
+			files: ['apps/web/**/*.{ts,tsx}'],
+			rules: { 'no-restricted-imports': ['error', { paths: [NO_USE_LATEST] }] },
+		},
+		{
 			// The web app's lower layers. The store is the data layer: Dexie
 			// tables and the hooks that read them. The sync layer drives the
 			// engine against that store. Neither may import the UI or anything
@@ -270,7 +294,10 @@ export default skysa({
 				'no-restricted-imports': [
 					'error',
 					{
-						paths: [CLIENT_BELOW_SYNC(['CredentialRecord', 'PENDING_CREDENTIAL_ID'])],
+						paths: [
+							CLIENT_BELOW_SYNC(['CredentialRecord', 'PENDING_CREDENTIAL_ID']),
+							NO_USE_LATEST,
+						],
 						patterns: [STORE_LAYER],
 					},
 				],
@@ -278,7 +305,12 @@ export default skysa({
 		},
 		{
 			files: ['apps/web/src/sync/**/*.{ts,tsx}'],
-			rules: { 'no-restricted-imports': ['error', { patterns: [SYNC_LAYER] }] },
+			rules: {
+				'no-restricted-imports': [
+					'error',
+					{ paths: [NO_USE_LATEST], patterns: [SYNC_LAYER] },
+				],
+			},
 		},
 		{
 			// The bottom layer: plain browser helpers, for anything above to use.
@@ -287,7 +319,10 @@ export default skysa({
 				'no-restricted-imports': [
 					'error',
 					{
-						paths: [CLIENT_BELOW_SYNC()],
+						paths: [
+							CLIENT_BELOW_SYNC(['afterThis', 'setTimer', 'sleep']),
+							NO_USE_LATEST,
+						],
 						patterns: [
 							NOT_ABOVE(
 								[
@@ -310,6 +345,35 @@ export default skysa({
 				],
 			},
 		},
+		{
+			files: ['apps/web/src/hooks/**/*.{ts,tsx}'],
+			rules: {
+				'no-restricted-imports': [
+					'error',
+					{
+						paths: [CLIENT_BELOW_SYNC(), NO_USE_LATEST],
+						patterns: [
+							NOT_ABOVE(
+								[
+									'components',
+									'editor',
+									'store',
+									'routes',
+									'sync',
+									'secrets',
+									'fill',
+									'share',
+									'install',
+									'pictures',
+									'commands',
+								],
+								'hooks/ sits on lib/ alone: it imports nothing else of the app.'
+							),
+						],
+					},
+				],
+			},
+		},
 
 		{
 			// The editors are views over a note's markdown (CLAUDE.md): they may use
@@ -320,7 +384,7 @@ export default skysa({
 				'no-restricted-imports': [
 					'error',
 					{
-						paths: [CLIENT_BELOW_SYNC()],
+						paths: [CLIENT_BELOW_SYNC(), NO_USE_LATEST],
 						patterns: [
 							NOT_ABOVE(
 								['routes', 'sync'],
@@ -339,7 +403,7 @@ export default skysa({
 				'no-restricted-imports': [
 					'error',
 					{
-						paths: [CLIENT_BELOW_SYNC()],
+						paths: [CLIENT_BELOW_SYNC(), NO_USE_LATEST],
 						patterns: [
 							NOT_ABOVE(
 								['routes', 'sync'],

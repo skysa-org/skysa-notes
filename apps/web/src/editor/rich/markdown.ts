@@ -173,8 +173,7 @@ const blankLinesBetween = (
 	if (left.type === 'list') listMarkers.set(left, state.bulletLastUsed);
 	const before = siblings.slice(0, at + 1).findLast(real);
 	if (right.type === 'list' && before?.type === 'list') {
-		// The writer's own state, which is what there is to tell it with.
-		// eslint-disable-next-line functional/immutable-data
+		// eslint-disable-next-line functional/immutable-data -- the writer’s own state is the only way to tell it which bullet the next list uses
 		state.bulletLastUsed = listMarkers.get(before);
 	}
 	if (before === undefined || !siblings.slice(at + 1).some(real)) return -1;

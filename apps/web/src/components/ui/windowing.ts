@@ -1,5 +1,8 @@
 import { cell } from '@skysa/storage';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+
+import { useOnLeave } from '../../hooks/useHeld.js';
+import { useTimer } from '../../hooks/useTimer.js';
 
 /**
  * Drawing only what is near the screen, for a list too long to draw whole on a
@@ -224,12 +227,9 @@ export const useHeights = ({ stamped = false }: { stamped?: boolean } = {}) => {
 					}),
 		[stamped]
 	);
-	useEffect(
-		() => () => {
-			observer?.disconnect();
-		},
-		[observer]
-	);
+	useOnLeave(observer, () => {
+		observer?.disconnect();
+	});
 	const measure = useCallback(
 		(element: HTMLElement | null) => {
 			if (element === null || observer === undefined) return undefined;
@@ -241,23 +241,6 @@ export const useHeights = ({ stamped = false }: { stamped?: boolean } = {}) => {
 		[observer]
 	);
 	return { ...measured, measure };
-};
-
-/**
- * Run `run` once the page has nothing else to do, or soon where the browser
- * cannot say (Safari has no `requestIdleCallback`); and the way not to.
- */
-export const whenIdle = (run: () => void): (() => void) => {
-	if (typeof requestIdleCallback === 'function') {
-		const id = requestIdleCallback(run, { timeout: 2000 });
-		return () => {
-			cancelIdleCallback(id);
-		};
-	}
-	const id = setTimeout(run, 50);
-	return () => {
-		clearTimeout(id);
-	};
 };
 
 /** A ref that observes its element's height (`useHeights`). */
@@ -273,27 +256,23 @@ export type Measure = (element: HTMLElement | null) => (() => void) | undefined;
  */
 export const useFocusedItem = () => {
 	const [focusedId, setFocusedId] = useState<string>();
-	const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
-	const focusIn = useCallback((id: string) => {
-		clearTimeout(settling.current);
-		setFocusedId(id);
-	}, []);
+	const settling = useTimer();
+	const focusIn = useCallback(
+		(id: string) => {
+			settling.cancel();
+			setFocusedId(id);
+		},
+		[settling]
+	);
 	const focusOut = useCallback(() => {
-		clearTimeout(settling.current);
-		settling.current = setTimeout(() => {
+		settling.arm(() => {
 			// The window lost the focus, not the item, which still holds it: the
 			// browser gives it back to the same element on return, so it stays.
 			const active = document.activeElement;
 			if (!document.hasFocus() && active !== null && active !== document.body) return;
 			setFocusedId(undefined);
 		}, 0);
-	}, []);
-	useEffect(
-		() => () => {
-			clearTimeout(settling.current);
-		},
-		[]
-	);
+	}, [settling]);
 	return { focusedId, focusIn, focusOut };
 };
 

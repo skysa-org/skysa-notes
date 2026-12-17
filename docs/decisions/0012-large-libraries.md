@@ -38,7 +38,7 @@ So a long list draws only what is near the screen (`components/ui/windowing.ts`)
     A few seconds after the scratchpad is opened, each card is placed by its own height and stays there.
     It costs what drawing every card once did, but after the scratchpad is shown, not before it.
     It starts only once a card has been measured on either wall (the rest can lie wholly under pinned cards that fill the screen), so cards that cannot be measured, as in a test, are not drawn for it.
-  - **The guesses are worked out a slice at a time (2026-10-08), from the top down,** 8 ms each (`SLICE_MS`), with the thread handed back between them (`handBack`).
+  - **The guesses are worked out a slice at a time (2026-10-08), from the top down,** 8 ms each (`SLICE_MS`), with the thread handed back between them (`nextTask`, in `lib/timers.ts`).
     The wall is placed as far as they have gone: a card's place hangs on every card above it, so a card not guessed yet is neither placed nor drawn, and nor is any card after it.
     A guess reads the card's text.
     On a first look at 600 cards, every one was read in the task that drew the scratchpad: 381 ms on an emulated phone.

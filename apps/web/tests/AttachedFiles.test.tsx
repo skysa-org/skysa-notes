@@ -4,7 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AttachedFiles, sizeOf } from '../src/components/attachments/AttachedFiles.js';
 import { notebookMenuItems } from '../src/components/sidebar/NotebookMenu.js';
-import { LOCAL_CONNECTION_ID, type NotesDatabase } from '../src/store/db.js';
+import { ACTIVE_CONNECTION_KEY, LOCAL_CONNECTION_ID, type NotesDatabase } from '../src/store/db.js';
+import { useActiveConnectionId } from '../src/store/hooks.js';
 import { createNote } from '../src/store/notes.js';
 import { over } from './support/database.js';
 import { freshDatabase } from './support/db.js';
@@ -165,6 +166,53 @@ describe('Attached files', () => {
 		).toBeDefined();
 		expect(loose.getByText('Not in any note')).toBeDefined();
 		expect(loose.queryByRole('button', { name: /Delete/ })).toBeNull();
+	});
+
+	it('stays on the source it was opened on when the source showing changes', async () => {
+		const db = freshDatabase();
+		await db.syncState.put({ connectionId: 'drop', clientId: 'client' });
+		await db.prefs.put({ key: ACTIVE_CONNECTION_KEY, value: LOCAL_CONNECTION_ID });
+		await file(db, 'loose', 'Trip/old-map.pdf', 3000);
+		await db.files.put({
+			connectionId: 'drop',
+			id: 'loose',
+			path: 'Trip/old-map.pdf',
+			size: 3000,
+		});
+		await db.files.put({
+			connectionId: 'drop',
+			id: 'other',
+			path: 'Trip/drop-only.pdf',
+			size: 10,
+		});
+		const Showing = () => <output>{`showing ${useActiveConnectionId() ?? ''}`}</output>;
+		render(
+			<>
+				<Showing />
+				<AttachedFiles name="Trip" path="Trip" onClose={vi.fn()} />
+			</>,
+			over(db)
+		);
+		const user = userEvent.setup();
+
+		const loose = await rowOf('old-map.pdf');
+		await user.click(await loose.findByRole('button', { name: 'Delete old-map.pdf' }));
+		await db.prefs.put({ key: ACTIVE_CONNECTION_KEY, value: 'drop' });
+		await screen.findByText('showing drop');
+		expect(screen.queryByText('drop-only.pdf')).toBeNull();
+
+		await user.click(
+			within(loose.getByRole('group', { name: 'Delete old-map.pdf' })).getByRole('button', {
+				name: 'Delete',
+			})
+		);
+
+		await waitFor(() => {
+			expect(screen.queryByText('old-map.pdf')).toBeNull();
+		});
+		expect(await db.files.get([LOCAL_CONNECTION_ID, 'loose'])).toBeUndefined();
+		expect(await db.files.get(['drop', 'loose'])).toBeDefined();
+		expect(screen.queryByText('drop-only.pdf')).toBeNull();
 	});
 
 	it('closes on Close and on Escape', async () => {

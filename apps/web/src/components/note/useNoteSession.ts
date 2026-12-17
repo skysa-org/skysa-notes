@@ -1,8 +1,9 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback } from 'react';
 
 import type { SaveContext } from '../../editor/shared/autosaveQueue.js';
 import { useAutosave } from '../../editor/shared/useAutosave.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useSubscription } from '../../hooks/useHeld.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { t } from '../../i18n/t.js';
 import { useDb } from '../../store/database.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
@@ -72,7 +73,7 @@ export const useNoteSession = ({
 
 	// The note as last shown. An edit carries it: a copy of the edit is written
 	// from it, and a note a sync deleted is brought back as it.
-	const shownRef = useLatest(note);
+	const shownRef = useLastDrawn(note);
 
 	const save = useCallback(
 		({ body, origin, note: typedInto }: Edit, context?: SaveContext) => {
@@ -111,7 +112,7 @@ export const useNoteSession = ({
 	const { change, flush, settle, rebased, overtaken, forget } = autosave;
 	// A newer build in another tab closes this one's database; what is held
 	// here goes in first.
-	useEffect(() => beforeClosing(settle), [settle]);
+	useSubscription(beforeClosing, settle);
 
 	// A note the rich editor could not represent, held in raw mode until the
 	// user has changed it and asks for the rich editor again.

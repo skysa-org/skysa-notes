@@ -2,6 +2,7 @@ import { createEmitter } from '@skysa/client';
 import { pageSite, type Site } from '@skysa/core';
 import { cell } from '@skysa/storage';
 
+import { setTimer as setCancellableTimer } from '../lib/timers.js';
 import {
 	BOOKMARKLET_REVISION,
 	FILL_MESSAGE,
@@ -78,7 +79,7 @@ export interface ChannelOptions {
 }
 
 export const openChannel = (win: ChannelWindow, options: ChannelOptions = {}): FillChannel => {
-	const { slowMs = SLOW_MS, setTimer = setTimeout } = options;
+	const { slowMs = SLOW_MS, setTimer = setCancellableTimer } = options;
 	const changes = createEmitter();
 	const at = cell<ChannelState>(
 		win.opener === null ? { state: 'alone' } : { state: 'waiting', slow: false }

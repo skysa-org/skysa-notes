@@ -16,7 +16,7 @@ import { ShellProvider } from '../components/shell/context.js';
 import { ErrorScreen } from '../components/shell/ErrorScreen.js';
 import { Sidebar } from '../components/sidebar/Sidebar.js';
 import { NoticesProvider, useNotices } from '../components/ui/notices.js';
-import { useLatest } from '../hooks/useLatest.js';
+import { useLastDrawn } from '../hooks/useLastDrawn.js';
 import { t } from '../i18n/t.js';
 import { TakeShare } from '../share/TakeShare.js';
 import { useDb } from '../store/database.js';
@@ -131,7 +131,7 @@ const Home = () => {
 	// Read by a continuation that finishes after the user may have moved on.
 	/** The note pane, which deletes a note from the list's menu as from its own. */
 	const noteView = useRef<NoteViewHandle>(null);
-	const noteIdRef = useLatest(noteId);
+	const noteIdRef = useLastDrawn(noteId);
 
 	/**
 	 * What a search result calls the source it is in. Said only when there is

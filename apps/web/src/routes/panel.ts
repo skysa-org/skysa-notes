@@ -1,9 +1,10 @@
 import { type RouterHistory, useRouter, useRouterState } from '@tanstack/react-router';
-import { type CSSProperties, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { type CSSProperties, useCallback, useState } from 'react';
 
 import { COMPACT, useMediaQuery } from '../components/ui/layout.js';
-import { useEscapeKey } from '../components/ui/useEscapeKey.js';
-import { usePressAway } from '../components/ui/usePressAway.js';
+import { useEscapeKey } from '../hooks/useEscapeKey.js';
+import { useLatestBeforePaint } from '../hooks/useLastDrawn.js';
+import { usePressAway } from '../hooks/usePressAway.js';
 
 /**
  * The compact window's dropdowns as the history holds them: which pane is
@@ -22,6 +23,10 @@ export const PANES: readonly Pane[] = ['sources', 'notebooks', 'notes'];
  * left and right edges: the strip a panel opens out of and shuts back into.
  * The bar and the shell under it are both the frame's width, so the same
  * numbers mark the same strip across the top of the panel.
+ *
+ * Where there is no notes trigger, the notes open out of the notebooks': in
+ * the scratchpad, whose trigger is the notebook's saying "Scratchpad", and in
+ * the passwords with no item open.
  */
 export type Origins = Readonly<Record<Pane, Readonly<{ left: number; right: number }>>>;
 
@@ -170,19 +175,16 @@ const usePanel = (compact: boolean) => {
 		from: null,
 	});
 	if (shown.panel !== panel) setShown({ panel, from: panel === null ? null : shown.panel });
-	const latest = useRef({ compact, rest });
-	useLayoutEffect(() => {
-		latest.current = { compact, rest };
-	});
+	const latestRef = useLatestBeforePaint({ compact, rest });
 	/** Open a pane, or shut one with `null`, resolving once the history has it. */
 	const showPanel = useCallback(
 		(next: Pane | null): Promise<void> => {
-			const { compact: narrow, rest: under } = latest.current;
+			const { compact: narrow, rest: under } = latestRef.current;
 			if (!narrow) return Promise.resolve();
 			// The pane rested on is there with nothing open over it.
 			return holdPanel(router.history, next === under ? null : next);
 		},
-		[router]
+		[router, latestRef]
 	);
 	const setPanel = useCallback(
 		(next: Pane | null) => {

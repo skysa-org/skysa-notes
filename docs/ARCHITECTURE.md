@@ -1207,6 +1207,15 @@ The decision record is [`decisions/0011-the-apps-words.md`](decisions/0011-the-a
 Every dialog is built one way (`components/ui/Dialog.tsx`).
 The decision record is [`decisions/0016-dialogs.md`](decisions/0016-dialogs.md).
 
+<a id="effects-and-timers"></a>
+### Effects and timers (2026-12-16)
+
+Effects live in the named hooks in `apps/web/src/hooks/`, timers and deferrals (`nextTask` among them) in `apps/web/src/lib/timers.ts`, and a request a screen waits on is a `createRequest` store from `apps/web/src/lib/request.ts`; the only effects elsewhere are the ones listed by file and count in record 0019, which a test holds to that list.
+The latest-value ref is `useLastDrawn`, written after the draw so a cleanup reads the value being left; it is not swapped for the kit's `useLatest`, which a cleanup would read as the value being entered (record 0019, "Notes keeps its own latest ref").
+The kit's rules enforce it, on since 2026-12-17 with `@skysa/eslint-config` 1.2.0 (1.2.1, which counts each use of an effect, the same day): `skysa/no-effects` and `skysa/no-timers` in `src`, with the hooks and `lib/timers.ts` as their allow lists, and `skysa/no-comments` in every code file; the comments and effects that were already there are a baseline, `eslint-suppressions.json`, that only shrinks, and `skysa/no-timers` has none.
+`setTimer`, `sleep` and `afterThis` are the kit's, re-exported from `lib/timers.ts`.
+The decision record, with the kit's rules and how they were turned on, is [`decisions/0019-effects-and-timers-live-in-controlled-modules.md`](decisions/0019-effects-and-timers-live-in-controlled-modules.md).
+
 <a id="editor"></a>
 ### Editor
 
@@ -1942,7 +1951,7 @@ apps/
         features/             # find/, links/, secrets/, attachments/, code/: each feature's rich and raw halves side by side
       commands/               # the palette's and the chords' registry: registry.ts, chord.ts, context.tsx
       lib/                    # the bottom layer: plain browser helpers that import nothing else here
-      hooks/                  # useLatest
+      hooks/                  # useLastDrawn
       errors/                 # reached.ts: how far a failure got, for the messages that have to say
       install/                # installing from the browser (§8, "Installing from the browser")
       share/                  # what the system's share sheet hands the app (§8, "Shared to the app")

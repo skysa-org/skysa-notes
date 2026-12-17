@@ -4,9 +4,11 @@ import { syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState, Transaction } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { Autolink } from '@lezer/markdown';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useEditorSync } from '../../hooks/useEditorSync.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { type AttachmentHost, NO_ATTACHMENTS } from '../features/attachments/attachHost.js';
 import { rawAttachments } from '../features/attachments/rawAttach.js';
 import { CODE_HIGHLIGHTER } from '../features/code/highlight.js';
@@ -112,8 +114,8 @@ export const RawEditor = ({
 	const view = useRef<EditorView>(null);
 	// Read inside the update listener, so changing the callback does not tear
 	// down and rebuild the editor.
-	const files = useLatest(attachments);
-	const sealing = useLatest(secrets);
+	const files = useLastDrawn(attachments);
+	const sealing = useLastDrawn(secrets);
 	const { edited, adopt } = useEditorBinding({
 		noteId,
 		body,
@@ -126,10 +128,7 @@ export const RawEditor = ({
 	// exactly as long as there is an editor to act on.
 	const offer = useOfferFindTarget();
 
-	useEffect(() => {
-		const parent = host.current;
-		if (parent === null) return;
-
+	const build = (parent: HTMLDivElement) => {
 		const instance = new EditorView({
 			parent,
 			state: EditorState.create({
@@ -174,10 +173,8 @@ export const RawEditor = ({
 			instance.destroy();
 			view.current = null;
 		};
-		// Rebuilt only when the note changes: `body` is read once as the initial
-		// document, and kept in step by the effect below.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [noteId]);
+	};
+	useOnElement(host, build, { keys: [noteId] });
 
 	// Adopt a body that changed underneath us — a sync pull, or an edit made in
 	// the other mode. Annotated as programmatic so it cannot mark the note dirty.
@@ -187,7 +184,7 @@ export const RawEditor = ({
 	// would push it — quietly reverting whatever someone else wrote. Keeping the
 	// adoption out of the history is not enough on its own: the older entries
 	// stay, and describe a document that is no longer on screen.
-	useEffect(() => {
+	const take = () => {
 		const instance = view.current;
 		if (instance === null) return;
 		adopt(body, () => {
@@ -201,7 +198,8 @@ export const RawEditor = ({
 			instance.dispatch({ effects: undoHistory.reconfigure(history()) });
 			return 'replaced';
 		});
-	}, [body, origin, adopt]);
+	};
+	useEditorSync(true, take, [body, origin, adopt]);
 
 	return <div className="editor editor-raw" ref={host} data-testid="raw-editor" />;
 };

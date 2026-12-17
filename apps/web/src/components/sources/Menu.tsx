@@ -1,7 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 
-import { useEscapeKey } from '../ui/useEscapeKey.js';
-import { usePressAway } from '../ui/usePressAway.js';
+import { useEscapeKey } from '../../hooks/useEscapeKey.js';
+import { usePressAway } from '../../hooks/usePressAway.js';
 
 /**
  * What the `+` opens. Closes on Escape and on a press anywhere outside it, which is the whole of

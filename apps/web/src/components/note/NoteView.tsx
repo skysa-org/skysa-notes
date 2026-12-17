@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useImperativeHandle, useState } from 'react';
+import { useCallback, useImperativeHandle, useState } from 'react';
 
 import { parseChord } from '../../commands/chord.js';
 import { useCommand } from '../../commands/context.js';
 import { FindTargetProvider } from '../../editor/features/find/findTarget.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { rich } from '../../i18n/rich.js';
 import { t } from '../../i18n/t.js';
+import { type Cancel, setTimer } from '../../lib/timers.js';
 import { useDb } from '../../store/database.js';
 import type { NoteRecord } from '../../store/db.js';
 import { otherMode } from '../../store/editorMode.js';
@@ -75,6 +77,43 @@ const NothingOpen = ({
 	return t('notes.view.selectNote');
 };
 
+const FOCUS_BODY_GIVE_UP_MS = 1000;
+
+const richEditorIn = (body: Element): HTMLElement | null =>
+	body.querySelector<HTMLElement>('.ProseMirror');
+
+const focusUnlessInAField = (editor: HTMLElement): void => {
+	if (!inAField()) editor.focus();
+};
+
+const focusOnceBuilt = (body: Element): Cancel | undefined => {
+	const built = richEditorIn(body);
+	if (built !== null) {
+		focusUnlessInAField(built);
+		return undefined;
+	}
+	const observer = new MutationObserver(() => {
+		const editor = richEditorIn(body);
+		if (editor === null) return;
+		stop();
+		focusUnlessInAField(editor);
+	});
+	const giveUp = setTimer(() => {
+		observer.disconnect();
+	}, FOCUS_BODY_GIVE_UP_MS);
+	const stop: Cancel = () => {
+		observer.disconnect();
+		giveUp();
+	};
+	observer.observe(body, {
+		childList: true,
+		subtree: true,
+		attributes: true,
+		attributeFilter: ['class'],
+	});
+	return stop;
+};
+
 /**
  * The caret into a scratch note's body as it opens (`ScratchEditing`), once
  * there is an editor to put it in: the rich editor is built a frame or more
@@ -82,23 +121,11 @@ const NothingOpen = ({
  * the user has got to first.
  */
 const useFocusBody = (wanted: boolean, noteId: string | undefined, body: Element | null) => {
-	useEffect(() => {
-		if (!wanted || noteId === undefined || body === null) return undefined;
-		const state = { frame: 0, left: 60 };
-		const attempt = () => {
-			const editor = body.querySelector<HTMLElement>('.ProseMirror');
-			if (editor !== null) {
-				if (!inAField()) editor.focus();
-				return;
-			}
-			state.left -= 1;
-			if (state.left > 0) state.frame = requestAnimationFrame(attempt);
-		};
-		state.frame = requestAnimationFrame(attempt);
-		return () => {
-			cancelAnimationFrame(state.frame);
-		};
-	}, [wanted, noteId, body]);
+	useOnElement(
+		body,
+		(element) => (!wanted || noteId === undefined ? undefined : focusOnceBuilt(element)),
+		{ keys: [wanted, noteId] }
+	);
 };
 
 const scratchScreen = (

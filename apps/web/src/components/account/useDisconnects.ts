@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 
 import { t } from '../../i18n/t.js';
+import { sleep } from '../../lib/timers.js';
 import { useDb } from '../../store/database.js';
 import type { NotesDatabase } from '../../store/db.js';
 import { holdsTextFor } from '../../store/detached.js';
@@ -20,11 +21,6 @@ import { failureMessage, refusalMessage } from './statusWords.js';
  * and the question is the same either way: what is left when it stops.
  */
 const LAST_PUSH_MS = 10_000;
-
-const after = (ms: number): Promise<void> =>
-	new Promise((resolve) => {
-		setTimeout(resolve, ms);
-	});
 
 /**
  * Everything the dialog before a disconnect is about, gathered in the order it
@@ -49,7 +45,7 @@ export const prepare = async (
 ): Promise<{ listed: Unsynced; seen: Seen; failing: boolean }> => {
 	const settled = await settleEditors();
 	if (push !== undefined) {
-		await Promise.race([push().catch(() => undefined), after(LAST_PUSH_MS)]);
+		await Promise.race([push().catch(() => undefined), sleep(LAST_PUSH_MS)]);
 	}
 	const listed = await unsyncedIn(database, connectionId);
 	const standing = (await rowsOf(database.folders, connectionId).toArray()).map(

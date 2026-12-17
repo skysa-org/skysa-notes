@@ -1,7 +1,8 @@
 import { encodeIdentity, RECOVERY_KEY_PREFIX, recoveryKeyGroups } from '@skysa/core';
 import { cell } from '@skysa/storage';
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 
+import { useHeld } from '../../../hooks/useHeld.js';
 import { t } from '../../../i18n/t.js';
 import type { SecretsLock } from '../../../secrets/lock.js';
 import { DialogActions } from '../../ui/Dialog.js';
@@ -17,7 +18,7 @@ import { RecoveryQr } from '../RecoveryQr.js';
  * already taken its place.
  */
 const usePrintTitle = (title: string): void => {
-	useEffect(() => {
+	const hold = useCallback(() => {
 		const was = cell(document.title);
 		document.title = title;
 		const printing = () => {
@@ -31,6 +32,7 @@ const usePrintTitle = (title: string): void => {
 			if (document.title === title) document.title = was.current;
 		};
 	}, [title]);
+	useHeld(hold);
 };
 
 /** The new key, once, with Print and Copy. */

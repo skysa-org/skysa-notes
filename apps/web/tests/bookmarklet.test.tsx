@@ -45,8 +45,7 @@ const page = (html: string) => {
 		element.closest('[hidden]') === null && element.style.display !== 'none';
 	Object.defineProperty(window.HTMLElement.prototype, 'getClientRects', {
 		value(this: HTMLElement) {
-			// jsdom's own method, called on the element it measures.
-			// eslint-disable-next-line functional/no-this-expressions
+			// eslint-disable-next-line functional/no-this-expressions -- jsdom’s own method, called on the element it measures
 			return (drawn(this) ? [{}] : []) as unknown as DOMRectList;
 		},
 	});
@@ -271,8 +270,7 @@ describe('a login the bookmarklet fills', () => {
 			'open',
 			vi.fn(() => popup)
 		);
-		// Run as the page's own script, in this window: React's, not a fresh one.
-		// eslint-disable-next-line @typescript-eslint/no-implied-eval
+		// eslint-disable-next-line @typescript-eslint/no-implied-eval -- the bookmarklet runs as the page’s own script, in this window, with its React
 		(new Function(code()) as () => void)();
 
 		act(() => {

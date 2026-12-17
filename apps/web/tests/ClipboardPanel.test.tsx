@@ -16,7 +16,7 @@ import type { FileBrowser } from '../src/components/attachments/fileActions.js';
 import { ClipboardPanel, DRAG_GONE_MS } from '../src/components/clipboard/ClipboardPanel.js';
 import type { SystemClipboard, SystemRead } from '../src/components/clipboard/systemClipboard.js';
 import { useFileDropGuard } from '../src/components/clipboard/useFileDropGuard.js';
-import { FLASH_MS } from '../src/components/ui/useFlash.js';
+import { FLASH_MS } from '../src/hooks/useFlash.js';
 import type { ObjectUrlCache } from '../src/lib/objectUrls.js';
 import type { PictureShrinker } from '../src/pictures/shrinker.js';
 import { addClips, type ClipInput } from '../src/store/clipboard.js';
@@ -548,6 +548,49 @@ describe('the clipboard panel', () => {
 			expect(await db.clipThumbs.count()).toBe(1);
 		});
 		expect(drawn).toEqual([]);
+	});
+
+	it('keeps a picture drawn while it is sent and its new thumb is made', async () => {
+		const { db } = await setup({ shrinker: thumbs() });
+		const [name = ''] = await seeded(db, [
+			{ kind: 'file', name: '', type: 'image/png', bytes: pngOf(4000, 3000), pasted: true },
+		]);
+		const button = await screen.findByRole('button', { name: 'Copy Image, waiting to send' });
+		await waitFor(() => {
+			expect(button.querySelector('img')?.getAttribute('src')).toBe(`blob:${name}/thumb`);
+		});
+
+		const changes: string[] = [];
+		const watching = new MutationObserver((records) => {
+			const removed = records.flatMap((record) => [...record.removedNodes]);
+			const added = records.flatMap((record) => [...record.addedNodes]);
+			changes.push(
+				...removed
+					.filter((node) => node instanceof HTMLImageElement)
+					.map(() => 'img removed'),
+				...added
+					.filter(
+						(node) =>
+							node instanceof HTMLElement && node.classList.contains('clipboard-icon')
+					)
+					.map(() => 'icon added')
+			);
+		});
+		watching.observe(document.body, { childList: true, subtree: true });
+		try {
+			await db.clips.update(['c1', name], { state: 'sent', version: 'v1' });
+			await waitFor(() => {
+				expect(
+					screen
+						.getByRole('button', { name: 'Copy Image' })
+						.querySelector('img')
+						?.getAttribute('src')
+				).toBe(`blob:${name}/v1/thumb`);
+			});
+		} finally {
+			watching.disconnect();
+		}
+		expect(changes).toEqual([]);
 	});
 
 	it('draws a picture another device wrote over from its new thumb, and its icon until then', async () => {

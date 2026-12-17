@@ -3,14 +3,14 @@ import {
 	type ReactNode,
 	type RefObject,
 	useCallback,
-	useEffect,
-	useLayoutEffect,
 	useRef,
 	useState,
 } from 'react';
 import { createPortal } from 'react-dom';
 
-import { usePressAway } from './usePressAway.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
+import { usePressAway } from '../../hooks/usePressAway.js';
 
 /**
  * What can be done to one thing, behind one button: the notebook menu in the
@@ -300,27 +300,31 @@ export const FloatingMenu = ({
 	// measurement of what has just been drawn, and a second render to apply it
 	// would draw the card once in the wrong place first. Its laid-out size, not
 	// its drawn box, which is scaled down while it opens (`arrive`).
-	useLayoutEffect(() => {
-		const element = card.current;
-		if (element === null) return;
-		const { offsetWidth: width, offsetHeight: height } = element;
-		const left = align === 'end' ? at.x - width : at.x;
-		const top = rises ? at.y - height : at.y;
-		element.style.left = `${String(Math.max(EDGE, Math.min(left, innerWidth - width - EDGE)))}px`;
-		element.style.top = `${String(Math.max(EDGE, Math.min(top, innerHeight - height - EDGE)))}px`;
-	}, [at, align, rises]);
+	useOnElement(
+		card,
+		(element) => {
+			const { offsetWidth: width, offsetHeight: height } = element;
+			const left = align === 'end' ? at.x - width : at.x;
+			const top = rises ? at.y - height : at.y;
+			element.style.left = `${String(Math.max(EDGE, Math.min(left, innerWidth - width - EDGE)))}px`;
+			element.style.top = `${String(Math.max(EDGE, Math.min(top, innerHeight - height - EDGE)))}px`;
+		},
+		{ keys: [at, align, rises], beforePaint: true }
+	);
 
-	useEffect(() => {
-		const before = anchor?.current ?? document.activeElement;
-		card.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
-		return () => {
-			if (handBack.current && before instanceof HTMLElement && before.isConnected) {
-				before.focus();
-			}
-		};
-		// Mount and unmount only: the focus is taken once and given back once.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	useOnElement(
+		card,
+		(element) => {
+			const before = anchor?.current ?? document.activeElement;
+			element.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+			return () => {
+				if (handBack.current && before instanceof HTMLElement && before.isConnected) {
+					before.focus();
+				}
+			};
+		},
+		{ keys: [] }
+	);
 
 	const goneAway = () => {
 		handBack.current = false;
@@ -328,34 +332,24 @@ export const FloatingMenu = ({
 	};
 	usePressAway(anchor === undefined ? [card] : [card, anchor], goneAway);
 
-	useEffect(() => {
-		const element = card.current;
-		const away = (event: Event) => {
-			const target = event.target;
-			if (!(target instanceof Node)) return;
-			if (element?.contains(target) === true || anchor?.current?.contains(target) === true) {
-				return;
-			}
-			handBack.current = false;
-			onClose();
-		};
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') return;
-			event.preventDefault();
-			onClose();
-		};
-		// Capture: a scroll in any pane, not only the page's own.
-		document.addEventListener('scroll', away, true);
-		window.addEventListener('resize', away);
-		window.addEventListener('blur', away);
-		element?.addEventListener('keydown', onKey);
-		return () => {
-			document.removeEventListener('scroll', away, true);
-			window.removeEventListener('resize', away);
-			window.removeEventListener('blur', away);
-			element?.removeEventListener('keydown', onKey);
-		};
-	}, [onClose, anchor]);
+	const away = (event: Event) => {
+		const target = event.target;
+		if (!(target instanceof Node)) return;
+		if (card.current?.contains(target) === true || anchor?.current?.contains(target) === true) {
+			return;
+		}
+		handBack.current = false;
+		onClose();
+	};
+	// Capture: a scroll in any pane, not only the page's own.
+	useDomEvent(document, 'scroll', away, { capture: true });
+	useDomEvent(window, 'resize', away);
+	useDomEvent(window, 'blur', away);
+	useDomEvent(card, 'keydown', (event) => {
+		if (event.key !== 'Escape') return;
+		event.preventDefault();
+		onClose();
+	});
 
 	return createPortal(
 		<MenuCard

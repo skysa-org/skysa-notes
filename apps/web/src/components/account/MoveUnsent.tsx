@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
 import { t } from '../../i18n/t.js';
 import type { ConnectedSource } from '../../store/connection.js';
 import { LOCAL_CONNECTION_ID } from '../../store/db.js';
@@ -186,15 +187,7 @@ export const MoveUnsent = ({ listed, from, targets, busy, disabled, onMove }: Mo
 	const [shown, setShown] = useState<Unsynced | null>(null);
 	const confirming = shown !== null;
 	const openButton = useRef<HTMLButtonElement>(null);
-	const asked = useRef(false);
-	useEffect(() => {
-		// The second step takes the focus as every question does (`InlineDialog`);
-		// cancelled, it gives it back to the button that asked, rather than let
-		// it fall to the page, where Escape reaches nothing.
-		const was = asked.current;
-		asked.current = confirming;
-		if (was && !confirming) openButton.current?.focus();
-	}, [confirming]);
+	useFocusOn(confirming, (was) => (was === true && !confirming ? openButton.current : null));
 
 	const target = targets.find((source) => source.connectionId === chosen) ?? targets[0];
 	if (target === undefined || !canMove(listed, targets)) return null;

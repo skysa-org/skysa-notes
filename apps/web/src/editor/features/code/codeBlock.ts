@@ -6,6 +6,7 @@ import { cell } from '@skysa/storage';
 
 import { iconElement, type IconName } from '../../../components/ui/icons.js';
 import { t } from '../../../i18n/t.js';
+import { setTimer } from '../../../lib/timers.js';
 import type { CodeDisplayStore } from '../../../store/codeDisplay.js';
 import { removeNode } from '../../rich/nodeBar.js';
 import { stringAttr } from '../../rich/schema.js';
@@ -151,7 +152,7 @@ const codeBlockView =
 				.writeText(held.current.textContent)
 				.then(() => {
 					copy.setAttribute('data-copied', 'true');
-					setTimeout(() => {
+					setTimer(() => {
 						copy.removeAttribute('data-copied');
 					}, COPIED_SHOWN_MS);
 				})

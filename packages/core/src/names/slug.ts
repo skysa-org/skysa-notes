@@ -20,7 +20,7 @@ import { NOTE_EXTENSION } from '../config.js';
 const UNSAFE = /[/\\:*?"<>|#%{}^[\]`~$&+=;@!'()]/g;
 
 /** C0 and C1 control characters, which no provider accepts in a name. */
-// eslint-disable-next-line no-control-regex
+// eslint-disable-next-line no-control-regex -- C0 and C1 control characters are what this pattern matches
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/g;
 
 /**

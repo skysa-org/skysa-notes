@@ -1,8 +1,9 @@
 import { linkedFiles } from '@skysa/core';
 import { basename } from '@skysa/storage';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useHeld } from '../../hooks/useHeld.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { useDb } from '../../store/database.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
 import { type FileCleanup, fileCleanupFor } from '../../store/fileCleanup.js';
@@ -33,6 +34,8 @@ interface Visit {
 	added: readonly string[];
 }
 
+const NO_VISIT = (): void => undefined;
+
 export interface FileCleanupVisit {
 	/** The user edited the note's body to `body`, over the pull `origin` (`bodyOrigin`). */
 	readonly edited: (body: string, origin: string) => void;
@@ -48,12 +51,12 @@ export const useFileCleanup = (
 	const db = useDb();
 	const cleanup = given ?? fileCleanupFor(db);
 	const ref = note === undefined ? undefined : noteRef(note);
-	const latest = useLatest(note);
+	const latest = useLastDrawn(note);
 	const visit = useRef<Visit | undefined>(undefined);
 
-	useEffect(() => {
+	const visitNote = useCallback(() => {
 		const opened = latest.current;
-		if (ref === undefined || opened === undefined) return undefined;
+		if (ref === undefined || opened === undefined) return NO_VISIT;
 		cleanup.opened(ref);
 		const before = linkedFiles(opened.body, opened.path);
 		visit.current = { ref, added: [] };
@@ -65,7 +68,6 @@ export const useFileCleanup = (
 				cleanup.left(ref, opened.connectionId, []);
 				return;
 			}
-			// eslint-disable-next-line react-hooks/exhaustive-deps -- the note as it is when left, not as it was opened
 			const now = latest.current;
 			const pulled = now !== undefined && (now.bodyOrigin ?? '') !== typed.origin;
 			const bodies = pulled ? [typed.body, now.body] : [typed.body];
@@ -75,6 +77,7 @@ export const useFileCleanup = (
 			cleanup.left(ref, opened.connectionId, gone);
 		};
 	}, [ref, cleanup, latest]);
+	useHeld(ref === undefined ? undefined : visitNote);
 
 	const edited = useCallback((body: string, origin: string) => {
 		if (visit.current !== undefined)

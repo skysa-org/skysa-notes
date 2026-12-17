@@ -2,6 +2,7 @@ import { NOTE_EXTENSION } from '@skysa/core';
 import { ancestorPaths, basename, cell, normalizePath, parentPath, ROOT } from '@skysa/storage';
 
 import { t } from '../i18n/t.js';
+import { setTimer } from '../lib/timers.js';
 import type { FileBytesRecord, FileRecord, NoteRecord, NotesDatabase } from './db.js';
 import { holdsTextFor } from './detached.js';
 import { fileKey, heldBytesAreCurrent } from './files.js';
@@ -259,7 +260,7 @@ const apart = (
 		// by hand — `a (2).md` beside `a.md` — is skipped one at a time, and a
 		// folder of such names, which is what importing one of these archives
 		// leaves behind, would be a stack as deep as the folder is long.
-		// eslint-disable-next-line functional/no-loop-statements
+		// eslint-disable-next-line functional/no-loop-statements -- a loop, not recursion: a folder of numbered names would be a stack as deep as the folder is long
 		while (taken.has(foldPath(numbered(file.path, n.current)))) n.current += 1;
 		const path = numbered(file.path, n.current);
 		reached.set(folded, n.current + 1);
@@ -478,7 +479,7 @@ const save = (parts: readonly Bytes[], filename: string): void => {
 		link.click();
 	} finally {
 		link.remove();
-		setTimeout(() => {
+		setTimer(() => {
 			URL.revokeObjectURL(url);
 		}, DOWNLOAD_GRACE_MS);
 	}

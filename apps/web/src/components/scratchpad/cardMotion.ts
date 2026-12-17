@@ -1,4 +1,8 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
+
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
+import { afterThis } from '../../lib/timers.js';
 
 /**
  * A scratch card opening and closing (docs/ARCHITECTURE.md §7, "The
@@ -366,7 +370,7 @@ export const shrinkInto = (
 	const corners = getComputedStyle(element).borderRadius;
 	const shadow = shadowOf(element);
 
-	queueMicrotask(() => {
+	afterThis(() => {
 		if (layer.isConnected) return;
 		ghost.setAttribute('inert', '');
 		ghost.setAttribute('aria-hidden', 'true');
@@ -458,18 +462,34 @@ export const useCardMotion = (
 	options: { dim?: boolean; unseen?: boolean } = {}
 ): void => {
 	const dim = options.dim === true;
-	/** As it was when last drawn, which is what it was as it goes. */
-	const unseen = useRef(options.unseen === true);
-	useLayoutEffect(() => {
-		unseen.current = options.unseen === true;
-	});
-	useLayoutEffect(() => {
-		if (layer === null || element === null) return undefined;
-		if (!unseen.current) growOutOf(element, id);
-		return () => {
-			if (!unseen.current) shrinkInto(element, layer, id, { dim });
-		};
-	}, [layer, element, id, dim]);
+	const seenNow = options.unseen !== true;
+	useOnElement(
+		element,
+		(shown) => {
+			if (layer === null) return undefined;
+			if (seenNow) growOutOf(shown, id);
+			return () => {
+				if (!unseenAsLastDrawn.current) shrinkInto(shown, layer, id, { dim });
+			};
+		},
+		{ keys: [layer, id, dim], beforePaint: true }
+	);
+	const unseenAsLastDrawn = useLatestBeforePaint(!seenNow);
+};
+
+const easeHeight = (box: HTMLElement, inner: HTMLElement, before: number): void => {
+	const duration = tokenMs('--duration-m');
+	const withBorder = () => inner.offsetHeight + box.offsetHeight - box.clientHeight;
+	if (duration === 0 || withBorder() === before) return;
+	const keyframes = (): Keyframe[] => [
+		{ height: px(before), overflow: 'clip' },
+		{ height: px(withBorder()), overflow: 'clip' },
+	];
+	following(
+		box.animate(keyframes(), { duration, easing: tokenEase('--ease-out') }),
+		inner,
+		keyframes
+	);
 };
 
 /**
@@ -487,35 +507,29 @@ export const useEasedHeight = (
 ): void => {
 	const height = useRef<number>(undefined);
 	const was = useRef(shown);
-	useLayoutEffect(() => {
-		if (box === null || typeof ResizeObserver === 'undefined') return undefined;
-		const observer = new ResizeObserver(() => {
-			height.current = box.getBoundingClientRect().height;
-		});
-		observer.observe(box);
-		return () => {
-			observer.disconnect();
-		};
-	}, [box]);
-	useLayoutEffect(() => {
-		const before = height.current;
-		const changed = was.current !== shown;
-		was.current = shown;
-		if (!changed || box === null || inner === null || before === undefined || !canMove(box)) {
-			return;
-		}
-		const duration = tokenMs('--duration-m');
-		// Its own border, around what is in it.
-		const natural = () => inner.offsetHeight + box.offsetHeight - box.clientHeight;
-		if (duration === 0 || natural() === before) return;
-		const keyframes = (): Keyframe[] => [
-			{ height: px(before), overflow: 'clip' },
-			{ height: px(natural()), overflow: 'clip' },
-		];
-		following(
-			box.animate(keyframes(), { duration, easing: tokenEase('--ease-out') }),
-			inner,
-			keyframes
-		);
-	}, [box, inner, shown]);
+	useOnElement(
+		box,
+		(observed) => {
+			if (typeof ResizeObserver === 'undefined') return undefined;
+			const observer = new ResizeObserver(() => {
+				height.current = observed.getBoundingClientRect().height;
+			});
+			observer.observe(observed);
+			return () => {
+				observer.disconnect();
+			};
+		},
+		{ keys: [], beforePaint: true }
+	);
+	useOnElement(
+		box,
+		(eased) => {
+			const before = height.current;
+			const changed = was.current !== shown;
+			was.current = shown;
+			if (!changed || inner === null || before === undefined || !canMove(eased)) return;
+			easeHeight(eased, inner, before);
+		},
+		{ keys: [inner, shown], beforePaint: true }
+	);
 };

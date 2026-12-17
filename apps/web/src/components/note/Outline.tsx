@@ -1,9 +1,11 @@
 import { EditorView } from '@codemirror/view';
 import { type Heading, headings } from '@skysa/core';
-import { type RefObject, useEffect, useMemo, useRef } from 'react';
+import { type RefObject, useMemo, useRef } from 'react';
 
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
+import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
-import { usePressAway } from '../ui/usePressAway.js';
 
 /**
  * The note's headings, down the side, as somewhere to jump to.
@@ -146,21 +148,28 @@ const useFlyout = (nav: RefObject<HTMLElement | null>, onClose: (() => void) | u
 		},
 		{ enabled: onClose !== undefined, capture: true, inside: TOGGLE }
 	);
-	useEffect(() => {
-		const element = nav.current;
-		if (onClose === undefined || element === null) return undefined;
-		element.querySelector('button')?.focus({ preventScroll: true });
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') return;
-			event.stopPropagation();
-			onClose();
-			document.querySelector<HTMLElement>(TOGGLE)?.focus();
-		};
-		element.addEventListener('keydown', onKey);
-		return () => {
-			element.removeEventListener('keydown', onKey);
-		};
-	}, [nav, onClose]);
+	useFocusOn(
+		onClose,
+		() => (onClose === undefined ? null : nav.current?.querySelector('button')),
+		{ preventScroll: true }
+	);
+	useOnElement(
+		nav,
+		(element) => {
+			if (onClose === undefined) return undefined;
+			const onKey = (event: KeyboardEvent) => {
+				if (event.key !== 'Escape') return;
+				event.stopPropagation();
+				onClose();
+				document.querySelector<HTMLElement>(TOGGLE)?.focus();
+			};
+			element.addEventListener('keydown', onKey);
+			return () => {
+				element.removeEventListener('keydown', onKey);
+			};
+		},
+		{ keys: [onClose] }
+	);
 };
 
 export const Outline = ({ body, editor, onClose, focusEditor = true }: OutlineProps) => {

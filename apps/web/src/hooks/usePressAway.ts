@@ -1,9 +1,8 @@
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 
-/** A dialog drawn over the page: a press in it is an answer to it. */
-const MODAL = '[aria-modal="true"]';
+const MODAL_DIALOG = '[aria-modal="true"]';
 
 export interface PressAwayOptions {
 	/** Listening only while this is true. */
@@ -37,17 +36,16 @@ export const usePressAway = (
 	onAway: (event: PointerEvent) => void,
 	{ enabled = true, ignoreModals = false, capture = false, inside }: PressAwayOptions = {}
 ): void => {
-	const latestRefs = useLatest(refs);
-	const away = useLatest(onAway);
+	const latestRefs = useLastDrawn(refs);
+	const away = useLastDrawn(onAway);
 	useEffect(() => {
 		if (!enabled) return undefined;
 		const onPress = (event: PointerEvent) => {
-			// A press lands on an element; anything else is not one to answer.
 			const target = event.target;
 			if (!(target instanceof Element)) return;
 			if (latestRefs.current.some((ref) => ref.current?.contains(target) === true)) return;
 			if (inside !== undefined && target.closest(inside) !== null) return;
-			if (ignoreModals && target.closest(MODAL) !== null) return;
+			if (ignoreModals && target.closest(MODAL_DIALOG) !== null) return;
 			away.current(event);
 		};
 		document.addEventListener('pointerdown', onPress, capture);

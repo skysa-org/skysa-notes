@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
+import { useOnLeave } from '../../hooks/useHeld.js';
 import { t } from '../../i18n/t.js';
+import { createRequest } from '../../lib/request.js';
 import { type DeviceLock, setUpDeviceLock } from '../../secrets/deviceLock.js';
 import { sameIdentity, wipe } from '../../secrets/keys.js';
 import type { Age } from '../../secrets/loadAge.js';
@@ -44,7 +46,6 @@ export const useSecretsFlow = ({
 	givenDeviceLock: DeviceLock | undefined;
 }) => {
 	const database = useDb();
-	const [read, setRead] = useState(false);
 	const [step, setStep] = useState<Step | null>(null);
 	const [busy, setBusy] = useState(false);
 	/** What is under way, said while it is; nothing where that is quick. */
@@ -77,21 +78,15 @@ export const useSecretsFlow = ({
 	const wipeOwned = () => {
 		wipe(owned.current);
 	};
-	useEffect(() => {
-		const identities = owned.current;
-		return () => {
-			wipe(identities);
-		};
-	}, []);
+	useOnLeave(owned, wipeOwned);
 
 	const { deviceLock, deviceOffered, setDeviceOffered } = useDeviceLock(givenDeviceLock);
 
-	useEffect(() => {
-		// What the folder says now, which another device may have changed.
-		void keyFile.refresh(connectionId).finally(() => {
-			setRead(true);
-		});
-	}, [keyFile, connectionId]);
+	const reading = useMemo(
+		() => createRequest(() => keyFile.refresh(connectionId)),
+		[keyFile, connectionId]
+	);
+	const read = useSyncExternalStore(reading.subscribe, reading.current).state !== 'asking';
 
 	const go = (next: Step | null) => {
 		setError(undefined);

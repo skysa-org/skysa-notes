@@ -24,8 +24,8 @@ importers:
         specifier: ^3.0.3
         version: 3.0.3
       '@skysa/eslint-config':
-        specifier: 1.1.0
-        version: 1.1.0(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(prettier@3.9.10)(typescript@6.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(prettier@3.9.10)(typescript@6.0.3)
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.0.3(vitest@5.0.3)
@@ -54,11 +54,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
       '@skysa/server':
-        specifier: 1.1.0
-        version: 1.1.0(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(vitest@5.0.3)
       '@skysa/storage':
-        specifier: 1.1.0
-        version: 1.1.0(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(vitest@5.0.3)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -148,20 +148,20 @@ importers:
         specifier: 0.5.5
         version: 0.5.5(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@skysa/client':
-        specifier: 1.1.0
-        version: 1.1.0(react@19.3.0)(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(react@19.3.0)(vitest@5.0.3)
       '@skysa/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@skysa/protocol':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.1
+        version: 1.2.1
       '@skysa/storage':
-        specifier: 1.1.0
-        version: 1.1.0(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(vitest@5.0.3)
       '@skysa/sync':
-        specifier: 1.1.0
-        version: 1.1.0(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(vitest@5.0.3)
       '@tanstack/react-router':
         specifier: ^1.170.42
         version: 1.170.42(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -191,8 +191,8 @@ importers:
         version: 4.6.5
     devDependencies:
       '@skysa/pwa':
-        specifier: 1.1.0
-        version: 1.1.0(vite-plugin-pwa@1.3.0(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: 1.2.1
+        version: 1.2.1(vite-plugin-pwa@1.3.0(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
       '@tanstack/router-plugin':
         specifier: ^1.168.43
         version: 1.168.43(@tanstack/react-router@1.170.42(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.13)(rollup@4.70.2)(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -248,11 +248,11 @@ importers:
         specifier: ^2.4.0
         version: 2.4.0
       '@skysa/protocol':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: 1.2.1
+        version: 1.2.1
       '@skysa/storage':
-        specifier: 1.1.0
-        version: 1.1.0(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(vitest@5.0.3)
       decode-named-character-reference:
         specifier: ^1.3.0
         version: 1.3.0
@@ -282,8 +282,8 @@ importers:
         version: 4.6.5
     devDependencies:
       '@skysa/sync':
-        specifier: 1.1.0
-        version: 1.1.0(vitest@5.0.3)
+        specifier: 1.2.1
+        version: 1.2.1(vitest@5.0.3)
       '@types/mdast':
         specifier: ^4.0.4
         version: 4.0.4
@@ -2306,8 +2306,8 @@ packages:
     resolution: {integrity: sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw==}
     engines: {node: '>=18'}
 
-  '@skysa/client@1.1.0':
-    resolution: {integrity: sha512-9T4F5XwsE4/YaxMct3ntEP3v8uXUq8AEOb+4L5vn9tiimfHoXTcYur7/4DTnrUk4zpfkeOifG3481ZsMxzsCYQ==}
+  '@skysa/client@1.2.1':
+    resolution: {integrity: sha512-jpgRW4kZKGOu8s26ugmftkLEW7SLvEoVWF8kn4A+V8EAYlbb4tnF5VAt4Ut1oMDOP28cpdYt+7Lc5h0+Dxw0hg==}
     peerDependencies:
       react: ^19.3.0
       vitest: ^5.0.3
@@ -2315,8 +2315,8 @@ packages:
       vitest:
         optional: true
 
-  '@skysa/eslint-config@1.1.0':
-    resolution: {integrity: sha512-9ZVvqODQCz7Y9qQlaKG/xVQ7IWWqM4cPUBev1T2Lb43+hDFZEyNJ1G26JrIiYtwuBXUUHV5bOv0Gfjwkqp6ofQ==}
+  '@skysa/eslint-config@1.2.1':
+    resolution: {integrity: sha512-s5vpuQMO3Kw6+gufwBWykLEUUJHfAlXbObxLZK3I/fXnIJTiagdRWDOoPdpIFuTGMrYtqSKj9elBW7Akkpt9Pw==}
     peerDependencies:
       eslint: ^10.12.0
       prettier: ^3.9.10
@@ -2325,28 +2325,28 @@ packages:
       prettier:
         optional: true
 
-  '@skysa/protocol@1.1.0':
-    resolution: {integrity: sha512-Yor52hnF622nRZfZ3FyGF+IYZJkN8WZaJLGPT+3niPHBiSeoKRBrMDsJqIceKlGjai0/TAqEXiuqiuWg5ARFCA==}
+  '@skysa/protocol@1.2.1':
+    resolution: {integrity: sha512-cluXKxmWgYsiNTmfmcX+oHAYbtSqgcAufnaqJO3duXYORyMExwyt0OVjim8P8+BMOW5ejfq4dTQanN3VGXKZPw==}
 
-  '@skysa/pwa@1.1.0':
-    resolution: {integrity: sha512-WwnPqSTM+rL8y9nPYVL4Rs6ASGhgvB99qO9sOeHLlFVtw2EiQQxBpUFACkQRfW4D+vE4KPCbCcIhfsUvED1MMA==}
+  '@skysa/pwa@1.2.1':
+    resolution: {integrity: sha512-Ft+0+29ar342rU+NmuaD5h9sMEzgxvvtkZQZ4y5i3gbucTFPmbCo4UknEIzUXr7rlq6vW+VXr8FQ0O/WyUU/og==}
     peerDependencies:
       vite: ^8.3.4
       vite-plugin-pwa: ^1.3.0
 
-  '@skysa/server@1.1.0':
-    resolution: {integrity: sha512-zV8hlklcnmbc0MJwq/j7Qoob8deUbFtKogPNShIsnL9zFiz/9yHeKVlKt7Bm/GMJ8ZM5LcM6lUvvlFXA6b7PEQ==}
+  '@skysa/server@1.2.1':
+    resolution: {integrity: sha512-6M3F4Izj3YOtN91yefJ/UqpCMe4IlJdEiP3oZ/GdPdjT+L2GzuOdhIyx2fl3MJRCH1PbRXy8mx4/vpFK14rE1Q==}
 
-  '@skysa/storage@1.1.0':
-    resolution: {integrity: sha512-sBzojfzweW4ijwfh+uSVqqK76E8Lr5SXijO212c5NYFALz1FjhXVkn9fSsXRzDb/fuPJjhWgn6aIVhmlazLOVw==}
+  '@skysa/storage@1.2.1':
+    resolution: {integrity: sha512-zhSF1QH6k/tYTm4tMcZN/4UQN9ky4ni4H1zAeUpm7gtNBwcVOsLyFUFJA/uVw00m4MSm2P2BjgcGwa6IkiThOg==}
     peerDependencies:
       vitest: ^5.0.3
     peerDependenciesMeta:
       vitest:
         optional: true
 
-  '@skysa/sync@1.1.0':
-    resolution: {integrity: sha512-cOzKXrGjx9YyeCts7HwVatnFAudnLXG+dYRCRrDmUmTYrncxHw+jLy6H0bseEMuVbdpwFHGxVEcqlLuy1ix8/A==}
+  '@skysa/sync@1.2.1':
+    resolution: {integrity: sha512-WtJ2UkSgr0/bPDRLJcfWIOhBIDOD7nRoyS2UFhOJqTTB/Sc0u088MdmeHoLFq8l2jEURcO5u4x06U4QaRqSreg==}
     peerDependencies:
       vitest: ^5.0.3
     peerDependenciesMeta:
@@ -3515,10 +3515,6 @@ packages:
 
   is-callable@1.2.7:
     resolution: {integrity: sha512-1BC0BVFhS/p0qtw6enp8e+8OD0UrK0oFLztSjNzhcKA3WDuJxxAPXzPuPtKkjEY9UUoEWlX/8fgKeu2S8i9JTA==}
-    engines: {node: '>= 0.4'}
-
-  is-core-module@2.17.0:
-    resolution: {integrity: sha512-J/vG0zBCbIKOQFfufSwyXdMrsohyJIUNkrnmo6WZGzoM7tr/lsbfW5b2BvisL6zsyMzK9UxV9L6c7AoFbyXHOA==}
     engines: {node: '>= 0.4'}
 
   is-core-module@2.18.0:
@@ -7318,17 +7314,17 @@ snapshots:
 
   '@sindresorhus/is@7.2.0': {}
 
-  '@skysa/client@1.1.0(react@19.3.0)(vitest@5.0.3)':
+  '@skysa/client@1.2.1(react@19.3.0)(vitest@5.0.3)':
     dependencies:
-      '@skysa/protocol': 1.1.0
-      '@skysa/storage': 1.1.0(vitest@5.0.3)
-      '@skysa/sync': 1.1.0(vitest@5.0.3)
+      '@skysa/protocol': 1.2.1
+      '@skysa/storage': 1.2.1(vitest@5.0.3)
+      '@skysa/sync': 1.2.1(vitest@5.0.3)
       react: 19.3.0
       zod: 4.6.5
     optionalDependencies:
       vitest: 5.0.3(@types/node@26.6.5)(@vitest/coverage-v8@5.0.3)(jsdom@30.1.2(@noble/hashes@2.4.0))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  '@skysa/eslint-config@1.1.0(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(prettier@3.9.10)(typescript@6.0.3)':
+  '@skysa/eslint-config@1.2.1(@typescript-eslint/eslint-plugin@8.71.1(@typescript-eslint/parser@8.71.1(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(typescript@6.0.3))(eslint@10.12.0(jiti@2.7.0))(prettier@3.9.10)(typescript@6.0.3)':
     dependencies:
       '@eslint/js': 10.0.1(eslint@10.12.0(jiti@2.7.0))
       eslint: 10.12.0(jiti@2.7.0)
@@ -7349,18 +7345,18 @@ snapshots:
       - '@typescript-eslint/eslint-plugin'
       - supports-color
 
-  '@skysa/protocol@1.1.0': {}
+  '@skysa/protocol@1.2.1': {}
 
-  '@skysa/pwa@1.1.0(vite-plugin-pwa@1.3.0(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
+  '@skysa/pwa@1.2.1(vite-plugin-pwa@1.3.0(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       vite: 8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vite-plugin-pwa: 1.3.0(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(workbox-build@7.4.1)(workbox-window@7.4.1)
       zod: 4.6.5
 
-  '@skysa/server@1.1.0(vitest@5.0.3)':
+  '@skysa/server@1.2.1(vitest@5.0.3)':
     dependencies:
-      '@skysa/protocol': 1.1.0
-      '@skysa/storage': 1.1.0(vitest@5.0.3)
+      '@skysa/protocol': 1.2.1
+      '@skysa/storage': 1.2.1(vitest@5.0.3)
       drizzle-orm: 0.45.4
       hono: 4.13.13
       zod: 4.6.5
@@ -7397,16 +7393,16 @@ snapshots:
       - sqlite3
       - vitest
 
-  '@skysa/storage@1.1.0(vitest@5.0.3)':
+  '@skysa/storage@1.2.1(vitest@5.0.3)':
     dependencies:
-      '@skysa/protocol': 1.1.0
+      '@skysa/protocol': 1.2.1
       zod: 4.6.5
     optionalDependencies:
       vitest: 5.0.3(@types/node@26.6.5)(@vitest/coverage-v8@5.0.3)(jsdom@30.1.2(@noble/hashes@2.4.0))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  '@skysa/sync@1.1.0(vitest@5.0.3)':
+  '@skysa/sync@1.2.1(vitest@5.0.3)':
     dependencies:
-      '@skysa/storage': 1.1.0(vitest@5.0.3)
+      '@skysa/storage': 1.2.1(vitest@5.0.3)
     optionalDependencies:
       vitest: 5.0.3(@types/node@26.6.5)(@vitest/coverage-v8@5.0.3)(jsdom@30.1.2(@noble/hashes@2.4.0))(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
@@ -8357,8 +8353,8 @@ snapshots:
 
   eslint-plugin-react-hooks@7.1.1(eslint@10.12.0(jiti@2.7.0)):
     dependencies:
-      '@babel/core': 7.29.7
-      '@babel/parser': 7.29.9
+      '@babel/core': 7.29.19
+      '@babel/parser': 7.29.19
       eslint: 10.12.0(jiti@2.7.0)
       hermes-parser: 0.25.1
       zod: 4.6.5
@@ -8384,7 +8380,7 @@ snapshots:
       object.values: 1.2.1
       prop-types: 15.8.1
       resolve: 2.0.0-next.7
-      semver: 6.3.1
+      semver: 6.3.2
       string.prototype.matchall: 4.1.0
       string.prototype.repeat: 1.0.0
 
@@ -8707,10 +8703,6 @@ snapshots:
       has-tostringtag: 1.0.2
 
   is-callable@1.2.7: {}
-
-  is-core-module@2.17.0:
-    dependencies:
-      hasown: 2.0.4
 
   is-core-module@2.18.0:
     dependencies:
@@ -9409,7 +9401,7 @@ snapshots:
       array.prototype.flatmap: 1.3.3
       es-errors: 1.3.0
       object.entries: 1.1.9
-      semver: 6.3.1
+      semver: 6.3.2
 
   node-releases@2.0.58: {}
 
@@ -9796,7 +9788,7 @@ snapshots:
   resolve@2.0.0-next.7:
     dependencies:
       es-errors: 1.3.0
-      is-core-module: 2.17.0
+      is-core-module: 2.18.0
       node-exports-info: 1.6.2
       object-keys: 1.1.1
       path-parse: 1.0.7

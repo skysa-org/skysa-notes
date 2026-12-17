@@ -19,6 +19,7 @@ import {
 import { armor as armorOf, isSecretBlock, SECRET_LANGUAGE } from '@skysa/core';
 import { type Cell, cell } from '@skysa/storage';
 
+import { afterThis } from '../../../lib/timers.js';
 import { el } from '../../shared/dom.js';
 import type { SecretHost } from './secretHost.js';
 import type { SecretPanel } from './secretPanel.js';
@@ -513,8 +514,7 @@ const documentOf = (view: EditorView, gone: Readonly<Cell<boolean>>): SecretDocu
  */
 const widgetOf = (draw: () => HTMLElement): WidgetType => {
 	class Shown extends WidgetType {
-		// A method, as `WidgetType` declares it, not the function it calls.
-		// eslint-disable-next-line functional/prefer-tacit
+		// eslint-disable-next-line functional/prefer-tacit -- a method, as WidgetType declares it, not the function it calls
 		toDOM() {
 			return draw();
 		}
@@ -656,7 +656,7 @@ export const rawSecrets = (given: () => SecretHost): Extension => {
 						shown.current = draw();
 					if (!update.docChanged || panels.all().length === 0) return;
 					// Not while CodeMirror is drawing: closing a panel draws again.
-					queueMicrotask(() => {
+					afterThis(() => {
 						if (gone.current) return;
 						leftBehind(doc, panels);
 						// A label changed in the text, or undone, and not in its panel.

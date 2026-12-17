@@ -1,7 +1,7 @@
 import { cell } from '@skysa/storage';
 import { type RefObject, useEffect } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useLastDrawn } from './useLastDrawn.js';
 
 /**
  * A press on the page around a dialog, begun there and let go there, is its
@@ -9,16 +9,19 @@ import { useLatest } from '../../hooks/useLatest.js';
  * or a pattern's, or a row of the command palette's — that ends outside it,
  * nor one begun outside that ends in it. Not while `busy`: what the dialog is
  * doing is not to be walked away from.
+ *
+ * `onClose` and `busy` are read as the press ends, not subscribed on: a draw
+ * between its start and its end — a parent's handler made anew — would forget
+ * where it began. A press let go on the dialog still clicks the backdrop, which
+ * holds both, so letting go anywhere but the backdrop forgets where it began.
  */
 export const usePressOutside = (
 	backdrop: RefObject<HTMLElement | null>,
 	onClose: (() => void) | undefined,
 	busy?: boolean
 ): void => {
-	// Read as the press ends, not subscribed on: a draw between its start and
-	// its end — a parent's handler made anew — would forget where it began.
-	const close = useLatest(onClose);
-	const waiting = useLatest(busy);
+	const close = useLastDrawn(onClose);
+	const waiting = useLastDrawn(busy);
 	useEffect(() => {
 		const element = backdrop.current;
 		if (element === null) return undefined;
@@ -26,7 +29,6 @@ export const usePressOutside = (
 		const onDown = (event: PointerEvent) => {
 			began.current = event.target === element;
 		};
-		// Let go on the dialog, the click still lands here, on what holds both.
 		const onUp = (event: PointerEvent) => {
 			if (event.target !== element) began.current = false;
 		};

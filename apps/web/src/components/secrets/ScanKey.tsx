@@ -1,7 +1,12 @@
 import { cell } from '@skysa/storage';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useFocusOn } from '../../hooks/useFocusOn.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
+import { useOnElement } from '../../hooks/useOnElement.js';
 import { t } from '../../i18n/t.js';
+import { type Cancel, every } from '../../lib/timers.js';
 
 /** What a frame of the camera says, where a QR code is in it. */
 type ReadFrame = (video: HTMLVideoElement) => string | undefined;
@@ -87,76 +92,68 @@ export const ScanKey = ({ scanner, accept, onCancel }: ScanKeyProps) => {
 	const video = useRef<HTMLVideoElement>(null);
 	const cancel = useRef<HTMLButtonElement>(null);
 	const [said, setSaid] = useState<Said>('scanning');
-	// The latest of each, for the scan begun once.
-	const latest = useRef({ accept, onCancel });
-	useEffect(() => {
-		latest.current = { accept, onCancel };
-	});
+	const latest = useLastDrawn({ accept, onCancel });
 
-	useEffect(() => {
-		const gone = cell(false);
-		// Asked as a call: whether this went is not known until it is asked.
-		const ended = () => gone.current;
-		const stream = cell<MediaStream | undefined>(undefined);
-		const timer = cell<number | undefined>(undefined);
-		const letGo = () => {
-			window.clearInterval(timer.current);
-			stream.current?.getTracks().forEach((track) => {
-				track.stop();
-			});
-			stream.current = undefined;
-		};
-		const begin = async () => {
-			const got = await scanner.camera();
-			stream.current = got;
-			const element = video.current;
-			if (ended() || element === null) {
-				letGo();
-				return;
-			}
-			element.srcObject = got;
-			const read = await scanner.reader();
-			if (ended()) return;
-			timer.current = window.setInterval(() => {
-				const text = read(element);
-				if (text === undefined) return;
-				if (latest.current.accept(text)) {
+	useOnElement(
+		video,
+		(element) => {
+			const gone = cell(false);
+			// Asked as a call: whether this went is not known until it is asked.
+			const ended = () => gone.current;
+			const stream = cell<MediaStream | undefined>(undefined);
+			const timer = cell<Cancel | undefined>(undefined);
+			const letGo = () => {
+				timer.current?.();
+				timer.current = undefined;
+				stream.current?.getTracks().forEach((track) => {
+					track.stop();
+				});
+				stream.current = undefined;
+			};
+			const begin = async () => {
+				const got = await scanner.camera();
+				stream.current = got;
+				if (ended()) {
 					letGo();
 					return;
 				}
-				setSaid('notKey');
-			}, EVERY_MS);
-		};
-		void begin().catch((error: unknown) => {
-			letGo();
-			if (ended()) return;
-			const refused =
-				error instanceof DOMException &&
-				(error.name === 'NotAllowedError' || error.name === 'SecurityError');
-			setSaid(refused ? 'refused' : 'noCamera');
-		});
-		return () => {
-			gone.current = true;
-			letGo();
-		};
-	}, [scanner]);
+				element.srcObject = got;
+				const read = await scanner.reader();
+				if (ended()) return;
+				timer.current = every(() => {
+					const text = read(element);
+					if (text === undefined) return;
+					if (latest.current.accept(text)) {
+						letGo();
+						return;
+					}
+					setSaid('notKey');
+				}, EVERY_MS);
+			};
+			void begin().catch((error: unknown) => {
+				letGo();
+				if (ended()) return;
+				const refused =
+					error instanceof DOMException &&
+					(error.name === 'NotAllowedError' || error.name === 'SecurityError');
+				setSaid(refused ? 'refused' : 'noCamera');
+			});
+			return () => {
+				gone.current = true;
+				letGo();
+			};
+		},
+		{ keys: [scanner] }
+	);
 
 	// Its own way out first: a listener, as an inline question's is, so the
 	// dialog it is in does not take Escape for its own Cancel.
-	useEffect(() => {
-		const element = box.current;
-		if (element === null) return undefined;
-		const onKey = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape' || event.defaultPrevented) return;
-			event.preventDefault();
-			latest.current.onCancel();
-		};
-		element.addEventListener('keydown', onKey);
-		cancel.current?.focus();
-		return () => {
-			element.removeEventListener('keydown', onKey);
-		};
-	}, []);
+	useDomEvent(box, 'keydown', (event) => {
+		if (event.key !== 'Escape' || event.defaultPrevented) return;
+		event.preventDefault();
+		onCancel();
+	});
+	useFocusOn(undefined, () => cancel.current);
 
 	const failed = said === 'refused' || said === 'noCamera';
 	return (

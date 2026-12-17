@@ -56,15 +56,16 @@ class Failed extends Error {
  * it is inside the label too. Handed a promise, the work would already have run
  * by the time this saw anything, and a caller that threw on the way to its own
  * `await` — a stubbed client, a seam raising for an argument it will not take —
- * would have that throw claimed by whatever label is outermost. `Promise
- * .resolve().then(work)` is what turns such a throw into this label's rejection.
+ * would have that throw claimed by whatever label is outermost. Awaiting the
+ * call inside this label is what turns such a throw into this label's rejection.
  */
-export const failedAt = <T>(reached: Reached, work: () => Promise<T>): Promise<T> =>
-	Promise.resolve()
-		.then(work)
-		.catch((cause: unknown) => {
-			throw cause instanceof Failed ? cause : new Failed(reached, cause);
-		});
+export const failedAt = async <T>(reached: Reached, work: () => Promise<T>): Promise<T> => {
+	try {
+		return await work();
+	} catch (cause) {
+		throw cause instanceof Failed ? cause : new Failed(reached, cause);
+	}
+};
 
 /**
  * One of four true things, by how far the failure got.

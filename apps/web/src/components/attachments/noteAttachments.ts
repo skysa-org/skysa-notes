@@ -8,8 +8,8 @@ import {
 	safeOpenType,
 	showsInline,
 } from '@skysa/core';
-import { basename, cell } from '@skysa/storage';
-import { useEffect, useMemo, useRef } from 'react';
+import { basename } from '@skysa/storage';
+import { useCallback, useMemo, useRef } from 'react';
 
 import { closedProblem } from '../../editor/features/attachments/addFiles.js';
 import type {
@@ -23,7 +23,10 @@ import type {
 	ShowOptions,
 } from '../../editor/features/attachments/attachHost.js';
 import { createOffers } from '../../editor/shared/offers.js';
-import { useLatest } from '../../hooks/useLatest.js';
+import { useDomEvent } from '../../hooks/useDomEvent.js';
+import { useEditorSync } from '../../hooks/useEditorSync.js';
+import { useOnLeave, useSubscription } from '../../hooks/useHeld.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { createObjectUrlCache, type HeldUrl, type ObjectUrlCache } from '../../lib/objectUrls.js';
 import { pickFiles } from '../../lib/pickFiles.js';
 import { copyTurns, nearestCopy } from '../../pictures/copies.js';
@@ -605,20 +608,14 @@ export const useNoteAttachments = (
 	}: NoteAttachmentsSources = {}
 ): NoteAttachments => {
 	const db = useDb();
-	const current = useRef<Pick<NoteRecord, 'connectionId' | 'id' | 'path'>>(note);
-	useEffect(() => {
-		current.current = note;
-	}, [note]);
-	const read = useLatest(readFile);
-	const told = useLatest(report);
-	const storing = useLatest(store);
-	const adding = useLatest(onAdded);
+	const current = useLastDrawn<Pick<NoteRecord, 'connectionId' | 'id' | 'path'>>(note);
+	const read = useLastDrawn(readFile);
+	const told = useLastDrawn(report);
+	const storing = useLastDrawn(store);
+	const adding = useLastDrawn(onAdded);
 
 	const host = useMemo(
 		() =>
-			// Every ref here is read inside a closure that runs after render; the rule
-			// reports the call as a whole, so keep it that way: no `.current` as an argument.
-			// eslint-disable-next-line react-hooks/refs -- read when a view asks, never while rendering
 			createNoteAttachments({
 				db,
 				note: () => current.current,
@@ -631,46 +628,40 @@ export const useNoteAttachments = (
 					adding.current?.(path);
 				},
 			}),
-		// One per note, whatever else of it changes; the rest are `useLatest` refs.
+		// One per note, whatever else of it changes; the rest are `useLastDrawn` refs.
 		// eslint-disable-next-line react-hooks/exhaustive-deps -- `note.id` is the key, not a value read
 		[note.id, db, read, told, storing, adding]
 	);
-	useEffect(
-		() => () => {
-			host.dispose();
+	useOnLeave(host, () => {
+		host.dispose();
+	});
+
+	useEditorSync(
+		true,
+		() => {
+			host.notify();
 		},
-		[host]
+		[host, note.connectionId, note.path]
 	);
 
-	useEffect(() => {
+	const watchFiles = useCallback(
+		(listener: () => void) => watchSourceFiles(db, note.connectionId, listener),
+		[db, note.connectionId]
+	);
+	useSubscription(watchFiles, () => {
 		host.notify();
-	}, [host, note.connectionId, note.path]);
-	useEffect(
-		() =>
-			watchSourceFiles(db, note.connectionId, () => {
-				host.notify();
-			}),
-		[host, db, note.connectionId]
-	);
+	});
 
-	useEffect(() => {
-		const online = () => {
-			host.notify();
-		};
-		window.addEventListener('online', online);
-		return () => {
-			window.removeEventListener('online', online);
-		};
-	}, [host]);
+	useDomEvent(window, 'online', () => {
+		host.notify();
+	});
 
-	useEffect(() => {
-		const synced = cell<number | undefined>(undefined);
-		return subscribe(({ lastSyncAt }) => {
-			if (lastSyncAt === synced.current) return;
-			synced.current = lastSyncAt;
-			host.notify();
-		});
-	}, [host, subscribe]);
+	const synced = useRef<number | undefined>(undefined);
+	useSubscription(subscribe, ({ lastSyncAt }) => {
+		if (lastSyncAt === synced.current) return;
+		synced.current = lastSyncAt;
+		host.notify();
+	});
 
 	return host;
 };

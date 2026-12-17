@@ -37,11 +37,11 @@ const clock = () => {
 		now: () => LEFT_AT,
 		setTimer: (run: () => void, ms: number) => {
 			ids.next += 1;
-			timers.set(ids.next, { run, ms });
-			return ids.next;
-		},
-		clearTimer: (timer: unknown) => {
-			timers.delete(timer as number);
+			const id = ids.next;
+			timers.set(id, { run, ms });
+			return () => {
+				timers.delete(id);
+			};
 		},
 		pending: () => [...timers.values()].map((timer) => timer.ms),
 		/** Run every timer due, and let what they started settle. */

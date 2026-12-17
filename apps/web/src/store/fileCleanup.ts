@@ -1,3 +1,4 @@
+import { type Cancel, type SetTimer, setTimer as setCancellableTimer } from '../lib/timers.js';
 import { db as appDb, type NotesDatabase } from './db.js';
 import { deleteUnlinkedFilesAt } from './fileLinks.js';
 
@@ -49,8 +50,7 @@ export interface FileCleanup {
 export interface FileCleanupOptions {
 	db?: NotesDatabase;
 	delay?: number;
-	setTimer?: (run: () => void, ms: number) => unknown;
-	clearTimer?: (timer: unknown) => void;
+	setTimer?: SetTimer;
 	now?: () => number;
 }
 
@@ -60,16 +60,13 @@ interface Waiting {
 	/** When the note was last left: a pull has to reach the end after it. */
 	leftAt: number;
 	tries: number;
-	timer?: unknown;
+	timer?: Cancel;
 }
 
 export const createFileCleanup = ({
 	db = appDb,
 	delay = FILE_CLEANUP_DELAY_MS,
-	setTimer = (run, ms) => setTimeout(run, ms),
-	clearTimer = (timer) => {
-		clearTimeout(timer as ReturnType<typeof setTimeout>);
-	},
+	setTimer = setCancellableTimer,
 	now = Date.now,
 }: FileCleanupOptions = {}): FileCleanup => {
 	const waiting = new Map<string, Waiting>();
@@ -87,7 +84,7 @@ export const createFileCleanup = ({
 		const due = waiting.get(ref);
 		if (due === undefined) return [];
 		waiting.delete(ref);
-		if (due.timer !== undefined) clearTimer(due.timer);
+		due.timer?.();
 		try {
 			const paths = [...due.paths];
 			const deleted = await deleteUnlinkedFilesAt(db, due.connectionId, paths, due.leftAt);
@@ -110,7 +107,7 @@ export const createFileCleanup = ({
 			open.add(ref);
 			const due = waiting.get(ref);
 			if (due?.timer === undefined) return;
-			clearTimer(due.timer);
+			due.timer();
 			const { timer: _gone, ...kept } = due;
 			waiting.set(ref, kept);
 		},
@@ -118,7 +115,7 @@ export const createFileCleanup = ({
 			open.delete(ref);
 			const due = waiting.get(ref);
 			const all = new Set([...(due?.paths ?? []), ...paths]);
-			if (due?.timer !== undefined) clearTimer(due.timer);
+			due?.timer?.();
 			if (all.size === 0) {
 				waiting.delete(ref);
 				return;

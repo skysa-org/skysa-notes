@@ -117,6 +117,18 @@ describe('a visit to a note', () => {
 		expect(spy.left).toHaveBeenCalledWith(noteRef(plan), 'c1', []);
 	});
 
+	it('reads the body a pull brought into the note being left, as another takes its place', () => {
+		const spy = cleanup();
+		const plan = note('plan', '![a](a.png)\n');
+		const { result, rerender } = visiting(plan, spy);
+
+		result.current.edited('Text.\n', '');
+		rerender({ shown: { ...plan, body: '![a](a.png)\n', bodyOrigin: 'pulled' } });
+		rerender({ shown: note('other', '') });
+
+		expect(spy.left).toHaveBeenCalledWith(noteRef(plan), 'c1', []);
+	});
+
 	it('reads the body as typed where the save has not caught up', () => {
 		const spy = cleanup();
 		const plan = note('plan', '![a](a.png)\n');

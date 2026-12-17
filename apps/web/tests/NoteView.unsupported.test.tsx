@@ -38,8 +38,7 @@ vi.mock('../src/editor/rich/RichEditor.js', () => ({
 			mounted.bodies.push(body);
 			const line = body.split('\n').findIndex((text) => text.includes('EXOTIC'));
 			if (line >= 0) onUnsupported({ type: 'html', line: line + 1, value: '<exotic>' });
-			// Once, with the body it was built from, as the real mount check is.
-			// eslint-disable-next-line react-hooks/exhaustive-deps
+			// eslint-disable-next-line react-hooks/exhaustive-deps -- once, with the body it was built from, as the real mount check is
 		}, []);
 		return <div data-testid="rich-editor" />;
 	},

@@ -85,7 +85,7 @@ export const opensInTab = (name: string): boolean => OPENS_AS.has(extensionOf(na
  * filesystem refuses; bidirectional controls, which make `invoice\u202efdp.exe`
  * show as `invoiceexe.pdf`; and lone surrogates, which are no character.
  */
-// eslint-disable-next-line no-control-regex
+// eslint-disable-next-line no-control-regex -- control characters are among what a saved file name may not hold
 const UNSAVEABLE = /[\u0000-\u001f\u007f-\u009f/\\:*?"<>|]/g;
 const SPOOFING = /[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]|\p{Surrogate}/gu;
 

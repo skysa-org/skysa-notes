@@ -1,6 +1,7 @@
 import { siteName } from '@skysa/core';
-import { type ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
 
+import { useDocumentTitle } from '../hooks/useDocumentTitle.js';
 import { t } from '../i18n/t.js';
 import type { ChannelState, FillChannel } from './channel.js';
 import { FillLogins, type FillLoginsOptions, openPasswords } from './FillLogins.js';
@@ -42,9 +43,7 @@ export const FillPage = ({
 	const heading =
 		at.state === 'hello' ? t('fill.on', { site: siteName(at.site) }) : t('fill.title');
 
-	useEffect(() => {
-		document.title = heading;
-	}, [heading]);
+	useDocumentTitle(heading);
 
 	return (
 		<main className="fill-page">

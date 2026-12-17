@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 
+import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
 import { Icon } from './icons.js';
-import { usePressAway } from './usePressAway.js';
 
 /**
  * What a toast is about. It decides the colour, the weight of the words, and

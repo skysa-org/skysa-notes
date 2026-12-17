@@ -5,12 +5,11 @@ import {
 	useCallback,
 	useDeferredValue,
 	useId,
-	useLayoutEffect,
 	useMemo,
-	useRef,
 	useState,
 } from 'react';
 
+import { useLatestBeforePaint } from '../../hooks/useLastDrawn.js';
 import { rich } from '../../i18n/rich.js';
 import { t } from '../../i18n/t.js';
 import type { NoteRecord } from '../../store/db.js';
@@ -509,20 +508,26 @@ export const NoteList = ({
 	// The rows are handed these instead, which stay the same and call the ones
 	// given last, so that a row is drawn again only when what it shows changes.
 	// Set before the browser paints, so an event never reaches the ones before.
-	const given = useRef({ onSelectNote, onPickUpNote, onCancelMove, menuFor });
-	useLayoutEffect(() => {
-		given.current = { onSelectNote, onPickUpNote, onCancelMove, menuFor };
-	});
-	const select = useCallback((note: NoteRecord) => {
-		given.current.onSelectNote(note);
-	}, []);
-	const pickUp = useCallback((note: NoteRecord) => {
-		given.current.onPickUpNote?.(note);
-	}, []);
+	const given = useLatestBeforePaint({ onSelectNote, onPickUpNote, onCancelMove, menuFor });
+	const select = useCallback(
+		(note: NoteRecord) => {
+			given.current.onSelectNote(note);
+		},
+		[given]
+	);
+	const pickUp = useCallback(
+		(note: NoteRecord) => {
+			given.current.onPickUpNote?.(note);
+		},
+		[given]
+	);
 	const cancelMove = useCallback(() => {
 		given.current.onCancelMove?.();
-	}, []);
-	const itemsFor = useCallback((note: NoteRecord) => given.current.menuFor?.(note) ?? [], []);
+	}, [given]);
+	const itemsFor = useCallback(
+		(note: NoteRecord) => given.current.menuFor?.(note) ?? [],
+		[given]
+	);
 	// Each row asks for its opening when it is drawn.
 	keepRows('notes', notes?.length ?? 0);
 	const placeholder = placeholderFor({

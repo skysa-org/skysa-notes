@@ -4,6 +4,7 @@ import { Plugin } from '@milkdown/kit/prose/state';
 import { cell } from '@skysa/storage';
 
 import { COARSE_POINTER, mediaMatches, rems } from '../../components/ui/layout.js';
+import { type Cancel, nextFrame } from '../../lib/timers.js';
 
 /**
  * The caret kept above a phone's keyboard, in both editors.
@@ -101,22 +102,22 @@ export const onKeyboardRise = (win: Window, rise: () => void): (() => void) => {
 	const view = viewportOf(win);
 	const height = () => (view === null ? win.innerHeight : view.height * view.scale);
 	const last = cell(height());
-	const frame = cell(0);
+	const frame = cell<Cancel | undefined>(undefined);
 
 	const resized = () => {
 		const now = height();
 		const shorter = now < last.current - 1;
 		last.current = now;
 		if (!shorter || !mediaMatches(COARSE_POINTER)) return;
-		win.cancelAnimationFrame(frame.current);
-		frame.current = win.requestAnimationFrame(rise);
+		frame.current?.();
+		frame.current = nextFrame(rise, win);
 	};
 
 	const target = view ?? win;
 	target.addEventListener('resize', resized);
 	return () => {
 		target.removeEventListener('resize', resized);
-		win.cancelAnimationFrame(frame.current);
+		frame.current?.();
 	};
 };
 

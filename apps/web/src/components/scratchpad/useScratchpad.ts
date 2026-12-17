@@ -1,9 +1,10 @@
 import { type PreviewLine, previewLineText, SCRATCHPAD_FOLDER } from '@skysa/core';
 import { basename, parentPath } from '@skysa/storage';
 import { useRouter } from '@tanstack/react-router';
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 
-import { useLatest } from '../../hooks/useLatest.js';
+import { useHeld } from '../../hooks/useHeld.js';
+import { useLastDrawn } from '../../hooks/useLastDrawn.js';
 import { t } from '../../i18n/t.js';
 import type { Pane } from '../../routes/panel.js';
 import type { Place } from '../../routes/place.js';
@@ -152,13 +153,13 @@ export const useScratchpad = ({
 	// Let go of in a cleanup, as the passwords' is (`usePasswords`), so neither
 	// clears the other's whichever is set first.
 	const resting = active && compact && card === undefined;
-	useLayoutEffect(() => {
-		if (!resting) return undefined;
+	const restNotes = useCallback(() => {
 		setRest('notes');
 		return () => {
 			setRest(null);
 		};
-	}, [resting, setRest]);
+	}, [setRest]);
+	useHeld(resting ? restNotes : undefined, { beforePaint: true });
 
 	const scope = (note: NoteRecord) => ({ connectionId: note.connectionId });
 
@@ -355,7 +356,7 @@ export const useOpenWhenShown = (
 	open: () => void
 ) => {
 	const seen = useRef<{ connectionId: string; shown: boolean }>(undefined);
-	const opening = useLatest(open);
+	const opening = useLastDrawn(open);
 	useEffect(() => {
 		if (connectionId === undefined || shown === undefined) return;
 		const before = seen.current;

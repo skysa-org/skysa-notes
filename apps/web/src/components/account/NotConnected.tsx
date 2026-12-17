@@ -1,9 +1,11 @@
 import { answer } from '@skysa/client';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
+import { useDomEvent } from '../../hooks/useDomEvent.js';
 import { t } from '../../i18n/t.js';
 import type { pickFiles } from '../../lib/pickFiles.js';
+import { createRequest } from '../../lib/request.js';
 import { useDb } from '../../store/database.js';
 import { LOCAL_CONNECTION_ID } from '../../store/db.js';
 import { holdsAnything, type Library } from '../../store/exportNotes.js';
@@ -27,17 +29,12 @@ import { useAsked } from './useAsked.js';
  * own site settings.
  */
 const useKept = (keep: Keeping) => {
+	const checking = useMemo(() => createRequest(() => keep.check()), [keep]);
+	useSyncExternalStore(checking.subscribe, checking.current);
 	const kept = useSyncExternalStore(keep.subscribe, keep.state);
-	useEffect(() => {
-		void keep.check();
-		const shown = () => {
-			if (document.visibilityState === 'visible') void keep.check();
-		};
-		document.addEventListener('visibilitychange', shown);
-		return () => {
-			document.removeEventListener('visibilitychange', shown);
-		};
-	}, [keep]);
+	useDomEvent(document, 'visibilitychange', () => {
+		if (document.visibilityState === 'visible') void keep.check();
+	});
 	return kept;
 };
 

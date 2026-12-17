@@ -59,7 +59,7 @@ const SCHEME = /^([a-z][a-z0-9+.-]*):/i;
  * browser would see.
  */
 const asParsed = (href: string): string =>
-	// eslint-disable-next-line no-control-regex
+	// eslint-disable-next-line no-control-regex -- the C0 controls and space a browser strips from either end of an href
 	href.replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, '').replace(/[\t\n\r]/g, '');
 
 export const classifyHref = (written: string): HrefKind => {
@@ -96,7 +96,7 @@ const relativeNames = (href: string): readonly string[] | undefined => {
 	const target = asParsed(href);
 	if (classifyHref(target) !== 'relative') return undefined;
 	const names = target.split(SEPARATOR).map(decoded);
-	// eslint-disable-next-line no-control-regex
+	// eslint-disable-next-line no-control-regex -- a decoded name holding a control character is no attachment
 	return names.some((name) => /[/\\\u0000-\u001f\u007f]/.test(name)) ? undefined : names;
 };
 
@@ -165,7 +165,7 @@ const percentEncoded = (char: string): string =>
  * as it is, so what is in the note is the name in the folder, in any script.
  */
 export const attachmentHref = (name: string): string =>
-	// eslint-disable-next-line no-control-regex
+	// eslint-disable-next-line no-control-regex -- control characters are percent-encoded in a link target
 	name.replace(/[\s\u0000-\u001f\u007f%#?<>()[\]\\:]/gu, percentEncoded);
 
 /**
@@ -173,7 +173,7 @@ export const attachmentHref = (name: string): string =>
  * a link's text would end the paragraph the link is in; and a lone surrogate,
  * which is no character at all, and which UTF-8 cannot hold.
  */
-// eslint-disable-next-line no-control-regex
+// eslint-disable-next-line no-control-regex -- control characters are what this finds unshowable in a name
 const UNSHOWABLE = /[\u0000-\u001f\u007f-\u009f]|\p{Surrogate}/gu;
 
 /**

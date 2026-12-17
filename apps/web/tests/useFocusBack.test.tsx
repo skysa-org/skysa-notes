@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { useFocusBack } from '../src/components/ui/useFocusBack.js';
+import { useFocusBack } from '../src/hooks/useFocusBack.js';
 
 /** The focus handed back as a dialog goes (#455), and only where it can go. */
 

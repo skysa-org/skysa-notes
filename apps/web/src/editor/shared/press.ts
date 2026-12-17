@@ -1,6 +1,8 @@
 import { cell } from '@skysa/storage';
 import type { KeyboardEvent, MouseEvent } from 'react';
 
+import { setTimer } from '../../lib/timers.js';
+
 /**
  * A toolbar control pressed, by whatever pressed it, acted on once.
  *
@@ -49,7 +51,7 @@ export const onPress = (act: (by: PressedBy) => void): PressHandlers => ({
 		control.ownerDocument.addEventListener(
 			'mouseup',
 			() => {
-				setTimeout(() => {
+				setTimer(() => {
 					if (pressing.current === control) pressing.current = undefined;
 				}, 0);
 			},
