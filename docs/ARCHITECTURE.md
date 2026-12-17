@@ -353,7 +353,7 @@ This app's part is its deployment, in `apps/api`:
 - `wrangler.toml` binds D1, whose migrations are the kit's (`migrations_dir = "node_modules/@skysa/server/migrations"`), and serves the SPA from the same Worker through `[assets]`, so `/api/*` and the app share an origin.
 
 What the kit's section decides that this app is built around, each named here because this app's documents cite it by name:
-- **Entitlement seam:** an operator restricts who may connect, and mint tokens, through an `EntitlementProvider` handed to `createApp`; the repository ships one that allows everyone ([kit §6](https://github.com/skysa-org/skysa-kit/blob/main/docs/ARCHITECTURE.md#backend)).
+- **Entitlement seam:** an operator restricts who may connect, and mint tokens, through an `EntitlementProvider` handed to `createApp`; the repository ships one that allows everyone ([kit §6](https://github.com/skysa-org/skysa-kit/blob/main/docs/ARCHITECTURE.md#backend)). It decides by the provider's account id, never by the display name or the email, which Dropbox no longer holds to one account.
 - **Refusal codes and the connect gate (2026-09-24, issue #131).**
   A refusal carries a code from a fixed list, and the seam may offer a gate, a message and one link, which the app shows where the provider buttons are ([kit §6](https://github.com/skysa-org/skysa-kit/blob/main/docs/ARCHITECTURE.md#backend)).
 - **Connect codes (2026-09-28, issue #139).**
