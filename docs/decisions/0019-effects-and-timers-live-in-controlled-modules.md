@@ -1,6 +1,6 @@
 # 0019. Effects and timers live in controlled modules
 
-*2026-12-16. Adopted in the code; the lint rules that enforce it are on since 2026-12-17, with `@skysa/eslint-config` 1.2.0 (see "Adoption"). Cited in the code as §7, "Effects and timers". A `§` here means a section of [`ARCHITECTURE.md`](../ARCHITECTURE.md).*
+*2026-12-16. Adopted in the code; the lint rules that enforce it are on since 2026-12-17, with `@skysa/eslint-config` 1.2.0, counting each use since 1.2.1 (see "Adoption"). Cited in the code as §7, "Effects and timers". A `§` here means a section of [`ARCHITECTURE.md`](../ARCHITECTURE.md).*
 
 **A component does not call `useEffect`, `useLayoutEffect`, `useInsertionEffect` or `useEffectEvent`, and no code in `src/` reaches for a timer, or a deferral, of its own.**
 Effects live in a handful of named hooks in `apps/web/src/hooks/`, timers and deferrals in `apps/web/src/lib/timers.ts`, and a request a screen waits on in `apps/web/src/lib/request.ts`.
@@ -62,10 +62,10 @@ With the kit's hook, autosave's flush on leave would write the outgoing note's t
 `tests/useLastDrawn.test.tsx` ("still holds the value before for a passive cleanup"), `tests/useAutosave.test.tsx` ("writes what a note held under that note, with that note's save, as another takes over"), `tests/useFileCleanup.test.tsx` ("reads the body a pull brought into the note being left, as another takes its place") and `tests/NoteView.test.tsx` ("is stored under the note it was typed in when another note takes over") pin it; each fails under an insertion-timed write.
 The raw editor is keyed by its note in `components/note/NoteBody.tsx`, as the rich editor's provider is, so the outgoing editor is destroyed in the cleanup phase, ahead of the note's own flush.
 
-**The kit's rules (`@skysa/eslint-config` 1.2.0, as released and read from its source).**
+**The kit's rules (`@skysa/eslint-config` 1.2.1, as released and read from its source).**
 - Files: `**/src/**/*.{ts,tsx}` for `effects` and `timers`; only `*.test.ts(x)` and each rule's `allow` are exempt, so a `tests/` folder inside `src` is not.
 - `skysa/no-effects`: `useEffect`, `useLayoutEffect`, `useInsertionEffect` and `useEffectEvent` by any binding: a named, aliased, namespace or default import, `React.x`, `React['x']`, a destructure, a `const` alias, a re-export, `await import('react')`.
-  It reports once per imported name, not per call.
+  Since 1.2.1 it reports each use of an effect imported or destructured by name, following copies under another name; an effect reached inside a wrapper function, an object, an array, a class field or a call argument is still counted once (the kit's record 0004).
 - `skysa/no-timers`: any reference, called or not, to `setTimeout`, `setInterval`, `setImmediate`, `requestAnimationFrame`, `requestIdleCallback` or `queueMicrotask`: as a global or a member of a global object, by a computed or run-time key (`globalThis['set' + 'Timeout']`, `window[k]`), through a cast, `?.`, a `const` alias, a destructure, `.call`/`.apply`/`.bind`, `Reflect.apply` or `Reflect.get` on a global object, and imports from `timers` or `node:timers`.
   It also refuses deferrals: `.then`, `.catch` or `.finally` directly on `Promise.resolve(…)`, `MessageChannel` in any value use, and `scheduler.postTask` and `scheduler.yield`.
   `afterThis(cb)` is the one sanctioned deferral.
@@ -79,7 +79,7 @@ The raw editor is keyed by its note in `components/note/NoteBody.tsx`, as the ri
 - The kit exports `switchedOff(code, filename)`, which lists, as `line:column message`, each comment in `code` that switches a `skysa/` rule off or is a blanket disable, read with inline config ignored. It fails closed: a file it cannot parse, or one no configuration matches (one under `node_modules`, or of another language), is a finding of its own, so a caller walks code files only.
 - The baseline is ESLint's bulk suppressions (`eslint-suppressions.json`), per file and rule; a file that gains one more violation reports all of its own, so fewer is better.
   The suppressions file counts per rule and file, not per message, so a comment traded for a directive that switches a `skysa/` rule off in a baselined file passes `pnpm lint`; the `switchedOff` check in the hardening test (step 8) is what refuses it, and must stay.
-  Because `no-effects` reports per imported name, the suppressions file cannot hold a file to its number of calls; the hardening test (step 8) counts them itself.
+  Since 1.2.1 `no-effects` counts each use, so the suppressions file holds a file to its number of calls; the hardening test (step 8) still counts them itself as a second check, which also catches the forms the kit counts once.
   `pnpm lint` fails on a suppression that no longer occurs (ESLint exits 2 and names `--prune-suppressions`), so the baseline only shrinks.
 
 ## Adoption
@@ -88,7 +88,7 @@ Done on 2026-12-17, once `@skysa/eslint-config` 1.2.0 was released from a tag on
 
 1. Pin it exactly in the root `package.json` (`"@skysa/eslint-config": "1.2.0"`) and run `pnpm install`.
    Every other `@skysa/*` package moved from 1.1.0 to 1.2.0 with it, since the kit's packages share one version (record 0018).
-   The kit's `useInstanceConfig` is a `useSyncExternalStore` store in 1.2.0, subscribed by its client, so a client made anew on every render asks again on every render, in microtasks that starve the timers: the one test that did (`tests/SourceTabs.test.tsx`, the compact bar's dropdown) holds its client now; the app passes `api`, which never changes.
+   The kit's `useInstanceConfig` is a `useSyncExternalStore` store in 1.2.0, subscribed by its client, so a client made anew on every render asks again on every render, in microtasks that starve the timers: the one test that did (`tests/SourceTabs.test.tsx`, the compact bar's dropdown) holds its client now; the app passes `api`, which never changes. From 1.2.1 an answer equal to the one held does not render again, so such a client no longer loops, though it still sends one `/api/config` request per render; a client stays made once, outside render.
 2. In `eslint.config.js`, inside the `skysa({ … })` call, after `syntax: SYNTAX,` (no comments on the new lines):
 
    ```js
@@ -145,6 +145,7 @@ Done on 2026-12-17, once `@skysa/eslint-config` 1.2.0 was released from a tag on
    Never suppress `skysa/no-timers`: it must report nothing, and anything it finds is fixed.
    Commit the generated `eslint-suppressions.json` at the root, and check its `skysa/no-effects` entries against the list under "What is left".
    As generated on 2026-12-17: 19,275 `skysa/no-comments` and 18 `skysa/no-effects` (one per imported name in the seventeen files listed, two for `fill/FillLogins.tsx`), 19,293 in all; `skysa/no-timers` found nothing.
+   With 1.2.1, the same day, `skysa/no-effects` counts each use: every newly reported place was checked against the list under "What is left" (29 calls in the same seventeen files, none new) before `pnpm exec eslint . --suppress-rule skysa/no-effects` raised the counts, for 19,304 in all.
    The six comment lines in `hooks/useFocusBack.ts`, `hooks/usePressAway.ts` and `hooks/usePressOutside.ts` went first (into names and the export's JSDoc), so nothing under `hooks/` is in the baseline.
 6. In the root `package.json` scripts, add `"lint:prune": "eslint . --prune-suppressions"`.
    `pnpm lint` (`eslint .`) already fails on a suppression that no longer occurs, which is what keeps the baseline shrink-only; `--pass-on-unpruned-suppressions` is never passed.

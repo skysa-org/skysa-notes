@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const ROOT = join(SRC, '..', '..', '..');
 
-const CEILING = 19293;
+const CEILING = 19304;
 
 const LEFT: Readonly<Record<string, number>> = {
 	'components/account/AccountPanel.tsx': 1,
@@ -151,16 +151,13 @@ describe('the lint baseline', () => {
 		).toEqual([]);
 	});
 
-	it('baselines an effect only in the files the record lists, once per imported name', () => {
+	it('baselines an effect only in the files the record lists, once per use', () => {
 		const effects = Object.fromEntries(
 			entries
 				.filter(({ rule }) => rule === 'skysa/no-effects')
 				.map(({ file, count }) => [file.replace('apps/web/src/', ''), count])
 		);
-		expect(effects).toEqual({
-			...Object.fromEntries(Object.keys(LEFT).map((file) => [file, 1])),
-			'fill/FillLogins.tsx': 2,
-		});
+		expect(effects).toEqual(LEFT);
 	});
 
 	it('equals CEILING: after pnpm lint:prune, CEILING is lowered in the same change', () => {

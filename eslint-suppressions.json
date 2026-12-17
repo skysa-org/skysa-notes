@@ -300,7 +300,7 @@
       "count": 126
     },
     "skysa/no-effects": {
-      "count": 1
+      "count": 2
     }
   },
   "apps/web/src/components/passwords/Passwords.tsx": {
@@ -356,7 +356,7 @@
       "count": 82
     },
     "skysa/no-effects": {
-      "count": 1
+      "count": 2
     }
   },
   "apps/web/src/components/secrets/AddKeyDialog.tsx": {
@@ -1182,7 +1182,7 @@
       "count": 68
     },
     "skysa/no-effects": {
-      "count": 1
+      "count": 3
     }
   },
   "apps/web/src/routes/-home/rules.ts": {
@@ -1221,7 +1221,7 @@
       "count": 148
     },
     "skysa/no-effects": {
-      "count": 1
+      "count": 7
     }
   },
   "apps/web/src/routes/-home/useSelect.ts": {
@@ -1402,7 +1402,7 @@
       "count": 80
     },
     "skysa/no-effects": {
-      "count": 1
+      "count": 2
     }
   },
   "apps/web/src/store/importLibrary.ts": {
