@@ -25,7 +25,7 @@ import { LIST_ITEM_NODE } from './schema.js';
 
 const BULLET = 'bullet_list';
 const ORDERED = 'ordered_list';
-const LISTS = [BULLET, ORDERED];
+export const LISTS = [BULLET, ORDERED];
 
 /**
  * A task list is a bullet list whose items carry a checkbox — in the schema

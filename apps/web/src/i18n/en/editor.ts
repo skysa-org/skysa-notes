@@ -108,6 +108,12 @@ export const editor = {
 	task: {
 		done: 'Done',
 		notDone: 'Not done',
+		reset: {
+			label: 'Uncheck all',
+			done: { one: 'Unchecked {count} item.', other: 'Unchecked {count} items.' },
+			undo: 'Undo',
+			gone: 'The note has changed since, so the items could not be checked again.',
+		},
 	},
 	/** A picture in a note. */
 	image: {
