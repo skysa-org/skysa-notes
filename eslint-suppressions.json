@@ -735,7 +735,7 @@
   },
   "apps/web/src/editor/rich/RichEditor.tsx": {
     "skysa/no-comments": {
-      "count": 53
+      "count": 42
     }
   },
   "apps/web/src/editor/rich/SlashMenu.tsx": {

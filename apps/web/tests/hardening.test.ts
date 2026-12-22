@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const ROOT = join(SRC, '..', '..', '..');
 
-const CEILING = 19304;
+const CEILING = 19293;
 
 const LEFT: Readonly<Record<string, number>> = {
 	'components/account/AccountPanel.tsx': 1,
