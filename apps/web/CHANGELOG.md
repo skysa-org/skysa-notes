@@ -1,5 +1,15 @@
 # @skysa/web
 
+## 3.1.0
+
+### Minor Changes
+
+- 723a4f6: A checklist can be reset. With any part of it selected in rich text, and something in it checked, a button in its upper right corner, or Ctrl+Shift+Enter (Cmd on a Mac), unchecks every item at once, and the notice that follows has an Undo.
+
+### Patch Changes
+
+- @skysa/core@3.1.0
+
 ## 3.0.1
 
 ### Patch Changes
