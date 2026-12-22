@@ -27,6 +27,10 @@
 	pointer-events: none;
 }
 
+.toast-stack.over-card {
+	z-index: var(--z-dialog);
+}
+
 .toast-stack > * {
 	pointer-events: auto;
 	width: 100%;

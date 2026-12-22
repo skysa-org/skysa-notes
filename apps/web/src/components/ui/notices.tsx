@@ -27,6 +27,8 @@ export interface Notices {
 	say: (notice: Notice) => void;
 	/** Keep it, in place of the last thing kept. */
 	keep: (notice: Notice) => void;
+	/** Take back this notice, if it is still what was said last: what it offers can no longer be done. */
+	unsay: (notice: Notice) => void;
 	/** The user has moved on: what was said goes, and what is kept is left. */
 	moveOn: () => void;
 }
@@ -58,6 +60,9 @@ export const NoticesProvider = ({ children }: { children: ReactNode }) => {
 		() => ({
 			say: setPassing,
 			keep: setStaying,
+			unsay: (notice) => {
+				setPassing((said) => (said === notice ? null : said));
+			},
 			moveOn: () => {
 				setPassing(null);
 			},

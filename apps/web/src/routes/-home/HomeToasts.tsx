@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+
 import { DeletedNotice } from '../../components/list/DeletedNotice.js';
 import { type Notice, useShownNotices } from '../../components/ui/notices.js';
 import { Toast } from '../../components/ui/Toast.js';
@@ -18,6 +20,7 @@ const NoticeToast = ({ notice, onDismiss }: { notice: Notice; onDismiss: () => v
  * storage came to, and what was said and what was kept (`Notices`).
  */
 export const HomeToasts = ({
+	overCard = false,
 	deleted,
 	undoDelete,
 	dismissDeleted,
@@ -25,6 +28,7 @@ export const HomeToasts = ({
 	connectNotice,
 	dismissConnect,
 }: Readonly<{
+	overCard?: boolean;
 	/** The note just deleted, while its undo is offered (`useUndoDelete`). */
 	deleted: NoteRecord | null;
 	undoDelete: () => void;
@@ -35,8 +39,8 @@ export const HomeToasts = ({
 	dismissConnect: () => void;
 }>) => {
 	const { passing, staying, dismissPassing, dismissStaying } = useShownNotices();
-	return (
-		<div className="toast-stack">
+	const stack = (
+		<div className={overCard ? 'toast-stack over-card' : 'toast-stack'}>
 			{deleted !== null && (
 				<DeletedNotice
 					// A second delete is a new notice with a new clock, not the
@@ -55,4 +59,5 @@ export const HomeToasts = ({
 			{staying !== null && <NoticeToast notice={staying} onDismiss={dismissStaying} />}
 		</div>
 	);
+	return overCard ? createPortal(stack, document.body) : stack;
 };

@@ -35,6 +35,7 @@ const Harness = ({ id }: { id: string }) => (
 
 afterEach(() => {
 	cleanup();
+	vi.mocked(whatIsLost).mockClear();
 	document.body.replaceChildren();
 });
 
@@ -56,4 +57,22 @@ it('offers the way back in a toast, which ticks the items again', async () => {
 		expect(screen.getAllByRole('checkbox', { name: 'Done' })).toHaveLength(2);
 	});
 	expect(screen.queryByText('Unchecked 2 items.')).toBeNull();
+});
+
+it('takes the offer away as the note is switched to Markdown', async () => {
+	const note = await createNote(db, { title: 'Day', body: '- [x] one\n' });
+	render(
+		<CommandsProvider>
+			<Harness id={note.id} />
+		</CommandsProvider>
+	);
+	await editorOpened();
+	fireEvent.click(await screen.findByRole('button', { name: 'Uncheck all' }));
+	await screen.findByText('Unchecked 1 item.');
+
+	fireEvent.click(screen.getByRole('button', { name: 'Markdown' }));
+
+	await waitFor(() => {
+		expect(screen.queryByText('Unchecked 1 item.')).toBeNull();
+	});
 });

@@ -1282,8 +1282,15 @@ Like a code block's tools it follows the selection rather than the focus.
 The checklist is the outermost list around the selection that holds a task of its own, so a checklist under a plain bullet is reset without its neighbours.
 Nothing moves: the order is as the ticks left it.
 It is one undo step, and a toast offers Undo besides, which ticks again just the items the button unticked, followed through whatever was typed since rather than by undoing that too.
-Where an item cannot be followed — a pull has replaced the body, the editor has closed, the item was deleted or moved — the toast says that not every one could be checked again.
+Where an item cannot be followed — a pull has replaced the body, the item was deleted or moved — the toast says that not every one could be checked again.
+The offer goes with the editor: closing the note, or switching it to Markdown, takes the toast away rather than leaving an Undo that can do nothing.
 The keyboard's way is `Mod+Shift+Enter`, beside `Mod+Enter` for one item: the button is not a tab stop, since Tab on a list's first item, which cannot be indented, moves the focus on, and the next space typed would have pressed it.
+
+**A toast is over an open scratch card (2026-12-22).**
+On a wide window a card is a dialog and the shell behind it `inert`, so a toast said from the card's own note — the Undo above, a secret that would not open — was under it, and could not have been pressed if it had shown.
+While a card is open the stack is drawn at the end of the page, after the card and at a dialog's height, so a dialog asked for from the card is still over it (`HomeToasts`).
+A press in the card is a press away, as one on the page is, and a press on a toast does not put down a note being taken.
+Escape closes the card from a toast too, and once a toast that had the focus has gone.
 
 Every other `<br />` is the author's html and stays in the document as an inline atom, written back as it was — on a line of its own as much as inside a sentence, and so also one an older version of this app wrote for an empty line, which shows as `<br />` in rich text and can be deleted there.
 Milkdown's own reader (`remarkPreserveEmptyLinePlugin`) took every `<br>`, in four spellings and anywhere in the note, and deleted it — `first<br />second` became `firstsecond`, and the fidelity check below rightly sent the note to raw mode — so it is left out, with its options.

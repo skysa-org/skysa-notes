@@ -6,6 +6,7 @@ import {
 	Scratchpad,
 	type ScratchpadProps,
 } from '../src/components/scratchpad/Scratchpad.js';
+import { Toast } from '../src/components/ui/Toast.js';
 import { LOCAL_CONNECTION_ID, type NoteRecord } from '../src/store/db.js';
 import { CARD_WORDS } from '../src/store/scratchpad.js';
 import { linksOpened as opened } from './linksOpened.js';
@@ -400,6 +401,13 @@ describe('the box to take a note in', () => {
 		expect(calls.onCloseTake).toHaveBeenCalledTimes(2);
 	});
 
+	it('stays open for a press on a toast, whose Undo is the note’s own', () => {
+		render(<Toast message="Unchecked 2 items." tone="success" onDismiss={vi.fn()} />);
+		const calls = renderPad({ editor: <textarea aria-label="Body" /> });
+		fireEvent.pointerDown(screen.getByText('Unchecked 2 items.'));
+		expect(calls.onCloseTake).not.toHaveBeenCalled();
+	});
+
 	it('stays open for an Escape a panel of its toolbar answered', () => {
 		// As the toolbar's panels hear it: first, on the document (`useDismiss`).
 		const claim = (event: KeyboardEvent) => {
@@ -460,5 +468,35 @@ describe('a card open in a dialog', () => {
 		expect(onClose).toHaveBeenCalledOnce();
 		fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
 		expect(onClose).toHaveBeenCalledTimes(2);
+	});
+
+	it('closes on Escape from a toast over it, and once nothing has the focus', () => {
+		const onClose = renderModal();
+		render(
+			<div className="toast-stack">
+				<Toast message="Unchecked 2 items." tone="success" onDismiss={vi.fn()} />
+			</div>
+		);
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Dismiss' }), { key: 'Escape' });
+		expect(onClose).toHaveBeenCalledOnce();
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(onClose).toHaveBeenCalledTimes(2);
+	});
+
+	it('leaves an Escape to the dialog asked for over it', () => {
+		const onClose = renderModal();
+		render(<div role="dialog" aria-modal="true" aria-label="Over it" />);
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	it('takes a toast away as it is pressed in, and keeps the focus from the toast', () => {
+		renderModal();
+		const onDismiss = vi.fn();
+		render(<Toast message="Unchecked 2 items." tone="success" onDismiss={onDismiss} />);
+		expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Dismiss' }))).toBe(false);
+		expect(onDismiss).not.toHaveBeenCalled();
+		fireEvent.pointerDown(screen.getByRole('button', { name: 'Inside' }));
+		expect(onDismiss).toHaveBeenCalledOnce();
 	});
 });
