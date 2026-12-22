@@ -1,5 +1,17 @@
 # @skysa/core
 
+## 3.0.1
+
+### Patch Changes
+
+- fa22dcc: The kit at 1.2.1.
+  A send cut short by pausing sync, or by switching to another source, is never counted as a failed attempt against the note it was for.
+  Where the browser or a proxy will not open the change relay's socket, the app stops asking for one for the rest of the session and goes on checking for changes as it always has.
+  Nothing for an operator to do: the kit's lint rules for effects, timers and comments are on in this repository, which changes nothing a user sees.
+- 1f7a2e4: The kit at 1.2.2.
+  A Dropbox connection is named by the person's name and email, and by the team where the account is in one, so two Dropbox accounts that share an email address read differently. A connection keeps the name it has until it is reconnected.
+  For an operator: an `EntitlementProvider` decides by `accountId`, never by the display name or the email, since Dropbox now lets several accounts share one email address.
+
 ## 3.0.0
 
 ### Major Changes
