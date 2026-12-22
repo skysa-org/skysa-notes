@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useRef } from 'react';
 import { useCommand } from '../../commands/context.js';
 import { RawEditor } from '../../editor/raw/RawEditor.js';
 import { RichEditor, type RichEditorProps } from '../../editor/rich/RichEditor.js';
+import type { TasksReset } from '../../editor/rich/taskReset.js';
 import { t } from '../../i18n/t.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
 import type { EditorMode } from '../../store/editorMode.js';
@@ -87,6 +88,21 @@ export const NoteBody = ({
 		enabled: mode !== undefined,
 		run: secrets.insert,
 	});
+	const offerResetBack = useCallback(
+		({ count, undo }: TasksReset) => {
+			say({
+				message: t('editor.task.reset.done', { count }),
+				tone: 'success',
+				action: {
+					label: t('editor.task.reset.undo'),
+					onChoose: () => {
+						if (!undo()) say({ message: t('editor.task.reset.gone'), tone: 'warning' });
+					},
+				},
+			});
+		},
+		[say]
+	);
 	const attach = useCallback(
 		(element: HTMLDivElement | null) => {
 			body.current = element;
@@ -119,6 +135,7 @@ export const NoteBody = ({
 					toolbar={toolbar}
 					attachments={attachments}
 					secrets={secrets.host}
+					onTasksReset={offerResetBack}
 					basic={basic}
 					toolbarEnd={toolbarEnd}
 				/>

@@ -76,6 +76,7 @@ import {
 } from './markdown.js';
 import { selectedKey } from './nodeBar.js';
 import { tailPlugin } from './tail.js';
+import { taskResetPlugin, type TasksReset } from './taskReset.js';
 import { taskPlugin, toggleTaskCommand } from './tasks.js';
 
 /**
@@ -143,6 +144,8 @@ export interface RichEditorSetup {
 	 * closed, and none can be made (`NO_SECRETS`).
 	 */
 	secrets?: SecretHost;
+	/** Called when a checklist's button has unticked everything in it. */
+	onTasksReset?: (reset: TasksReset) => void;
 }
 
 /**
@@ -172,6 +175,7 @@ export const createRichEditor = ({
 	display = codeDisplay,
 	attachments,
 	secrets,
+	onTasksReset,
 }: RichEditorSetup): Editor =>
 	Editor.make()
 		.config((ctx) => {
@@ -258,6 +262,7 @@ export const createRichEditor = ({
 		// A checkbox that can be pressed, and `Mod+Enter` for the keyboard. The
 		// preset draws a task item and offers no way to tick one.
 		.use($prose(() => taskPlugin))
+		.use($prose(() => taskResetPlugin(onTasksReset)))
 		.use($prose(() => keymap({ 'Mod-Enter': toggleTaskCommand })))
 		// A link opened in the browser: its chip, Cmd- or Ctrl-click, and
 		// Alt+Enter (`linkRich.ts`).
