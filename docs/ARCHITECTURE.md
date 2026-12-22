@@ -1282,7 +1282,8 @@ Like a code block's tools it follows the selection rather than the focus.
 The checklist is the outermost list around the selection that holds a task of its own, so a checklist under a plain bullet is reset without its neighbours.
 Nothing moves: the order is as the ticks left it.
 It is one undo step, and a toast offers Undo besides, which ticks again just the items the button unticked, followed through whatever was typed since rather than by undoing that too.
-Where a pull has replaced the body, or the editor has closed, there is nothing left to follow, and the toast says so.
+Where an item cannot be followed — a pull has replaced the body, the editor has closed, the item was deleted or moved — the toast says that not every one could be checked again.
+The keyboard's way is `Mod+Shift+Enter`, beside `Mod+Enter` for one item: the button is not a tab stop, since Tab on a list's first item, which cannot be indented, moves the focus on, and the next space typed would have pressed it.
 
 Every other `<br />` is the author's html and stays in the document as an inline atom, written back as it was — on a line of its own as much as inside a sentence, and so also one an older version of this app wrote for an empty line, which shows as `<br />` in rich text and can be deleted there.
 Milkdown's own reader (`remarkPreserveEmptyLinePlugin`) took every `<br>`, in four spellings and anywhere in the note, and deleted it — `first<br />second` became `firstsecond`, and the fidelity check below rightly sent the note to raw mode — so it is left out, with its options.

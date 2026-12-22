@@ -1,3 +1,4 @@
+import { keydownHandler } from '@milkdown/kit/prose/keymap';
 import type { Node as ProseNode } from '@milkdown/kit/prose/model';
 import { type EditorState, Plugin, PluginKey, type Transaction } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, type EditorView } from '@milkdown/kit/prose/view';
@@ -5,7 +6,7 @@ import { cell } from '@skysa/storage';
 
 import { t } from '../../i18n/t.js';
 import { el } from '../shared/dom.js';
-import { isTask, LISTS } from './lists.js';
+import { ancestor, isTask, LISTS } from './lists.js';
 import { barButton } from './nodeBar.js';
 import { LIST_ITEM_NODE } from './schema.js';
 import { pressWithoutKeyboard, TASK_TOGGLE } from './tasks.js';
@@ -14,13 +15,13 @@ import { pressWithoutKeyboard, TASK_TOGGLE } from './tasks.js';
 export interface TasksReset {
 	/** How many items were unticked. */
 	readonly count: number;
-	/** Tick those same items again, wherever they are now; `false` if none is left to tick. */
+	/** Tick those same items again, wherever they are now; `false` if any could not be found. */
 	readonly undo: () => boolean;
 }
 
 interface ResetState {
 	readonly buttons: DecorationSet;
-	readonly insideUnticked: readonly number[];
+	readonly untickedWords: readonly number[];
 }
 
 interface Placed {
@@ -67,18 +68,39 @@ const setTicks = (state: EditorState, items: readonly number[], checked: boolean
 		)
 		.setMeta(TASK_TOGGLE, true);
 
-const tickAgain = (view: EditorView): boolean => {
+const FIRST_WORDS = 2;
+
+const itemHolding = (doc: ProseNode, pos: number): number | undefined => {
+	const item = ancestor(doc.resolve(pos), [LIST_ITEM_NODE]);
+	return item !== null && isTask(item.node) ? item.pos : undefined;
+};
+
+const tickAgain = (view: EditorView, count: number): boolean => {
 	if (view.isDestroyed) return false;
 	const { state } = view;
-	const items = (resetKey.getState(state)?.insideUnticked ?? [])
-		.map((inside) => inside - 1)
-		.filter((pos) => {
-			const node = state.doc.nodeAt(pos);
-			return node?.type.name === LIST_ITEM_NODE && isTask(node);
-		});
-	if (items.length === 0) return false;
+	const items = (resetKey.getState(state)?.untickedWords ?? [])
+		.map((pos) => itemHolding(state.doc, pos))
+		.filter((pos) => pos !== undefined);
 	const tr = setTicks(state, items, true);
 	if (!tr.doc.eq(state.doc)) view.dispatch(tr);
+	return items.length === count;
+};
+
+const untick = (
+	view: EditorView,
+	lists: readonly Placed[],
+	onReset: (reset: TasksReset) => void
+): boolean => {
+	const items = lists.flatMap(tickedIn);
+	const count = items.length;
+	if (count === 0) return false;
+	view.dispatch(
+		setTicks(view.state, items, false).setMeta(
+			resetKey,
+			items.map((pos) => pos + FIRST_WORDS)
+		)
+	);
+	onReset({ count, undo: () => tickAgain(view, count) });
 	return true;
 };
 
@@ -86,21 +108,14 @@ const resetButton =
 	(onReset: (reset: TasksReset) => void) =>
 	(view: EditorView, getPos: () => number | undefined): HTMLElement => {
 		const button = barButton('reset', t('editor.task.reset.label'));
+		button.setAttribute('tabindex', '-1');
 
 		const press = (): void => {
 			const inside = getPos();
 			if (inside === undefined) return;
 			const node = view.state.doc.nodeAt(inside - 1);
-			if (node === null || !isChecklist(node)) return;
-			const items = tickedIn({ node, pos: inside - 1 });
-			if (items.length === 0) return;
-			view.dispatch(
-				setTicks(view.state, items, false).setMeta(
-					resetKey,
-					items.map((pos) => pos + 1)
-				)
-			);
-			onReset({ count: items.length, undo: () => tickAgain(view) });
+			if (node !== null && isChecklist(node))
+				untick(view, [{ node, pos: inside - 1 }], onReset);
 		};
 
 		button.addEventListener('mousedown', (event) => {
@@ -153,18 +168,22 @@ export const taskResetPlugin = (
 	return new Plugin<ResetState>({
 		key: resetKey,
 		state: {
-			init: (_config, state) => ({ buttons: buttonsFor(state, draw), insideUnticked: [] }),
+			init: (_config, state) => ({ buttons: buttonsFor(state, draw), untickedWords: [] }),
 			apply: (tr, held, _before, after) => {
 				if (!tr.docChanged && !tr.selectionSet) return held;
 				const reset = tr.getMeta(resetKey) as readonly number[] | undefined;
 				return {
 					buttons: buttonsFor(after, draw),
-					insideUnticked: reset ?? followed(tr, held.insideUnticked),
+					untickedWords: reset ?? followed(tr, held.untickedWords),
 				};
 			},
 		},
 		props: {
 			decorations: (state) => resetKey.getState(state)?.buttons,
+			handleKeyDown: keydownHandler({
+				'Mod-Shift-Enter': (state, _dispatch, view) =>
+					view !== undefined && untick(view, outermostChecklistsSelected(state), onReset),
+			}),
 		},
 	});
 };

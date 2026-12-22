@@ -1,13 +1,21 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import { CommandsProvider } from '../src/commands/context.js';
 import { NoteView } from '../src/components/note/NoteView.js';
+import { whatIsLost } from '../src/editor/rich/adopt.js';
 import { HomeToasts } from '../src/routes/-home/HomeToasts.js';
 import { db } from '../src/store/db.js';
 import { useNote } from '../src/store/hooks.js';
 import { createNote } from '../src/store/notes.js';
 import { render } from './support/notices.js';
+
+vi.mock('../src/editor/rich/adopt.js', { spy: true });
+
+const editorOpened = () =>
+	waitFor(() => {
+		expect(whatIsLost).toHaveBeenCalled();
+	});
 
 const nothing = () => undefined;
 
@@ -38,6 +46,7 @@ it('offers the way back in a toast, which ticks the items again', async () => {
 		</CommandsProvider>
 	);
 
+	await editorOpened();
 	fireEvent.click(await screen.findByRole('button', { name: 'Uncheck all' }));
 	await screen.findByText('Unchecked 2 items.');
 	expect(screen.queryAllByRole('checkbox', { name: 'Done' })).toHaveLength(0);

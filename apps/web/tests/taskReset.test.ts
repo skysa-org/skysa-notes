@@ -1,7 +1,9 @@
 import { editorViewCtx } from '@milkdown/kit/core';
 import type { Ctx } from '@milkdown/kit/ctx';
+import { splitListItemCommand } from '@milkdown/kit/preset/commonmark';
 import { undo as undoStep } from '@milkdown/kit/prose/history';
 import { TextSelection } from '@milkdown/kit/prose/state';
+import { callCommand } from '@milkdown/kit/utils';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { adoptBody, currentMarkdown } from '../src/editor/rich/adopt.js';
@@ -101,7 +103,7 @@ describe('where the button is', () => {
 	);
 
 	it('comes and goes with the last tick', async () => {
-		const { root, buttons, select } = await mount('- [ ] one\n');
+		const { root, buttons, press, select } = await mount('- [ ] one\n');
 		select('one');
 		const tick = () =>
 			root
@@ -109,6 +111,8 @@ describe('where the button is', () => {
 				?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
 		tick();
 		expect(buttons()).toHaveLength(1);
+		press();
+		expect(buttons()).toHaveLength(0);
 	});
 
 	it('changes nothing in the note by being shown', async () => {
@@ -150,6 +154,25 @@ describe('unticking the checklist', () => {
 		expect(markdown()).toBe(
 			'- plain\n  - [ ] one\n- other\n  - [x] two\n\nbetween\n\n1. [x] three\n'
 		);
+	});
+
+	it('is on the keyboard, and not in the way of Tab', async () => {
+		const { buttons, markdown, resets, select, withCtx } = await mount('- [x] one\n');
+		select('one');
+		expect(buttons()[0]?.tabIndex).toBe(-1);
+		withCtx((ctx) =>
+			ctx.get(editorViewCtx).dom.dispatchEvent(
+				new KeyboardEvent('keydown', {
+					key: 'Enter',
+					ctrlKey: true,
+					shiftKey: true,
+					bubbles: true,
+					cancelable: true,
+				})
+			)
+		);
+		expect(markdown()).toBe('- [ ] one\n');
+		expect(resets).toHaveLength(1);
 	});
 
 	it('is one undo step', async () => {
@@ -202,8 +225,22 @@ describe('taking it back', () => {
 			const $in = view.state.doc.resolve(startOf(ctx, 'one'));
 			view.dispatch(view.state.tr.delete($in.before(-1), $in.after(-1)));
 		});
-		expect(resets[0]?.undo()).toBe(true);
+		expect(resets[0]?.undo()).toBe(false);
 		expect(markdown()).toBe('- [ ] two\n- [x] three\n');
+	});
+
+	it('follows the words of an item split at its start', async () => {
+		const { markdown, press, resets, select, withCtx } = await mount('- [x] one\n- [x] two\n');
+		select('one');
+		press();
+		withCtx((ctx) => {
+			const view = ctx.get(editorViewCtx);
+			const at = TextSelection.create(view.state.doc, startOf(ctx, 'two'));
+			view.dispatch(view.state.tr.setSelection(at));
+			callCommand(splitListItemCommand.key)(ctx);
+		});
+		expect(resets[0]?.undo()).toBe(true);
+		expect(markdown()).toBe('- [x] one\n- [ ] <br />\n- [x] two\n');
 	});
 
 	it('says so when a pull has replaced the body', async () => {

@@ -112,7 +112,7 @@ export const editor = {
 			label: 'Uncheck all',
 			done: { one: 'Unchecked {count} item.', other: 'Unchecked {count} items.' },
 			undo: 'Undo',
-			gone: 'The note has changed since, so the items could not be checked again.',
+			gone: 'The note has changed or closed since, so not every item could be checked again.',
 		},
 	},
 	/** A picture in a note. */
