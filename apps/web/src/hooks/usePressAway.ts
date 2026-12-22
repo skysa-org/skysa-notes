@@ -2,7 +2,7 @@ import { type RefObject, useEffect } from 'react';
 
 import { useLastDrawn } from './useLastDrawn.js';
 
-const MODAL_DIALOG = '[aria-modal="true"]';
+const MODAL_DIALOG = '[aria-modal="true"]:not(.scratch-modal)';
 
 export interface PressAwayOptions {
 	/** Listening only while this is true. */

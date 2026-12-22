@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { type MouseEvent, useRef } from 'react';
 
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
@@ -38,6 +38,10 @@ const ROLE: Record<ToastTone, 'alert' | 'status'> = {
  */
 export type ToastAction =
 	Readonly<{ label: string; url: string }> | Readonly<{ label: string; onChoose: () => void }>;
+
+const keepFocus = (event: MouseEvent): void => {
+	event.preventDefault();
+};
 
 export interface ToastProps {
 	/** What happened, in the user's words. */
@@ -110,6 +114,7 @@ export const Toast = ({ message, tone, action, onDismiss }: ToastProps) => {
 			{action !== undefined && 'onChoose' in action && (
 				<button
 					type="button"
+					onMouseDown={keepFocus}
 					onClick={() => {
 						onDismiss();
 						action.onChoose();
@@ -133,6 +138,7 @@ export const DismissButton = ({ onDismiss }: { onDismiss: () => void }) => (
 		type="button"
 		className="icon icon-quiet toast-close"
 		aria-label={t('common.dismiss')}
+		onMouseDown={keepFocus}
 		onClick={onDismiss}
 	>
 		<Icon name="close" />

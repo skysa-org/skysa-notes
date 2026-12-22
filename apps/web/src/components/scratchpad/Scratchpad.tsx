@@ -95,9 +95,9 @@ export interface ScratchpadProps {
 
 /**
  * Where a press does not close the note being taken: the box itself, and what
- * opens over the page from inside it — a menu, the inline toolbar, a dialog.
+ * opens over the page from inside it — a menu, the inline toolbar, a dialog, a toast.
  */
-const INSIDE_TAKING = '.take-note, .toolbar-panel, .inline-toolbar, .modal-backdrop';
+const INSIDE_TAKING = '.take-note, .toolbar-panel, .inline-toolbar, .modal-backdrop, .toast';
 
 /**
  * Whether a key closes a scratch note's editor: Escape, unless something in it

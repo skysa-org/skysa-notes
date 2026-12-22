@@ -6,6 +6,7 @@ import {
 	Scratchpad,
 	type ScratchpadProps,
 } from '../src/components/scratchpad/Scratchpad.js';
+import { Toast } from '../src/components/ui/Toast.js';
 import { LOCAL_CONNECTION_ID, type NoteRecord } from '../src/store/db.js';
 import { CARD_WORDS } from '../src/store/scratchpad.js';
 import { linksOpened as opened } from './linksOpened.js';
@@ -398,6 +399,13 @@ describe('the box to take a note in', () => {
 		expect(calls.onCloseTake).toHaveBeenCalledOnce();
 		fireEvent.pointerDown(screen.getByRole('button', { name: /^Milk/ }));
 		expect(calls.onCloseTake).toHaveBeenCalledTimes(2);
+	});
+
+	it('stays open for a press on a toast, whose Undo is the note’s own', () => {
+		render(<Toast message="Unchecked 2 items." tone="success" onDismiss={vi.fn()} />);
+		const calls = renderPad({ editor: <textarea aria-label="Body" /> });
+		fireEvent.pointerDown(screen.getByText('Unchecked 2 items.'));
+		expect(calls.onCloseTake).not.toHaveBeenCalled();
 	});
 
 	it('stays open for an Escape a panel of its toolbar answered', () => {
