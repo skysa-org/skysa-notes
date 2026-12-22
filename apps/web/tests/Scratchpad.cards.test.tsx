@@ -469,4 +469,34 @@ describe('a card open in a dialog', () => {
 		fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
 		expect(onClose).toHaveBeenCalledTimes(2);
 	});
+
+	it('closes on Escape from a toast over it, and once nothing has the focus', () => {
+		const onClose = renderModal();
+		render(
+			<div className="toast-stack">
+				<Toast message="Unchecked 2 items." tone="success" onDismiss={vi.fn()} />
+			</div>
+		);
+		fireEvent.keyDown(screen.getByRole('button', { name: 'Dismiss' }), { key: 'Escape' });
+		expect(onClose).toHaveBeenCalledOnce();
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(onClose).toHaveBeenCalledTimes(2);
+	});
+
+	it('leaves an Escape to the dialog asked for over it', () => {
+		const onClose = renderModal();
+		render(<div role="dialog" aria-modal="true" aria-label="Over it" />);
+		fireEvent.keyDown(document.body, { key: 'Escape' });
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
+	it('takes a toast away as it is pressed in, and keeps the focus from the toast', () => {
+		renderModal();
+		const onDismiss = vi.fn();
+		render(<Toast message="Unchecked 2 items." tone="success" onDismiss={onDismiss} />);
+		expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Dismiss' }))).toBe(false);
+		expect(onDismiss).not.toHaveBeenCalled();
+		fireEvent.pointerDown(screen.getByRole('button', { name: 'Inside' }));
+		expect(onDismiss).toHaveBeenCalledOnce();
+	});
 });

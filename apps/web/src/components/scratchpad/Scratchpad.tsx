@@ -111,6 +111,13 @@ const closesOnEscape = (event: KeyboardEvent): boolean =>
 	(!event.defaultPrevented ||
 		(event.target instanceof Element && event.target.closest('.ProseMirror') !== null));
 
+const isLastModal = (dialog: HTMLElement | null): boolean =>
+	dialog !== null && [...document.querySelectorAll('[aria-modal="true"]')].at(-1) === dialog;
+
+const pressedOnNothingOrToast = (event: KeyboardEvent): boolean =>
+	event.target === document.body ||
+	(event.target instanceof Element && event.target.closest('.toast-stack') !== null);
+
 /** The field that keeps the focus for the editor (`TakeNote`), which may take it from there. */
 export const FOCUS_KEEPER = 'focus-keeper';
 
@@ -856,6 +863,10 @@ export const ScratchModal = ({
 		},
 		{ enabled: backdrop !== null }
 	);
+	useDomEvent(document, 'keydown', (event) => {
+		if (closesOnEscape(event) && pressedOnNothingOrToast(event) && isLastModal(dialog))
+			onClose();
+	});
 	useDomEvent(
 		backdrop,
 		'pointerdown',
