@@ -28,7 +28,7 @@ import { LIST_ITEM_NODE } from './schema.js';
  */
 
 /** A tick, so the rule below can tell one from a newly made item. */
-const TASK_TOGGLE = 'skysa/taskToggle';
+export const TASK_TOGGLE = 'skysa/taskToggle';
 
 /** How far a finger may wander, in CSS pixels, and still have tapped a box. */
 const TAP_SLOP = 10;
@@ -182,6 +182,46 @@ export const toggleTaskCommand: Command = (state, dispatch) => {
 	return true;
 };
 
+/**
+ * A tap on a control in the note, a task's box or a checklist's button.
+ *
+ * A tap anywhere while the editor has the focus raises a keyboard the user has
+ * put away, and the browser then scrolls to the cursor. Only refusing the
+ * touch at its start prevents that (measured on Chrome for Android; refusing
+ * `touchend` as well brings the keyboard back, so it is left alone here). The
+ * cost is that a swipe begun on the control does not scroll, so it is paid
+ * only where there is a keyboard to raise: with the focus elsewhere, the
+ * control's own mouse events do it.
+ */
+export const pressWithoutKeyboard = (
+	view: EditorView,
+	control: HTMLElement,
+	press: (event: Event) => void
+): void => {
+	const touched = cell<Readonly<{ x: number; y: number }> | null>(null);
+	control.addEventListener(
+		'touchstart',
+		(event) => {
+			const touch = event.changedTouches[0];
+			if (touch === undefined || !event.cancelable || !view.hasFocus()) return;
+			event.preventDefault();
+			touched.current = { x: touch.clientX, y: touch.clientY };
+		},
+		{ passive: false }
+	);
+	control.addEventListener('touchend', (event) => {
+		const from = touched.current;
+		const touch = event.changedTouches[0];
+		touched.current = null;
+		if (from === null || touch === undefined) return;
+		const moved = Math.hypot(touch.clientX - from.x, touch.clientY - from.y);
+		if (moved <= TAP_SLOP) press(event);
+	});
+	control.addEventListener('touchcancel', () => {
+		touched.current = null;
+	});
+};
+
 const checkbox =
 	(checked: boolean) =>
 	(view: EditorView, getPos: () => number | undefined): HTMLElement => {
@@ -229,35 +269,7 @@ const checkbox =
 			event.preventDefault();
 		});
 
-		// A tap anywhere while the editor has the focus raises a keyboard the
-		// user has put away, and the browser then scrolls to the cursor. Only
-		// refusing the touch at its start prevents that (measured on Chrome for
-		// Android; refusing `touchend` as well brings the keyboard back, so it
-		// is left alone here). The cost is that a swipe begun on the box does
-		// not scroll, so it is paid only where there is a keyboard to raise:
-		// with the focus elsewhere, the mouse events above do it.
-		const touched = cell<Readonly<{ x: number; y: number }> | null>(null);
-		input.addEventListener(
-			'touchstart',
-			(event) => {
-				const touch = event.changedTouches[0];
-				if (touch === undefined || !event.cancelable || !view.hasFocus()) return;
-				event.preventDefault();
-				touched.current = { x: touch.clientX, y: touch.clientY };
-			},
-			{ passive: false }
-		);
-		input.addEventListener('touchend', (event) => {
-			const from = touched.current;
-			const touch = event.changedTouches[0];
-			touched.current = null;
-			if (from === null || touch === undefined) return;
-			const moved = Math.hypot(touch.clientX - from.x, touch.clientY - from.y);
-			if (moved <= TAP_SLOP) press(event);
-		});
-		input.addEventListener('touchcancel', () => {
-			touched.current = null;
-		});
+		pressWithoutKeyboard(view, input, press);
 
 		return input;
 	};

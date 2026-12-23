@@ -498,6 +498,7 @@ const Home = () => {
 						onAdded={shareAdded}
 					/>
 					<HomeToasts
+						overCard={scratch.modal}
 						deleted={deleted}
 						undoDelete={undoDelete}
 						dismissDeleted={dismissDeleted}

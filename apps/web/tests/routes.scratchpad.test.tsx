@@ -3,6 +3,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { whatIsLost } from '../src/editor/rich/adopt.js';
 import { db, LOCAL_CONNECTION_ID } from '../src/store/db.js';
 import { createFolder } from '../src/store/folders.js';
 import type * as Notes from '../src/store/notes.js';
@@ -15,6 +16,8 @@ import { type FakeWindow, windowWidth } from './windowWidth.js';
 
 /** A store that turns the next delete for undo down, as a write IndexedDB refuses does. */
 const store = vi.hoisted(() => ({ refusing: false }));
+
+vi.mock('../src/editor/rich/adopt.js', { spy: true });
 
 vi.mock('../src/store/notes.js', async (importOriginal) => {
 	const actual = await importOriginal<typeof Notes>();
@@ -39,6 +42,7 @@ afterEach(() => {
 	fake?.restore();
 	fake = undefined;
 	store.refusing = false;
+	vi.mocked(whatIsLost).mockClear();
 });
 
 const scope = { connectionId: LOCAL_CONNECTION_ID };
@@ -109,6 +113,51 @@ describe('the scratchpad’s row', () => {
 
 		expect(await screen.findByRole('region', { name: 'Scratchpad' })).toBeDefined();
 		expect(hashIn(router)).toBe('scratchpad');
+	});
+});
+
+describe('unchecking a checklist in a scratch note', () => {
+	const uncheckIn = async (user: Awaited<ReturnType<typeof openScratchpad>>['user']) => {
+		await waitFor(() => {
+			expect(whatIsLost).toHaveBeenCalled();
+		});
+		await user.click(await screen.findByRole('button', { name: 'Uncheck all' }));
+		return screen.findByRole('button', { name: 'Undo' });
+	};
+	const done = () => screen.queryAllByRole('checkbox', { name: 'Done' });
+
+	it('offers Undo over the open card, where it can be pressed', async () => {
+		await inbox();
+		await scratch({ title: 'Trip', body: '- [x] one\n- [x] two\n' });
+		const { user } = await openScratchpad();
+		await user.click(await screen.findByRole('button', { name: /^Trip/ }));
+		await screen.findByRole('dialog', { name: 'Scratch note' });
+
+		const undo = await uncheckIn(user);
+		expect(undo.closest('[inert]')).toBeNull();
+		expect(done()).toHaveLength(0);
+
+		await user.click(undo);
+		await waitFor(() => {
+			expect(done()).toHaveLength(2);
+		});
+		expect(dialog()).not.toBeNull();
+	});
+
+	it('takes the offer away as the card closes', async () => {
+		await inbox();
+		await scratch({ title: 'Trip', body: '- [x] one\n' });
+		const { user, router } = await openScratchpad();
+		await user.click(await screen.findByRole('button', { name: /^Trip/ }));
+		await screen.findByRole('dialog', { name: 'Scratch note' });
+		await uncheckIn(user);
+
+		router.history.back();
+
+		await waitFor(() => {
+			expect(dialog()).toBeNull();
+			expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+		});
 	});
 });
 

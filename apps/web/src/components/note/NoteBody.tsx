@@ -4,12 +4,14 @@ import { type ReactNode, useCallback, useRef } from 'react';
 import { useCommand } from '../../commands/context.js';
 import { RawEditor } from '../../editor/raw/RawEditor.js';
 import { RichEditor, type RichEditorProps } from '../../editor/rich/RichEditor.js';
+import type { TasksReset } from '../../editor/rich/taskReset.js';
+import { useOnLeave } from '../../hooks/useHeld.js';
 import { t } from '../../i18n/t.js';
 import { type NoteRecord, noteRef } from '../../store/db.js';
 import type { EditorMode } from '../../store/editorMode.js';
 import { useNoteAttachments } from '../attachments/noteAttachments.js';
 import { useNoteSecrets } from '../secrets/noteSecrets.js';
-import { useNotices } from '../ui/notices.js';
+import { type Notice, useNotices } from '../ui/notices.js';
 import { Outline } from './Outline.js';
 import type { NoteDraft } from './types.js';
 
@@ -63,7 +65,7 @@ export const NoteBody = ({
 	const body = useRef<HTMLDivElement>(null);
 	// What did not work with a file beside the note, or its secrets, said over
 	// the page (#187).
-	const { say } = useNotices();
+	const { say, unsay } = useNotices();
 	const attachments = useNoteAttachments(note, {
 		report: say,
 		store: draft?.store,
@@ -86,6 +88,27 @@ export const NoteBody = ({
 		group: t('shell.commands.group.note'),
 		enabled: mode !== undefined,
 		run: secrets.insert,
+	});
+	const resetOffer = useRef<Notice | undefined>(undefined);
+	const offerResetBack = useCallback(
+		({ count, undo }: TasksReset) => {
+			const offer: Notice = {
+				message: t('editor.task.reset.done', { count }),
+				tone: 'success',
+				action: {
+					label: t('editor.task.reset.undo'),
+					onChoose: () => {
+						if (!undo()) say({ message: t('editor.task.reset.gone'), tone: 'warning' });
+					},
+				},
+			};
+			resetOffer.current = offer;
+			say(offer);
+		},
+		[say]
+	);
+	useOnLeave(`${noteRef(note)} ${mode ?? ''}`, () => {
+		if (resetOffer.current !== undefined) unsay(resetOffer.current);
 	});
 	const attach = useCallback(
 		(element: HTMLDivElement | null) => {
@@ -119,6 +142,7 @@ export const NoteBody = ({
 					toolbar={toolbar}
 					attachments={attachments}
 					secrets={secrets.host}
+					onTasksReset={offerResetBack}
 					basic={basic}
 					toolbarEnd={toolbarEnd}
 				/>

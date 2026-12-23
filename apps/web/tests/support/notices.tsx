@@ -40,7 +40,7 @@ export const hearNotices = () => {
 	const hear = (notice: Notice) => {
 		said.push(notice);
 	};
-	const heard = { say: hear, keep: hear, moveOn: () => undefined };
+	const heard = { say: hear, keep: hear, unsay: () => undefined, moveOn: () => undefined };
 	const Notices = ({ children }: { children: ReactNode }) => (
 		<NoticesTo notices={heard}>{children}</NoticesTo>
 	);

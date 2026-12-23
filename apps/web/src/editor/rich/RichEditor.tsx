@@ -26,6 +26,7 @@ import { createRichEditor } from './createRichEditor.js';
 import { createFormatStore, type FormatStore, readFormat } from './format.js';
 import { openedDoc } from './openedDoc.js';
 import { SlashMenu } from './SlashMenu.js';
+import type { TasksReset } from './taskReset.js';
 
 /**
  * Rich text mode. The editor lives in `rich/`; this is the React side of it —
@@ -71,6 +72,8 @@ export interface RichEditorProps {
 	 * editor is built, as `attachments` is.
 	 */
 	secrets?: SecretHost;
+	/** A checklist's button has unticked everything in it: the way back is to be offered. */
+	onTasksReset?: (reset: TasksReset) => void;
 	/**
 	 * A scratch note's editor (docs/ARCHITECTURE.md §7, "The scratchpad"): the
 	 * basic bar (`BASIC_SLOTS`) and no slash menu. Read when the editor is
@@ -125,11 +128,13 @@ const EditorBody = ({
 	toolbar = 'top',
 	attachments,
 	secrets,
+	onTasksReset,
 	basic = false,
 	toolbarEnd,
 }: RichEditorProps) => {
 	// Read inside callbacks, so changing them does not rebuild the editor.
 	const unsupported = useLastDrawn(onUnsupported);
+	const tasksReset = useLastDrawn(onTasksReset);
 
 	// Held from when the editor is made, since by the time it goes this is the
 	// view its secret panels were registered under.
@@ -173,6 +178,7 @@ const EditorBody = ({
 				},
 				attachments,
 				secrets,
+				onTasksReset: (reset) => tasksReset.current?.(reset),
 			}),
 		[noteId]
 	);

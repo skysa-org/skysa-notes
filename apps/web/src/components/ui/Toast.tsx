@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { type MouseEvent, useRef } from 'react';
 
 import { usePressAway } from '../../hooks/usePressAway.js';
 import { t } from '../../i18n/t.js';
@@ -39,6 +39,10 @@ const ROLE: Record<ToastTone, 'alert' | 'status'> = {
 export type ToastAction =
 	Readonly<{ label: string; url: string }> | Readonly<{ label: string; onChoose: () => void }>;
 
+const keepFocus = (event: MouseEvent): void => {
+	event.preventDefault();
+};
+
 export interface ToastProps {
 	/** What happened, in the user's words. */
 	message: string;
@@ -74,7 +78,8 @@ export interface ToastProps {
  * over: reading it *is* acknowledging it, and a card left sitting over the
  * note about a notebook the user has since moved on from is clutter. Not a
  * touch in a dialog over the page (#443, 2026-10-25): that answers the
- * dialog, and the toast is still to be read once the dialog has gone. Pointers
+ * dialog, and the toast is still to be read once the dialog has gone; a scratch
+ * card's dialog is the page for this, being where the toast is shown. Pointers
  * only, deliberately — a keystroke in the editor does not take it away, so an
  * error can be read with the cursor still in the text it is about.
  *
@@ -110,6 +115,7 @@ export const Toast = ({ message, tone, action, onDismiss }: ToastProps) => {
 			{action !== undefined && 'onChoose' in action && (
 				<button
 					type="button"
+					onMouseDown={keepFocus}
 					onClick={() => {
 						onDismiss();
 						action.onChoose();
@@ -133,6 +139,7 @@ export const DismissButton = ({ onDismiss }: { onDismiss: () => void }) => (
 		type="button"
 		className="icon icon-quiet toast-close"
 		aria-label={t('common.dismiss')}
+		onMouseDown={keepFocus}
 		onClick={onDismiss}
 	>
 		<Icon name="close" />

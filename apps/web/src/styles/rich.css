@@ -131,6 +131,26 @@
 	cursor: pointer;
 }
 
+.editor-rich-surface .task-list-selected {
+	position: relative;
+}
+
+.task-reset {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0;
+	z-index: 2;
+	pointer-events: none;
+}
+
+.task-reset .toolstrip {
+	position: sticky;
+	inset-block-start: 0.375rem;
+	display: flex;
+	margin: 0;
+	pointer-events: auto;
+}
+
 /* The item's own words, not everything under it: `text-decoration` reaches
    every descendant and no child can take it back, so striking the whole item
    struck a nested task that is not done. */
