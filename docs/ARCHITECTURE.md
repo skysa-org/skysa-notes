@@ -1659,7 +1659,10 @@ A link was a mark to edit and nothing more; the owner asked for one to be opened
   Use the identical options in `core`'s normalizer so editor output and test expectations agree.
 - Anything the rich editor can't represent (raw HTML blocks, footnotes, unknown syntax) must survive round-trip as an opaque block rather than being dropped.
   If the parser can't guarantee that for a given note, open it in raw mode with a banner explaining why.
-  Checked per note against the editor's own parser and serializer before the user can type, because ProseMirror's schema is a narrower model than mdast and is where a construct would actually be dropped — `core`'s remark suite cannot see that.
+  Checked per note against the editor's own parser and serializer, because ProseMirror's schema is a narrower model than mdast and is where a construct would actually be dropped — `core`'s remark suite cannot see that.
+  The check runs once per editor, when React hears that the editor is there, and the document is on the page and editable before then: on a slow device, long enough to tick a box in.
+  So it reads the document the editor opened with, kept as the view is made (`editor/rich/openedDoc.ts`), and never the one on screen: an edit made in between is not a difference between the note and what the editor can hold.
+  Run again on a later render it would only repeat its answer about a body the editor may no longer hold; a body that arrives later is checked as it is adopted.
   The comparison (`sameMarkdownStructure`) reads a line ending just before inline html as a space, because that is how `mdast-util-to-markdown` writes it — deliberately, so the html cannot be read back as a block — and the two render the same; without that, a `<br />` on a line of its own failed the check in both `core` and the editor.
   **The banner says what, and where** (`components/note/unsupported.tsx`): the check answers with the first node of the note the editor's document lacks (`firstStructuralDifference` in `core`, `whatIsLost` in the editor), and the banner names it and its line — the line of the body, which is what raw mode shows, frontmatter being stripped before either editor sees it.
   **It names what it found, whatever it found (2026-10-04).**
@@ -1669,7 +1672,7 @@ A link was a mark to edit and nothing more; the owner asked for one to be opened
   Only the note as a whole, which no single node explains, keeps the general wording.
   **And the lock lifts on the user's say-so, never by itself.**
   Once the body is not the one that failed — typed into, or replaced by a pull — the rich tab is offered again; pressing it (or `Mod+E`) settles autosave, reads the stored body back, and mounts the rich editor only once that body is the one on screen, so the check runs on what the user just wrote rather than the version before it.
-  The mount check then runs as it always does, before anything can be typed, and a note that still fails is back in raw mode with nothing written.
+  The mount check then runs as it always does, and a note that still fails is back in raw mode.
   Typing never lifts it: the editor must not change under the user mid-sentence.
   Reference-style links are the one construct known to fail today — Milkdown writes them back inlined and drops the definition.
   Nothing in the corpus fails it today.

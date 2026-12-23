@@ -75,6 +75,7 @@ import {
 	paragraphAsBlankLine,
 } from './markdown.js';
 import { selectedKey } from './nodeBar.js';
+import { keepOpenedDoc, openedDocCtx } from './openedDoc.js';
 import { tailPlugin } from './tail.js';
 import { taskResetPlugin, type TasksReset } from './taskReset.js';
 import { taskPlugin, toggleTaskCommand } from './tasks.js';
@@ -181,6 +182,7 @@ export const createRichEditor = ({
 		.config((ctx) => {
 			ctx.set(rootCtx, root);
 			ctx.set(defaultValueCtx, body);
+			keepOpenedDoc(ctx);
 			ctx.set(remarkStringifyOptionsCtx, EDITOR_STRINGIFY_OPTIONS);
 			ctx.update(paragraphSchema.key, paragraphAsBlankLine);
 			ctx.update(tableCellSchema.key, cellWithoutEmptyLine);
@@ -216,6 +218,7 @@ export const createRichEditor = ({
 			if (menus.slash !== undefined) ctx.set(slash.key, menus.slash);
 			ctx.set(tooltip.key, menus.tooltip);
 		})
+		.use(openedDocCtx)
 		.use(attachHostCtx)
 		.use(secretHostCtx)
 		.use(secretPanelsCtx)

@@ -7,6 +7,8 @@ import { firstStructuralDifference, type StructuralDifference } from '@skysa/cor
 import { appChange, holdUserEdits, userEditKey } from '../shared/dirty.js';
 import type { Adoption } from '../shared/editorBinding.js';
 
+const currentDoc = (ctx: Ctx): ProseNode => ctx.get(editorViewCtx).state.doc;
+
 /**
  * The editor's document as markdown, exactly as Milkdown writes it.
  *
@@ -16,8 +18,7 @@ import type { Adoption } from '../shared/editorBinding.js';
  * that no test could tell from its absence — and the fold that *does* matter is
  * on the edit callback, where the string reaches the user's file.
  */
-export const currentMarkdown = (ctx: Ctx): string =>
-	ctx.get(serializerCtx)(ctx.get(editorViewCtx).state.doc);
+export const currentMarkdown = (ctx: Ctx): string => ctx.get(serializerCtx)(currentDoc(ctx));
 
 /**
  * Empty the undo history, because the editor now shows a different document.
@@ -110,5 +111,9 @@ export const representsFaithfully = (ctx: Ctx, body: string): boolean =>
  * safe to edit here. It is what the raw-mode banner names, so the user has
  * something to look for rather than only being told there is something.
  */
-export const whatIsLost = (ctx: Ctx, body: string): StructuralDifference | undefined =>
-	body.trim() === '' ? undefined : firstStructuralDifference(body, currentMarkdown(ctx));
+export const whatIsLost = (
+	ctx: Ctx,
+	body: string,
+	doc: ProseNode = currentDoc(ctx)
+): StructuralDifference | undefined =>
+	body.trim() === '' ? undefined : firstStructuralDifference(body, ctx.get(serializerCtx)(doc));

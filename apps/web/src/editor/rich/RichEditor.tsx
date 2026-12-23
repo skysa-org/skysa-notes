@@ -24,6 +24,7 @@ import type { FormatToolbarProps, ToolbarPlacement } from '../toolbar/types.js';
 import { adoptBody, whatIsLost } from './adopt.js';
 import { createRichEditor } from './createRichEditor.js';
 import { createFormatStore, type FormatStore, readFormat } from './format.js';
+import { openedDoc } from './openedDoc.js';
 import { SlashMenu } from './SlashMenu.js';
 import type { TasksReset } from './taskReset.js';
 
@@ -200,22 +201,11 @@ const EditorBody = ({
 		[noteId]
 	);
 
-	// Can this note be shown at all? Checked once the editor exists, because only
-	// then do its parser and serializer exist. This runs before the user has any
-	// way to type, so a failing note reaches raw mode untouched.
-	//
-	// Once per editor, and deliberately not on `get`. `useEditor` returns a fresh
-	// `get` closure on every render, so an effect that depends on it re-runs on
-	// every render of this component — including the one autosave causes two
-	// seconds after the user starts typing. It would then compare the document
-	// the user has been writing in against `initial.current`, which is the text
-	// the editor was *built* with, find they differ, and declare the note
-	// unrepresentable. Typing one word into any note was enough.
 	useEditorSync(
 		!loading,
 		() => {
 			get()?.action((ctx) => {
-				const lost = whatIsLost(ctx, initial.current);
+				const lost = whatIsLost(ctx, initial.current, openedDoc(ctx));
 				if (lost !== undefined) unsupported.current(lost);
 			});
 		},
